@@ -1,5 +1,5 @@
 // Package netguard applies the recording proxy's SSRF policy to connections the
-// Jingzhe control plane dials DIRECTLY on an agent's behalf (WebFetch's no-proxy
+// 惊蛰 control plane dials DIRECTLY on an agent's behalf (WebFetch's no-proxy
 // path and its direct fallback, custom HTTP tools without a proxy).
 //
 // Those requests originate inside the control-plane container, which sits on
@@ -40,7 +40,7 @@ func active() CheckFunc {
 }
 
 // ErrBlocked wraps every policy denial.
-var ErrBlocked = errors.New("destination blocked by Jingzhe egress policy")
+var ErrBlocked = errors.New("destination blocked by 惊蛰 egress policy")
 
 // lookupIPAddr is swappable for tests.
 var lookupIPAddr = net.DefaultResolver.LookupIPAddr
