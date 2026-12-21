@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // maxChatUpload caps a single chat-attachment upload request (memory + spill).
