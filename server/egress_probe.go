@@ -23,8 +23,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/httpidentity"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 const settingEgressProbeURL = "egress_probe_url"
