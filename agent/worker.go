@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/internal/toolguard"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
@@ -89,7 +89,7 @@ func WorkerSessionID(explorationID, intentID int64) string {
 	return fmt.Sprintf("exp%d-worker-i%d", explorationID, intentID)
 }
 
-const workerChatMarkerPrefix = "<!-- JINGZHE_WORKER_CHAT:"
+const workerChatMarkerPrefix = "<!-- AWAKENINGOFINSECTS_WORKER_CHAT:"
 
 func workerChatMarker(requestID string) string {
 	return workerChatMarkerPrefix + requestID + " -->"
