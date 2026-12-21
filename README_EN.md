@@ -2,6 +2,8 @@
 
 # ARTEX
 
+> **Derived-work notice**: This project is a secondary development based on [https://github.com/RuoJi6/ARTEX.git](https://github.com/RuoJi6/ARTEX.git). It is an independently maintained derivative work (the upstream Git history has been removed) and is not an official upstream release. Copyright in the original work remains with the original authors and upstream maintainers, and this project continues under AGPL-3.0. See [NOTICE.md](NOTICE.md) for full provenance and the statement of changes.
+
 AI Autonomous Penetration Testing System (Go Backend + Next.js Frontend)
 
 [简体中文](README.md) | **English**
@@ -718,15 +720,13 @@ https://github.com/oritera/Cairn
 
 ### Open-Source License
 
-This project is forked from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) with original commit history and upstream attribution preserved, and is maintained by [ChainReactors](https://www.chainreactors.ai). For personal learning and academic research, it is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**—see [LICENSE](LICENSE) in the repository root for full terms.
+This project is a secondary development based on [https://github.com/RuoJi6/ARTEX.git](https://github.com/RuoJi6/ARTEX.git) (an independently maintained derivative work). Its direct upstream, `RuoJi6/ARTEX`, was in turn forked from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), with copyright held by the original authors and originally maintained by [ChainReactors](https://www.chainreactors.ai). This repository has removed the upstream Git commit history and is maintained independently, while fully retaining upstream copyright attribution, [LICENSE](LICENSE), and the derived-work notice in [NOTICE.md](NOTICE.md). It is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**—see [LICENSE](LICENSE) in the repository root for full terms.
 
 Anyone may freely use, modify, and distribute this project, provided that **derivative works are also open-sourced under AGPL-3.0**; in particular, **if you modify this project and make it available to users over a network (such as an online service), you must provide the complete corresponding source code to those users**.
 
-**Commercial Licensing & Partnerships**: To use this project in commercial or closed-source environments without AGPL-3.0 open-source obligations, contact [business@chainreactors.ai](mailto:business@chainreactors.ai).
+> Note: For upstream commercial licensing and partnerships, contact the upstream maintainers. This secondary-development repository is offered solely under AGPL-3.0, grants no closed-source commercial license, and does not imply endorsement or approval by upstream.
 
-**Contribution Notice**: By submitting a Pull Request, you agree that your contributions may be used under both AGPL-3.0 and the project's commercial license.
-
-**ARTEX (forked from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), maintained by [ChainReactors](https://www.chainreactors.ai)**
+**This project is a secondary development based on [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX.git); upstream originated from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), originally maintained by [ChainReactors](https://www.chainreactors.ai).**
 
 > ⚠️ **Important Notice**: Open-source licenses themselves do not restrict field of use. The usage restrictions and disclaimer below represent additional terms and declarations from the authors—please abide by them strictly.
 
