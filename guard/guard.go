@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
 	"github.com/Autumn-27/norma/hook"
 )
 
