@@ -16,13 +16,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/enrich"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/internal/sandbox"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/your-org/jingzhe/agent"
+	pgdb "github.com/your-org/jingzhe/db"
+	"github.com/your-org/jingzhe/enrich"
+	"github.com/your-org/jingzhe/guard"
+	"github.com/your-org/jingzhe/intercept"
+	"github.com/your-org/jingzhe/internal/sandbox"
+	"github.com/your-org/jingzhe/traffic"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
