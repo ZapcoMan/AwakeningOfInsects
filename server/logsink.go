@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.
