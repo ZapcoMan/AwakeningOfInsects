@@ -114,7 +114,7 @@ func ConfigFromEnv(dataDir, caCertPath string) Config {
 	}
 	image := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_IMAGE"))
 	if image == "" {
-		image = "awakeningofinsects/awakeningofinsects-sandbox:latest"
+		image = "zapcoman/awakeningofinsects-sandbox:latest"
 	}
 	network := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_NETWORK"))
 	if network == "" {
