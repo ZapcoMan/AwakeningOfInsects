@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/httpidentity"
 )
 
 const (
