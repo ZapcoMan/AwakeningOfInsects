@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 	_ "modernc.org/sqlite"
 )
 
