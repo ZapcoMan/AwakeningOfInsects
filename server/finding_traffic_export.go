@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/evidence"
-	"github.com/awakeningofinsects/awakeningofinsects/report"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/evidence"
+	"github.com/ZapcoMan/AwakeningOfInsects/report"
 )
 
 type exportedScreenshot struct {
