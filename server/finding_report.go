@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/your-org/jingzhe/db"
 )
 
 // generateFindingReport requeues the existing reporter workflow for a finding.
