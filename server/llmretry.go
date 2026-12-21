@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // 重试策略的服务端解析，见 docs/LLM重试设计.md。五层里：
