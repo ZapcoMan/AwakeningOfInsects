@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // --- asset intercept rule CRUD ---
