@@ -3,7 +3,7 @@
 // path and its direct fallback, custom HTTP tools without a proxy).
 //
 // Those requests originate inside the control-plane container, which sits on
-// jingzhe-internal next to postgres, docker-socket-proxy and its own :8787 API;
+// awakeningofinsects-internal next to postgres, docker-socket-proxy and its own :8787 API;
 // without this guard an agent could reach them by URL even though the sandbox
 // and the recording proxy are locked down.
 package netguard
