@@ -1,4 +1,4 @@
-module github.com/jingzhe/jingzhe
+module github.com/awakeningofinsects/awakeningofinsects
 
 go 1.26.10
 
