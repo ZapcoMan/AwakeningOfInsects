@@ -69,7 +69,7 @@ export function ChangePasswordDialog({
           <DialogHeader>
             <DialogTitle>{t("account.changePassword")}</DialogTitle>
             <DialogDescription>
-              {t("account.usernameFixed")} <b>Jingzhe</b>
+              {t("account.usernameFixed")} <b>惊蛰</b>
               {t("account.tokenNotice")}
             </DialogDescription>
           </DialogHeader>
