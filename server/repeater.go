@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jingzhe/jingzhe/internal/httpidentity"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 	repeaterDefaultTimeout = 30_000
 	repeaterMinTimeout     = 1_000
 	repeaterMaxTimeout     = 120_000
-	repeaterAllowLocalEnv  = "JINGZHE_REPEATER_ALLOW_LOCAL"
+	repeaterAllowLocalEnv  = "AWAKENINGOFINSECTS_REPEATER_ALLOW_LOCAL"
 )
 
 var repeaterHopByHop = map[string]struct{}{
