@@ -82,7 +82,7 @@ Demo 只运行 `web/` 前端，构建时启用 `NEXT_PUBLIC_MOCK=1`，不需要 
 
 ### 首次配置 Vercel
 
-1. 在自己的 Vercel 账号创建空项目，设置名称（例如 `jingzhe-demo`）。保持 **Git 未连接**，避免每次提交都自动部署。`web/vercel.json` 也禁用了 Git 自动部署。
+1. 在自己的 Vercel 账号创建空项目，设置名称（例如 `awakeningofinsects-demo`）。保持 **Git 未连接**，避免每次提交都自动部署。`web/vercel.json` 也禁用了 Git 自动部署。
 2. 在 **Settings → Build and Deployment** 中选择 **Next.js**、Node.js **22.x**，安装命令可覆盖为 `npm ci`，构建命令为 `npm run build`，Output Directory 保持默认。**Root Directory 留空**：此工作流从检出的 `web/` 目录调用 Vercel CLI，不能再填一层 `web`。
 3. 在项目的 **Environment Variables** 中添加 `NEXT_PUBLIC_MOCK=1`，至少应用于 **Production**。不要设置 `NEXT_EXPORT=1`，也不要填写数据库连接或模型密钥。
 4. 在项目 **Settings → General** 复制 **Project ID**；在团队 **Settings → General** 复制 **Team ID**（对应 `VERCEL_ORG_ID`）。确认 **Domains** 中有准备使用的生产域名。
@@ -117,14 +117,14 @@ Demo 只运行 `web/` 前端，构建时启用 `NEXT_PUBLIC_MOCK=1`，不需要 
 ### 方式一：一键安装脚本（推荐）
 
 ```bash
-git clone https://github.com/jingzhe/jingzhe.git
+git clone https://github.com/awakeningofinsects/awakeningofinsects.git
 cd 惊蛰
 ./install.sh
 ```
 
 脚本提供 Docker 部署与本地编译两种方式：
 
-- **① Docker 部署（推荐）**：对应 `docker-compose.yml`，包含 `postgres` + `docker-socket-proxy` + `jingzhe` + `jingzhe-gateway`（TUN/netstack 透明网关）+ 动态拉起的 `jingzhe-sandbox` 非 root 沙箱容器。脚本会自动填写 `JINGZHE_HOST_DATA_DIR`、`JINGZHE_GATEWAY_TOKEN` 与随机 `POSTGRES_PASSWORD`。
+- **① Docker 部署（推荐）**：对应 `docker-compose.yml`，包含 `postgres` + `docker-socket-proxy` + `awakeningofinsects` + `awakeningofinsects-gateway`（TUN/netstack 透明网关）+ 动态拉起的 `awakeningofinsects-sandbox` 非 root 沙箱容器。脚本会自动填写 `AWAKENINGOFINSECTS_HOST_DATA_DIR`、`AWAKENINGOFINSECTS_GATEWAY_TOKEN` 与随机 `POSTGRES_PASSWORD`。
 - **② 本地运行**：选数据库（连已有 / 用 Docker 起一个）→ 生成 `config.json` → `go` 编译内嵌单二进制 → 启动。
 
 也支持非交互参数直接安装：
@@ -137,19 +137,19 @@ cd 惊蛰
 ### 方式二：Docker Compose（手动）
 
 ```bash
-git clone https://github.com/jingzhe/jingzhe.git
+git clone https://github.com/awakeningofinsects/awakeningofinsects.git
 cd 惊蛰
-cp .env.example .env          # 填 POSTGRES_PASSWORD、JINGZHE_HOST_DATA_DIR、JINGZHE_GATEWAY_TOKEN
-docker compose up -d          # 启动 postgres + docker-socket-proxy + jingzhe + jingzhe-gateway
+cp .env.example .env          # 填 POSTGRES_PASSWORD、AWAKENINGOFINSECTS_HOST_DATA_DIR、AWAKENINGOFINSECTS_GATEWAY_TOKEN
+docker compose up -d          # 启动 postgres + docker-socket-proxy + awakeningofinsects + awakeningofinsects-gateway
 # → http://localhost:8787
 ```
 
-镜像均支持 `linux/amd64` 与 `linux/arm64`：`jingzhe/jingzhe:<tag>` + `jingzhe/jingzhe-gateway:<tag>` + `jingzhe/jingzhe-sandbox:<tag>`（默认 `latest`）。
+镜像均支持 `linux/amd64` 与 `linux/arm64`：`awakeningofinsects/awakeningofinsects:<tag>` + `awakeningofinsects/awakeningofinsects-gateway:<tag>` + `awakeningofinsects/awakeningofinsects-sandbox:<tag>`（默认 `latest`）。
 #### 内存与进程保护
 
-- **Compose 容器**：`jingzhe` 默认最多使用 **4 GiB 内存、512 个进程/线程**，并禁用容器 swap；PostgreSQL 不受这两个上限限制。通过 `.env` 的 `JINGZHE_MEMORY_LIMIT`、`JINGZHE_PIDS_LIMIT` 调整。小内存 VPS 应调低内存上限，给宿主机、数据库和其他服务留出余量。更新 Compose 或 `.env` 后，运行 `docker compose up -d jingzhe` 重建容器；只热更新程序不会改变容器限制。
-- **单条工具命令**：前台/后台 Bash 和自定义命令、Python 脚本默认使用 **2048 MiB** 内存和 **120 秒**超时。显式 `timeout_ms` 最多为 600 秒（如果运营者将默认值调得更长，则以该默认值为上限）。用 `JINGZHE_TOOL_MEMORY_LIMIT_MB`、`JINGZHE_TOOL_TIMEOUT_S` 调整；内存上限设为 `0` 时关闭单命令内存保护。超时的前台命令会被终止，不再自动转入后台。内存超限会返回明确错误；显式后台任务可用 `TaskOutput` 查看原因。
-- **执行方式**：可委托的 Linux cgroup v2 使用内核内存上限，启用 PID 控制器时还应用 `JINGZHE_TOOL_PIDS_LIMIT`（默认 256，`0` 表示关闭）。默认只在服务自身 cgroup 内创建子组；本地部署可通过 `JINGZHE_TOOL_CGROUP_PARENT` 指定由管理员委托且包含服务的父组，容器/服务限制应设在该组或其上层。普通 Docker 中 cgroup 往往不可写，无需加特权：Linux 使用进程树 RSS 加换出内存采样兜底，macOS 使用 RSS 采样。采样不是硬上限，某些尖峰可能只被容器限制挡住；Windows 不支持单命令内存采样。SDK 的 `Monitor` 和交互式 PTY 不应用单命令限制，在 Compose 中仍受容器限制。
+- **Compose 容器**：`awakeningofinsects` 默认最多使用 **4 GiB 内存、512 个进程/线程**，并禁用容器 swap；PostgreSQL 不受这两个上限限制。通过 `.env` 的 `AWAKENINGOFINSECTS_MEMORY_LIMIT`、`AWAKENINGOFINSECTS_PIDS_LIMIT` 调整。小内存 VPS 应调低内存上限，给宿主机、数据库和其他服务留出余量。更新 Compose 或 `.env` 后，运行 `docker compose up -d awakeningofinsects` 重建容器；只热更新程序不会改变容器限制。
+- **单条工具命令**：前台/后台 Bash 和自定义命令、Python 脚本默认使用 **2048 MiB** 内存和 **120 秒**超时。显式 `timeout_ms` 最多为 600 秒（如果运营者将默认值调得更长，则以该默认值为上限）。用 `AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB`、`AWAKENINGOFINSECTS_TOOL_TIMEOUT_S` 调整；内存上限设为 `0` 时关闭单命令内存保护。超时的前台命令会被终止，不再自动转入后台。内存超限会返回明确错误；显式后台任务可用 `TaskOutput` 查看原因。
+- **执行方式**：可委托的 Linux cgroup v2 使用内核内存上限，启用 PID 控制器时还应用 `AWAKENINGOFINSECTS_TOOL_PIDS_LIMIT`（默认 256，`0` 表示关闭）。默认只在服务自身 cgroup 内创建子组；本地部署可通过 `AWAKENINGOFINSECTS_TOOL_CGROUP_PARENT` 指定由管理员委托且包含服务的父组，容器/服务限制应设在该组或其上层。普通 Docker 中 cgroup 往往不可写，无需加特权：Linux 使用进程树 RSS 加换出内存采样兜底，macOS 使用 RSS 采样。采样不是硬上限，某些尖峰可能只被容器限制挡住；Windows 不支持单命令内存采样。SDK 的 `Monitor` 和交互式 PTY 不应用单命令限制，在 Compose 中仍受容器限制。
 - **查看配置**：启动日志和登录后的 `GET /api/system/metrics` 的 `limits` 字段显示工具限制与执行方式；Linux 对可识别的容器 cgroup 同时报告内存和 PID 上限。
 
 远程 MCP 可在系统设置中选择 `http`（Streamable HTTP）或 `sse`（旧版 SSE）。
@@ -159,27 +159,27 @@ docker compose up -d          # 启动 postgres + docker-socket-proxy + jingzhe 
 
 ### 方式三：下载预编译二进制（Releases）
 
-到本仓库的 [Releases](https://github.com/jingzhe/jingzhe/releases) 下载对应平台的 zip，解压后得到 `jingzhe` + `start.sh`（Windows 为 `start.bat`）+ `skills/` + `config.example.json`。Linux ARM64（包括 ARM64 Kali）选择 `linux-arm64`，x86_64 选择 `linux-amd64`：
+到本仓库的 [Releases](https://github.com/awakeningofinsects/awakeningofinsects/releases) 下载对应平台的 zip，解压后得到 `awakeningofinsects` + `start.sh`（Windows 为 `start.bat`）+ `skills/` + `config.example.json`。Linux ARM64（包括 ARM64 Kali）选择 `linux-arm64`，x86_64 选择 `linux-amd64`：
 
 ```bash
 cp config.example.json config.json   # 填好 database 连接
 ./start.sh                           # → http://localhost:8787
 ```
 
-> 请用 `start.sh` / `start.bat` 启动，而不是直接跑 `./jingzhe`。它是个守护脚本：程序退出后按退出码决定是否重新拉起，**页面上的[一键更新](#方式一页面一键更新推荐)靠它完成换装**。直接运行 `./jingzhe` 时更新完就不会被拉起了。
-> 后台常驻：`nohup ./start.sh >jingzhe.log 2>&1 &`。
+> 请用 `start.sh` / `start.bat` 启动，而不是直接跑 `./awakeningofinsects`。它是个守护脚本：程序退出后按退出码决定是否重新拉起，**页面上的[一键更新](#方式一页面一键更新推荐)靠它完成换装**。直接运行 `./awakeningofinsects` 时更新完就不会被拉起了。
+> 后台常驻：`nohup ./start.sh >awakeningofinsects.log 2>&1 &`。
 
 ### 方式四：从源码编译单二进制
 
 ```bash
-# 1) 前端静态导出（BUILD_ID 默认取当前提交短哈希；JINGZHE_BUILD_ID 可覆盖，仅限字母、数字、点、下划线、连字符）
+# 1) 前端静态导出（BUILD_ID 默认取当前提交短哈希；AWAKENINGOFINSECTS_BUILD_ID 可覆盖，仅限字母、数字、点、下划线、连字符）
 cd web && npm ci && npm run build:static && cd ..
 # 2) 创建内嵌目录
 mkdir -p server/webui/dist
 # 3) 拷进内嵌目录
 cp -r web/out/. server/webui/dist
 # 4) 编译（-tags embedui 才内嵌前端）
-CGO_ENABLED=0 go build -tags embedui -o jingzhe ./cmd/jingzhe
+CGO_ENABLED=0 go build -tags embedui -o awakeningofinsects ./cmd/awakeningofinsects
 ./start.sh
 ```
 
@@ -189,13 +189,13 @@ CGO_ENABLED=0 go build -tags embedui -o jingzhe ./cmd/jingzhe
 
 ```bash
 ./build.sh --release
-# 产物：dist/jingzhe-0.3.3-*.zip
+# 产物：dist/awakeningofinsects-0.3.3-*.zip
 ```
 
-UPX 自解压二进制可能与部分 Linux 内核、虚拟化环境或安全策略不兼容，因此默认不启用。可用 `JINGZHE_TARGETS` 自定义目标；确认目标运行环境兼容时，可显式传入 `--upx` 进一步缩小二进制：
+UPX 自解压二进制可能与部分 Linux 内核、虚拟化环境或安全策略不兼容，因此默认不启用。可用 `AWAKENINGOFINSECTS_TARGETS` 自定义目标；确认目标运行环境兼容时，可显式传入 `--upx` 进一步缩小二进制：
 
 ```bash
-JINGZHE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+AWAKENINGOFINSECTS_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -205,7 +205,7 @@ JINGZHE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 
 在 **系统配置 → 系统与账号** 的 **备份与迁移** 卡片中：
 
-- **下载备份**：生成单个 `jingzhe-backup-<时间>.tar.zst`，浏览器直接落盘。导出前需先暂停或等待所有运行中/排队中的任务完成，避免导出期间文件写入导致不一致。内容包括 PostgreSQL 全部业务表（同一快照事务内分片流式导出，表间一致）、数据目录（任务工作区、会话、证据、任务归档包、MITM CA 证书、流量及其 SQLite 索引快照）和 skills 目录。不含系统运行日志（`server_logs`）和 `jwt.key`。
+- **下载备份**：生成单个 `awakeningofinsects-backup-<时间>.tar.zst`，浏览器直接落盘。导出前需先暂停或等待所有运行中/排队中的任务完成，避免导出期间文件写入导致不一致。内容包括 PostgreSQL 全部业务表（同一快照事务内分片流式导出，表间一致）、数据目录（任务工作区、会话、证据、任务归档包、MITM CA 证书、流量及其 SQLite 索引快照）和 skills 目录。不含系统运行日志（`server_logs`）和 `jwt.key`。
 - **从备份恢复**：在新机器上先正常安装并启动 惊蛰，登录后上传备份文件。服务端先完整解包并按当前数据库结构校验，通过后重启；重启时、在任何组件打开数据之前替换数据：数据库在一个事务内整体替换（失败则原数据不变，恢复包移到 `data/.restore-failed` 供排查），数据目录逐项替换；若文件替换失败，进程会非零退出由守护脚本重试，直到全部替换完成才启动业务引擎。卡片会显示上次恢复的结果。
 - 恢复会**覆盖当前实例的全部数据**并重启停止当前运行中的任务；备份中未结束的任务在恢复后会保持暂停，需手动恢复，不会在新机器上自动继续向目标发起请求。登录密码、Basic Auth、LLM 与其他配置都随数据库迁移，恢复后用原实例的密码登录。
 - 新机器上已存在的同名 skill 保留本机版本（避免旧备份覆盖新版内置 skill），其余 skill 从备份装入。
@@ -215,21 +215,21 @@ JINGZHE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 
 ## 更新升级
 
-> 升级只换程序、不动数据：Postgres 数据卷 `pgdata`、`./data`（jwt.key / SQLite 等）、`./skills` 都会保留。**数据库迁移无需手动执行**——`jingzhe` 每次启动会幂等重跑 `schema.sql`（含 `ADD COLUMN` / `CREATE INDEX IF NOT EXISTS`），即“重启即迁移”。升级前仍建议先备份 `./data` 与数据库。
+> 升级只换程序、不动数据：Postgres 数据卷 `pgdata`、`./data`（jwt.key / SQLite 等）、`./skills` 都会保留。**数据库迁移无需手动执行**——`awakeningofinsects` 每次启动会幂等重跑 `schema.sql`（含 `ADD COLUMN` / `CREATE INDEX IF NOT EXISTS`），即“重启即迁移”。升级前仍建议先备份 `./data` 与数据库。
 
 ### 方式一：页面一键更新（推荐）
 
 在 **系统配置** 页（侧边栏「系统配置」→ `/system/settings`）的**版本与更新**卡片里，可以直接检查并安装新版本，无需登录服务器。
 
-本仓库构建的程序固定从 `jingzhe/jingzhe` 的最新正式 GitHub Release 检查更新，跳过草稿和预发布版本。旧版官方程序仍指向原作者仓库，因此首次切换必须手动安装本仓库构建的程序；以后发布更高的三段式版本即可通过页面升级。仅推送 main 或 Git 标签但未发布 Release，不会产生可在线安装的新版本。
+本仓库构建的程序固定从 `awakeningofinsects/awakeningofinsects` 的最新正式 GitHub Release 检查更新，跳过草稿和预发布版本。旧版官方程序仍指向原作者仓库，因此首次切换必须手动安装本仓库构建的程序；以后发布更高的三段式版本即可通过页面升级。仅推送 main 或 Git 标签但未发布 Release，不会产生可在线安装的新版本。
 
-点「更新」后：下载当前平台的发布包 → 比对 Release 的 `SHA256SUMS` → 用 `-h` 冒烟测试新二进制 → 暂存为 `jingzhe.new` → 程序退出，由 `start.sh` / `start.bat` 重新拉起并完成换装。页面会自动等到新版本上线后刷新。
+点「更新」后：下载当前平台的发布包 → 比对 Release 的 `SHA256SUMS` → 用 `-h` 冒烟测试新二进制 → 暂存为 `awakeningofinsects.new` → 程序退出，由 `start.sh` / `start.bat` 重新拉起并完成换装。页面会自动等到新版本上线后刷新。
 
-- **失败不会留下坏程序**：校验或冒烟不通过就丢弃暂存件、继续跑当前版本；换装后的新版若连续 3 次启动失败，会自动回滚到 `jingzhe.old`（失败的那个留作 `jingzhe.failed` 供排查）。
-- **随时可回退**：上一版本保留为 `jingzhe.old`，卡片上有「回滚到上一版本」。注意数据库结构不会回退。
+- **失败不会留下坏程序**：校验或冒烟不通过就丢弃暂存件、继续跑当前版本；换装后的新版若连续 3 次启动失败，会自动回滚到 `awakeningofinsects.old`（失败的那个留作 `awakeningofinsects.failed` 供排查）。
+- **随时可回退**：上一版本保留为 `awakeningofinsects.old`，卡片上有「回滚到上一版本」。注意数据库结构不会回退。
 - **更新会中断正在运行的任务**——更新即重启，请在空闲时进行。
 - **开发构建不给更新**：版本号是 `dev` 或 `git describe` 带后缀时禁用，避免正式版覆盖掉本地调试的二进制。
-- **Docker 下只换程序、不换镜像**：镜像里的 playwright / nmap 等工具链不会跟着升级，且 `docker compose up -d` 重建容器后会退回镜像自带的版本。要连镜像一起升级仍请用 `docker compose pull jingzhe && docker compose up -d jingzhe`。
+- **Docker 下只换程序、不换镜像**：镜像里的 playwright / nmap 等工具链不会跟着升级，且 `docker compose up -d` 重建容器后会退回镜像自带的版本。要连镜像一起升级仍请用 `docker compose pull awakeningofinsects && docker compose up -d awakeningofinsects`。
 - **更新代理（可选）**与其他代理设置使用相同的「地址输入框 + 保存」方式。填写独立更新代理后保存，例如 `http://127.0.0.1:7897`；支持 `http://`、`https://`、`socks5://`、`socks5h://` 及用户名密码认证。清空并保存即为直连，不受全局代理或 `HTTP_PROXY` / `HTTPS_PROXY` 环境变量影响。保存后自动重新检查，检查版本、校验和下载和发布包下载使用同一个出口。更新只从 GitHub 域名下载并强制 HTTPS。
 - 代理地址由 **惊蛰 服务端**访问。Docker 内的 `127.0.0.1` 指容器自身；代理运行在宿主机时，应使用容器可达地址（Docker Desktop 通常为 `http://host.docker.internal:7897`），并允许容器访问代理端口。
 
@@ -245,40 +245,40 @@ git push origin v0.3.17
 
 工作流固定标签对应的提交，用 Node.js 22 导出前端，按照 `go.mod` 指定的 Go 版本编译内嵌前端的五个平台程序，并生成 ZIP 与 `SHA256SUMS`。AMD64 和 ARM64 镜像分别在 GitHub 原生 runner 上构建，连接临时 PostgreSQL 验证程序启动、版本和内嵌前端；两种架构都通过后发布多架构镜像的版本标签与 `latest`。镜像发布成功后上传完整 ZIP 和校验文件，最后公开 Release。已公开的同版本不允许覆盖，应发布新标签。
 
-维护者需在本仓库 Settings → Secrets and variables → Actions 中配置变量 `JINGZHE_DOCKER_IMAGE`（Docker Hub 用户名/镜像名）和 Secrets `DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`（有镜像推送权限）。程序包通过 GitHub 自带 `GITHUB_TOKEN` 上传，镜像通过上述凭据推送到 Docker Hub。凭据只供工作流登录使用，不写入源码或镜像。镜像地址同时记录在 `.env.example` 和 Compose 默认值中。
+维护者需在本仓库 Settings → Secrets and variables → Actions 中配置变量 `AWAKENINGOFINSECTS_DOCKER_IMAGE`（Docker Hub 用户名/镜像名）和 Secrets `DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`（有镜像推送权限）。程序包通过 GitHub 自带 `GITHUB_TOKEN` 上传，镜像通过上述凭据推送到 Docker Hub。凭据只供工作流登录使用，不写入源码或镜像。镜像地址同时记录在 `.env.example` 和 Compose 默认值中。
 
 ### 已有 Docker 部署迁移到本仓库镜像
 
-在原部署目录中备份 `.env`、Compose 文件、`data/` 和 PostgreSQL 数据，保留原数据库卷和 skills 挂载。将 `.env` 的 `JINGZHE_IMAGE` 设置为本仓库镜像地址、`JINGZHE_TAG` 设置为目标版本；如果旧 Compose 仍写死原作者的镜像，可创建下列覆盖文件（已有覆盖文件时应合并 image 配置）：
+在原部署目录中备份 `.env`、Compose 文件、`data/` 和 PostgreSQL 数据，保留原数据库卷和 skills 挂载。将 `.env` 的 `AWAKENINGOFINSECTS_IMAGE` 设置为本仓库镜像地址、`AWAKENINGOFINSECTS_TAG` 设置为目标版本；如果旧 Compose 仍写死原作者的镜像，可创建下列覆盖文件（已有覆盖文件时应合并 image 配置）：
 
 ```yaml
 # docker-compose.override.yml
 services:
-  jingzhe:
-    image: ${JINGZHE_IMAGE}:${JINGZHE_TAG:-latest}
+  awakeningofinsects:
+    image: ${AWAKENINGOFINSECTS_IMAGE}:${AWAKENINGOFINSECTS_TAG:-latest}
 ```
 
 然后只更新应用容器：
 
 ```bash
-docker compose pull jingzhe
-docker compose up -d --no-deps jingzhe
+docker compose pull awakeningofinsects
+docker compose up -d --no-deps awakeningofinsects
 curl --fail http://127.0.0.1:8787/api/health
-docker compose logs --tail=50 jingzhe
+docker compose logs --tail=50 awakeningofinsects
 ```
 
-继续使用原部署目录和 Compose 项目名称，确保 `./data`、`./skills` 和 PostgreSQL 数据卷仍指向原数据。迁移后程序从 `jingzhe/jingzhe` 检查在线更新；后续可用页面更新程序或上述命令更新整个镜像。
+继续使用原部署目录和 Compose 项目名称，确保 `./data`、`./skills` 和 PostgreSQL 数据卷仍指向原数据。迁移后程序从 `awakeningofinsects/awakeningofinsects` 检查在线更新；后续可用页面更新程序或上述命令更新整个镜像。
 
-首次迁移已有 Docker 部署时，将已校验的新 ARM64 ZIP 解压到宿主机，备份原程序，然后只替换已有容器中的 `/app/jingzhe`。例如现有容器名为 `jingzhe-jingzhe-1`：
+首次迁移已有 Docker 部署时，将已校验的新 ARM64 ZIP 解压到宿主机，备份原程序，然后只替换已有容器中的 `/app/awakeningofinsects`。例如现有容器名为 `awakeningofinsects-awakeningofinsects-1`：
 
 ```bash
 # 在下载目录运行；先按 SHA256SUMS 核对下载的 ZIP，再解压。
 sha256sum --ignore-missing --check SHA256SUMS
-unzip jingzhe-0.3.17-linux-arm64.zip
-sudo docker stop jingzhe-jingzhe-1
-sudo docker cp jingzhe-jingzhe-1:/app/jingzhe ./jingzhe-before-migration
-sudo docker cp ./jingzhe-0.3.17-linux-arm64/jingzhe jingzhe-jingzhe-1:/app/jingzhe
-sudo docker start jingzhe-jingzhe-1
+unzip awakeningofinsects-0.3.17-linux-arm64.zip
+sudo docker stop awakeningofinsects-awakeningofinsects-1
+sudo docker cp awakeningofinsects-awakeningofinsects-1:/app/awakeningofinsects ./awakeningofinsects-before-migration
+sudo docker cp ./awakeningofinsects-0.3.17-linux-arm64/awakeningofinsects awakeningofinsects-awakeningofinsects-1:/app/awakeningofinsects
+sudo docker start awakeningofinsects-awakeningofinsects-1
 curl --fail http://127.0.0.1:8787/api/health
 ```
 
@@ -291,14 +291,14 @@ cd 惊蛰
 ./update.sh
 ```
 
-脚本会在**每次升级前自动生成回滚快照**（保存在 `.jingzhe-deploy/snapshots/<id>/`，包含 `.env`、当前镜像精确 ID 的本地回滚标签 `jingzhe-rollback/*` 及 PostgreSQL 逻辑备份 `postgres.sql.gz`）：
+脚本会在**每次升级前自动生成回滚快照**（保存在 `.awakeningofinsects-deploy/snapshots/<id>/`，包含 `.env`、当前镜像精确 ID 的本地回滚标签 `awakeningofinsects-rollback/*` 及 PostgreSQL 逻辑备份 `postgres.sql.gz`）：
 
 - **升级 Docker 部署**：
   ```bash
   ./update.sh --upgrade                  # 升级到最新镜像
   ./update.sh --upgrade --tag v0.3.33    # 指定版本升级
   ```
-  保留原 `pgdata` 数据卷、`./data`、`./skills`，自动补齐 `.env` 中的 `JINGZHE_HOST_DATA_DIR` / `JINGZHE_GATEWAY_TOKEN`，并安全校准既有 `./data/tasks`、`./data/sessions` 与 `./data/ephemeral` 的非 root 写权限（跳过符号链接）。若新版健康检查未通过，自动回滚回升级前快照。
+  保留原 `pgdata` 数据卷、`./data`、`./skills`，自动补齐 `.env` 中的 `AWAKENINGOFINSECTS_HOST_DATA_DIR` / `AWAKENINGOFINSECTS_GATEWAY_TOKEN`，并安全校准既有 `./data/tasks`、`./data/sessions` 与 `./data/ephemeral` 的非 root 写权限（跳过符号链接）。若新版健康检查未通过，自动回滚回升级前快照。
 - **回滚到历史快照**：
   ```bash
   ./update.sh --list-snapshots            # 查看所有可用快照
@@ -306,23 +306,23 @@ cd 惊蛰
   ./update.sh --rollback <SNAP_ID>        # 回滚到指定快照
   ./update.sh --rollback <SNAP_ID> --restore-db  # 同时用快照中的 postgres.sql.gz 恢复数据库
   ```
-  > 回滚优先使用本地固定的精确镜像 ID（`jingzhe-rollback/*`），即便 `:latest` 已被覆盖或宿主机离线也能准确恢复。数据库结构前向与后向兼容，常规回滚无需覆盖数据库。
-  > 注意：Docker 下页面内「一键更新 / 回滚」仅作用于 `jingzhe` 主控二进制，不会同步切换 `jingzhe-gateway` 与 `jingzhe-sandbox` 镜像，整套升级与回滚请使用 `./update.sh`。
+  > 回滚优先使用本地固定的精确镜像 ID（`awakeningofinsects-rollback/*`），即便 `:latest` 已被覆盖或宿主机离线也能准确恢复。数据库结构前向与后向兼容，常规回滚无需覆盖数据库。
+  > 注意：Docker 下页面内「一键更新 / 回滚」仅作用于 `awakeningofinsects` 主控二进制，不会同步切换 `awakeningofinsects-gateway` 与 `awakeningofinsects-sandbox` 镜像，整套升级与回滚请使用 `./update.sh`。
 
 ### 方式三：Docker Compose（手动）
 
 ```bash
 cd 惊蛰
 git pull                       # 更新 compose / 脚本（可选）
-docker compose pull && docker pull "${JINGZHE_SANDBOX_IMAGE:-jingzhe/jingzhe-sandbox:latest}"
+docker compose pull && docker pull "${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-awakeningofinsects/awakeningofinsects-sandbox:latest}"
 docker compose up -d --remove-orphans
 ```
 ### 方式四：预编译二进制（Releases）
 
-到 [Releases](https://github.com/jingzhe/jingzhe/releases) 下载新版本 zip，停掉旧进程后覆盖 `jingzhe` 与 `skills/`（保留你的 `config.json` 与 `data/`），重启即可：
+到 [Releases](https://github.com/awakeningofinsects/awakeningofinsects/releases) 下载新版本 zip，停掉旧进程后覆盖 `awakeningofinsects` 与 `skills/`（保留你的 `config.json` 与 `data/`），重启即可：
 
 ```bash
-cp -r <解压目录>/skills ./ && cp <解压目录>/jingzhe ./
+cp -r <解压目录>/skills ./ && cp <解压目录>/awakeningofinsects ./
 ./start.sh
 ```
 
@@ -333,7 +333,7 @@ git pull
 cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -r web/out/. server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o jingzhe ./cmd/jingzhe
+CGO_ENABLED=0 go build -tags embedui -o awakeningofinsects ./cmd/awakeningofinsects
 # 重启 ./start.sh
 ```
 
@@ -341,28 +341,28 @@ CGO_ENABLED=0 go build -tags embedui -o jingzhe ./cmd/jingzhe
 
 ## 配置
 
-**数据库**（`config.json`，或用环境变量 `JINGZHE_PG_DSN` 覆盖）：
+**数据库**（`config.json`，或用环境变量 `AWAKENINGOFINSECTS_PG_DSN` 覆盖）：
 
 ```json
 {
   "database": {
     "host": "127.0.0.1", "port": 5432,
-    "user": "jingzhe", "password": "yourpass",
-    "dbname": "jingzhe", "sslmode": "disable"
+    "user": "awakeningofinsects", "password": "yourpass",
+    "dbname": "awakeningofinsects", "sslmode": "disable"
   }
 }
 ```
 
 **LLM**：`export ANTHROPIC_API_KEY=sk-...`（或 `OPENAI_API_KEY`），也可在 UI 的「LLM 配置」页填写。
-可选：`JINGZHE_LLM_PROVIDER` / `JINGZHE_LLM_MODEL` / `JINGZHE_LLM_BASE_URL` / `JINGZHE_LLM_PROXY`。
+可选：`AWAKENINGOFINSECTS_LLM_PROVIDER` / `AWAKENINGOFINSECTS_LLM_MODEL` / `AWAKENINGOFINSECTS_LLM_BASE_URL` / `AWAKENINGOFINSECTS_LLM_PROXY`。
 
-**HTTP User-Agent**：内置 WebFetch（worker / planner / main / chat）、资产 HTTP 自动补全、出口连通性探测、HTTP 自定义工具、请求重放器、GitHub 自更新和可选的 `harvest_static.py` / `spider_mpa.py` 默认从 20 个浏览器 UA 样本中随机抽选，不携带工具名称。Go 每次逻辑请求选择一次，重定向及 WebFetch 的代理失败直连重试复用同一个值；Python 脚本每次运行选择一次，入口、下载与重试保持一致。随机抽选允许重复，不依赖 AI 服务。通过 `JINGZHE_HTTP_USER_AGENT` 可指定固定值；留空或非法值使用随机策略。直接运行时导出环境变量并重启服务，Docker 在 `.env` 配置后重建容器。Python 的 `--user-agent VALUE`、自定义工具和重放器中的显式 UA 优先，显式空值仍可省略此头。值去除首尾空格，仅接受可打印 ASCII。记录代理保留已有 UA 及显式省略语义。UA 随机化不代表 TLS、Cookie 或其他浏览器特征同步改变，也不保证无法识别客户端。此设置不影响浏览器、SDK 联网搜索、LLM / MCP / Webhook 服务通信或外部独立工具；本仓库未包含 phpfinger，其 `--user-agent` 需在该工具中单独配置。
+**HTTP User-Agent**：内置 WebFetch（worker / planner / main / chat）、资产 HTTP 自动补全、出口连通性探测、HTTP 自定义工具、请求重放器、GitHub 自更新和可选的 `harvest_static.py` / `spider_mpa.py` 默认从 20 个浏览器 UA 样本中随机抽选，不携带工具名称。Go 每次逻辑请求选择一次，重定向及 WebFetch 的代理失败直连重试复用同一个值；Python 脚本每次运行选择一次，入口、下载与重试保持一致。随机抽选允许重复，不依赖 AI 服务。通过 `AWAKENINGOFINSECTS_HTTP_USER_AGENT` 可指定固定值；留空或非法值使用随机策略。直接运行时导出环境变量并重启服务，Docker 在 `.env` 配置后重建容器。Python 的 `--user-agent VALUE`、自定义工具和重放器中的显式 UA 优先，显式空值仍可省略此头。值去除首尾空格，仅接受可打印 ASCII。记录代理保留已有 UA 及显式省略语义。UA 随机化不代表 TLS、Cookie 或其他浏览器特征同步改变，也不保证无法识别客户端。此设置不影响浏览器、SDK 联网搜索、LLM / MCP / Webhook 服务通信或外部独立工具；本仓库未包含 phpfinger，其 `--user-agent` 需在该工具中单独配置。
 
 完整排查范围、额外发现及未接管的服务通信见 [HTTP 请求标识排查](HTTP_USER_AGENT.md)。
 
 **并发**：每个任务的 work agent 数在「系统设置」里配置（默认 3）。
 
-**常用参数**：`./start.sh -addr :8787 -proxy :8788`（`-addr` 前端+API，`-proxy` 流量录制代理）。启动脚本会把参数原样透传给 `jingzhe`。
+**常用参数**：`./start.sh -addr :8787 -proxy :8788`（`-addr` 前端+API，`-proxy` 流量录制代理）。启动脚本会把参数原样透传给 `awakeningofinsects`。
 
 ### 可选的 HTTP Basic Auth 访问验证
 
@@ -401,11 +401,11 @@ WHERE key = 'auth.http_basic';
 | --- | --- |
 | 地址 | `https://<你的 惊蛰 地址>/mcp` |
 | 传输 | Streamable HTTP（无状态，只响应 `application/json`，不提供 SSE，不支持 stdio） |
-| 鉴权 | 请求头 `Authorization: Bearer jingzhe_mcp_...` |
+| 鉴权 | 请求头 `Authorization: Bearer awakeningofinsects_mcp_...` |
 
 ```bash
-curl -s https://jingzhe.example.com/mcp \
-  -H 'Authorization: Bearer jingzhe_mcp_xxx' -H 'Content-Type: application/json' \
+curl -s https://awakeningofinsects.example.com/mcp \
+  -H 'Authorization: Bearer awakeningofinsects_mcp_xxx' -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
@@ -546,7 +546,7 @@ server {
 ./dev.sh    # 后端(:8787) + 流量代理(:8788) + 前端 next dev(:5173) → http://localhost:5173
 ```
 
-- 后端：`go run ./cmd/jingzhe`（不带 `-tags embedui` 则不内嵌前端）
+- 后端：`go run ./cmd/awakeningofinsects`（不带 `-tags embedui` 则不内嵌前端）
 - 前端：`cd web && npm run dev`（`/api` 反代到后端，带热更新）
 - 测试：`go test ./...`
 - Mock 预览（无后端）：`cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
