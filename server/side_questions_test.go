@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/sidequestion"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/sidequestion"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
 )
