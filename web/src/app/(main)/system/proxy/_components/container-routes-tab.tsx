@@ -210,8 +210,8 @@ export function ContainerRoutesTab({
             </CardTitle>
             <CardDescription className="mt-1">
               {L(
-                "artex-gateway 通过网桥透明接管沙箱容器全部 TCP / DNS / UDP 出站流量，杜绝环境变量绕过，并统一应用出口黑名单与上游代理。",
-                "artex-gateway transparently intercepts all sandbox TCP, DNS, and UDP egress at the bridge layer to prevent proxy-env bypass.",
+                "jingzhe-gateway 通过网桥透明接管沙箱容器全部 TCP / DNS / UDP 出站流量，杜绝环境变量绕过，并统一应用出口黑名单与上游代理。",
+                "jingzhe-gateway transparently intercepts all sandbox TCP, DNS, and UDP egress at the bridge layer to prevent proxy-env bypass.",
               )}
             </CardDescription>
           </div>
@@ -290,7 +290,7 @@ export function ContainerRoutesTab({
           {gw?.last_seen ? (
             <p className="font-mono text-muted-foreground text-xs">
               {L("网关标识：", "Gateway ID: ")}
-              {gw.gateway_id || "artex-gateway"} · {L("最近心跳：", "Last heartbeat: ")}
+              {gw.gateway_id || "jingzhe-gateway"} · {L("最近心跳：", "Last heartbeat: ")}
               {new Date(gw.last_seen).toLocaleString(locale)}
             </p>
           ) : null}
