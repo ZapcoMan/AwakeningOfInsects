@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
 )
 
 // sandboxTargetForTrigger matches the container a triggered run actually executes
