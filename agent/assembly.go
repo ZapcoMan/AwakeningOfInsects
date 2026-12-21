@@ -7,7 +7,7 @@ import (
 	"log"
 	"runtime/debug"
 
-	"github.com/your-org/jingzhe/internal/toolguard"
+	"github.com/jingzhe/jingzhe/internal/toolguard"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
