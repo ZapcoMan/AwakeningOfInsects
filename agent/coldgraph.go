@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // cgNode is the minimal node view the cold-graph algorithms need.
