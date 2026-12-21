@@ -16,12 +16,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	"github.com/awakeningofinsects/awakeningofinsects/config"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/dockerproxy"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
-	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
-	"github.com/awakeningofinsects/awakeningofinsects/server"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/config"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/dockerproxy"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/toolguard"
+	"github.com/ZapcoMan/AwakeningOfInsects/selfupdate"
+	"github.com/ZapcoMan/AwakeningOfInsects/server"
 )
 
 // version is the build version, injected at release time via
