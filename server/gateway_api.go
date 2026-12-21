@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/sandbox"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 // authorizeGatewayRequest authenticates internal requests from jingzhe-gateway.
