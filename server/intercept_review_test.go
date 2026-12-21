@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
 	"github.com/Autumn-27/norma/llm"
 )
 
