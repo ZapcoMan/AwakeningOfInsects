@@ -103,7 +103,7 @@ const STATUS_SORT_RANK: Record<TaskSchedule["status"], number> = {
 
 type MonthLaneSortMode = "time" | "priority";
 
-const MONTH_SORT_STORAGE_KEY = "jingzhe.schedules.monthSortMode";
+const MONTH_SORT_STORAGE_KEY = "awakeningofinsects.schedules.monthSortMode";
 const LANE_ROW_HEIGHT = 46;
 const INACTIVE_HEADER_HEIGHT = 30;
 const EXPANDED_CARD_WIDTH = 320;
