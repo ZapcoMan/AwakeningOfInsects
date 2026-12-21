@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/agent"
 )
 
 func proxyTestManager(t *testing.T) *Manager {
