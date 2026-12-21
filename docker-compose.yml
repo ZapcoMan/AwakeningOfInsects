@@ -20,7 +20,7 @@ services:
   # 强制非 root、无特权、禁用宿主机命名空间、受限数据目录挂载，且仅允许操作 awakeningofinsects-sbx-* 沙箱容器。
   # 本服务仅挂载 awakeningofinsects-internal 网络，不接入 awakeningofinsects-sandbox，也不对宿主机公布 2375 端口。
   docker-socket-proxy:
-    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
+    image: ${AWAKENINGOFINSECTS_IMAGE:-zapcoman/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
     entrypoint: ["/app/awakeningofinsects"]
     command: ["docker-proxy"]
     environment:
@@ -101,7 +101,7 @@ services:
   # GNU chown -R 默认不跟随符号链接、基于 fd 遍历，沙箱预置的符号链接无法把 chown 引到数据目录之外。
   # 数据目录只在属主变化时整体迁移一次（.awakeningofinsects-owner 记录），skills 很小每次都校正。
   awakeningofinsects-perms:
-    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
+    image: ${AWAKENINGOFINSECTS_IMAGE:-zapcoman/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
     command:
@@ -131,7 +131,7 @@ services:
     restart: "no"
 
   awakeningofinsects:
-    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
+    image: ${AWAKENINGOFINSECTS_IMAGE:-zapcoman/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
     # 控制面不以 root 运行（必须与 AWAKENINGOFINSECTS_SANDBOX_USER 一致，才能读写沙箱产生的工作区文件）。
     user: ${AWAKENINGOFINSECTS_RUN_AS:-1000:1000}
     depends_on:
@@ -166,7 +166,7 @@ services:
       AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN: ${AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN:-}
       # 宿主机 Docker 早于 25 时设为 1.43；留空使用默认 1.44
       AWAKENINGOFINSECTS_DOCKER_API_VERSION: ${AWAKENINGOFINSECTS_DOCKER_API_VERSION:-}
-      AWAKENINGOFINSECTS_SANDBOX_IMAGE: ${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-awakeningofinsects/awakeningofinsects-sandbox:latest}
+      AWAKENINGOFINSECTS_SANDBOX_IMAGE: ${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-zapcoman/awakeningofinsects-sandbox:latest}
       AWAKENINGOFINSECTS_SANDBOX_NETWORK: ${AWAKENINGOFINSECTS_SANDBOX_NETWORK:-awakeningofinsects-sandbox}
       AWAKENINGOFINSECTS_SANDBOX_RUNTIME: ${AWAKENINGOFINSECTS_SANDBOX_RUNTIME:-}
       AWAKENINGOFINSECTS_SANDBOX_USER: ${AWAKENINGOFINSECTS_SANDBOX_USER:-1000:1000}
@@ -217,7 +217,7 @@ services:
   # 独立透明代理网关（#218 Phase 3）：仅本容器持有 CAP_NET_ADMIN，接管 awakeningofinsects-sandbox 网桥的
   # 全部 TCP / DNS / UDP 流量并阻断直连外网 NAT，沙箱容器继续保持非 root + CapDrop: ALL。
   awakeningofinsects-gateway:
-    image: ${AWAKENINGOFINSECTS_GATEWAY_IMAGE:-awakeningofinsects/awakeningofinsects-gateway}:${AWAKENINGOFINSECTS_TAG:-latest}
+    image: ${AWAKENINGOFINSECTS_GATEWAY_IMAGE:-zapcoman/awakeningofinsects-gateway}:${AWAKENINGOFINSECTS_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile.gateway
