@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // Scheduler drives P3 triggers: on each tick it fires due interval triggers and
