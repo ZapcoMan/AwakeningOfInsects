@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/intercept"
 )
 
 func TestFindingCaseReviewTaskMessagePolicy(t *testing.T) {
