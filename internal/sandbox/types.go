@@ -36,7 +36,7 @@ const ContainerWorkDir = "/workspace"
 // ContainerCACertPath is where the recording MITM proxy CA cert is mounted read-only.
 const ContainerCACertPath = "/etc/jingzhe/ca.crt"
 
-// ContainerSystemCABundlePath is where the merged system + Jingzhe MITM CA bundle
+// ContainerSystemCABundlePath is where the merged system + 惊蛰 MITM CA bundle
 // is mounted read-only so static Go binaries and system TLS libraries trust the
 // recording proxy without needing root or runtime update-ca-certificates (#218 Phase 3).
 const ContainerSystemCABundlePath = "/etc/ssl/certs/ca-certificates.crt"
@@ -317,7 +317,7 @@ func (c Config) ContainerName(t Target) string {
 	return fmt.Sprintf("jingzhe-sbx-%s-%s-%s", c.InstanceID, string(t.Scope), cleanID)
 }
 
-// DockerProxyNeedsUpgrade reports whether Jingzhe is running in Docker sandbox mode
+// DockerProxyNeedsUpgrade reports whether 惊蛰 is running in Docker sandbox mode
 // against a remote/TCP Docker proxy (e.g. legacy unauthenticated docker-socket-proxy)
 // without JINGZHE_DOCKER_PROXY_TOKEN configured. Once the operator runs host upgrade
 // (./update.sh --upgrade), JINGZHE_DOCKER_PROXY_TOKEN is populated and this returns false.
