@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Jingzhe 安装脚本：
+# 惊蛰 安装脚本：
 #   1) Docker 部署（推荐：独立沙箱容器 + 全流量透明网关 + 出口代理控制）
 #   2) 本地编译运行（Go 编译）
 #
@@ -178,7 +178,7 @@ if [ "$OPT_DOCKER" -eq 1 ]; then
 fi
 
 echo "=========================================="
-echo "$(msg '  Jingzhe 安装部署' '  Jingzhe Installer')"
+echo "$(msg '  惊蛰 安装部署' '  惊蛰 Installer')"
 echo "$(msg '  1) Docker 部署（推荐：独立沙箱 + 全流量网关）' '  1) Docker deployment (recommended: isolated sandbox + transparent gateway)')"
 echo "$(msg '  2) 本地运行（Go 编译）' '  2) Local run (build with Go)')"
 echo "=========================================="
