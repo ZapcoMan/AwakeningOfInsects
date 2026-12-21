@@ -114,7 +114,7 @@ func ConfigFromEnv(dataDir, caCertPath string) Config {
 	}
 	image := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_IMAGE"))
 	if image == "" {
-		image = "your-org/jingzhe-sandbox:latest"
+		image = "jingzhe/jingzhe-sandbox:latest"
 	}
 	network := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_NETWORK"))
 	if network == "" {
