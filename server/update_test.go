@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/selfupdate"
+	"github.com/jingzhe/jingzhe/selfupdate"
 )
 
 // releaseCache 是保护 GitHub 配额的那一层：未认证的 API 只有 60 次/小时/IP，
