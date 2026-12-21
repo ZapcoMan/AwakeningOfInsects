@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/llmrec"
+	"github.com/jingzhe/jingzhe/llmrec"
 )
 
 // The transport is the only layer that still sees the wire bodies: norma builds
