@@ -199,7 +199,7 @@ type Traffic struct {
 
 // EnableSSRFGuard installs an outbound destination filter on the recording
 // proxy so sandboxed workloads cannot pivot to localhost, cloud metadata, or
-// Jingzhe's own management/database endpoints.
+// 惊蛰's own management/database endpoints.
 func (t *Traffic) EnableSSRFGuard(cfg SSRFGuardConfig) {
 	if t == nil {
 		return
@@ -395,9 +395,9 @@ func (t *Traffic) rejectBlockedDestination(req *http.Request) error {
 			Source:   m.Source,
 		})
 		if m.Source == "ssrf_guard" {
-			return fmt.Errorf("blocked by Jingzhe proxy SSRF guard: %s", m.Reason)
+			return fmt.Errorf("blocked by 惊蛰 proxy SSRF guard: %s", m.Reason)
 		}
-		return fmt.Errorf("blocked by Jingzhe egress blacklist: %s", m.Reason)
+		return fmt.Errorf("blocked by 惊蛰 egress blacklist: %s", m.Reason)
 	}
 	return nil
 }
@@ -735,9 +735,9 @@ func (s *sink) Requestheaders(f *mproxy.Flow) {
 				Pattern:  m.Pattern,
 				Source:   m.Source,
 			})
-			prefix := "blocked by Jingzhe egress blacklist: "
+			prefix := "blocked by 惊蛰 egress blacklist: "
 			if m.Source == "ssrf_guard" {
-				prefix = "blocked by Jingzhe proxy SSRF guard: "
+				prefix = "blocked by 惊蛰 proxy SSRF guard: "
 			}
 			f.Response = &mproxy.Response{
 				StatusCode: http.StatusForbidden,
