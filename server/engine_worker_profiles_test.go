@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/your-org/jingzhe/agent"
+	"github.com/your-org/jingzhe/db"
 )
 
 // Issue #141: saving a different pool profile must replace a running task's
