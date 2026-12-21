@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/intercept"
 	"github.com/Autumn-27/norma/hook"
 )
 
