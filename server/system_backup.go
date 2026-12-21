@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	pgdb "github.com/jingzhe/jingzhe/db"
+	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
 	"github.com/klauspost/compress/zstd"
 )
 
@@ -126,7 +126,7 @@ func (s *Server) backupExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !backupMu.TryLock() {
-		w.Header().Set("X-Jingzhe-Error-Code", "backup_busy")
+		w.Header().Set("X-AwakeningOfInsects-Error-Code", "backup_busy")
 		writeProductError(w, 409, "backup_busy", "已有备份或恢复正在进行", nil)
 		return
 	}
@@ -138,11 +138,11 @@ func (s *Server) backupExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if active > 0 {
-		w.Header().Set("X-Jingzhe-Error-Code", "backup_active_tasks")
+		w.Header().Set("X-AwakeningOfInsects-Error-Code", "backup_active_tasks")
 		writeProductError(w, 409, "backup_active_tasks", "存在未暂停的运行中或排队中任务，请先暂停或等待任务完成后再下载备份", map[string]any{"count": active})
 		return
 	}
-	name := "jingzhe-backup-" + time.Now().Format("20060102-150405") + ".tar.zst"
+	name := "awakeningofinsects-backup-" + time.Now().Format("20060102-150405") + ".tar.zst"
 	w.Header().Set("Content-Type", "application/zstd")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "no-store")
