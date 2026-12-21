@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // Issue #141: saving a different pool profile must replace a running task's
