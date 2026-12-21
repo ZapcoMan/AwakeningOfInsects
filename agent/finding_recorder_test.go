@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/evidence"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/evidence"
 )
 
 type failingFindingRecorder struct{}
