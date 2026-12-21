@@ -7,9 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/internal/toolguard"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/mcp"
 	"github.com/Autumn-27/norma/permission"
@@ -307,7 +307,7 @@ func stripURLCredentials(raw string) string {
 
 // buildSandboxMCPEnv merges MCP-configured env vars with sandbox proxy/CA env
 // vars so host-side CA paths (like /app/data/traffic/_ca/mitmproxy-ca-cert.pem)
-// never clobber the in-container mounted CA path (/etc/jingzhe/ca.crt).
+// never clobber the in-container mounted CA path (/etc/awakeningofinsects/ca.crt).
 func buildSandboxMCPEnv(mgr *sandbox.Manager, userEnv map[string]string) []string {
 	merged := make(map[string]string, len(userEnv)+12)
 	hostCA := ""
