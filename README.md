@@ -117,7 +117,7 @@ Demo 只运行 `web/` 前端，构建时启用 `NEXT_PUBLIC_MOCK=1`，不需要 
 ### 方式一：一键安装脚本（推荐）
 
 ```bash
-git clone https://github.com/your-org/jingzhe.git
+git clone https://github.com/jingzhe/jingzhe.git
 cd 惊蛰
 ./install.sh
 ```
@@ -137,14 +137,14 @@ cd 惊蛰
 ### 方式二：Docker Compose（手动）
 
 ```bash
-git clone https://github.com/your-org/jingzhe.git
+git clone https://github.com/jingzhe/jingzhe.git
 cd 惊蛰
 cp .env.example .env          # 填 POSTGRES_PASSWORD、JINGZHE_HOST_DATA_DIR、JINGZHE_GATEWAY_TOKEN
 docker compose up -d          # 启动 postgres + docker-socket-proxy + jingzhe + jingzhe-gateway
 # → http://localhost:8787
 ```
 
-镜像均支持 `linux/amd64` 与 `linux/arm64`：`your-org/jingzhe:<tag>` + `your-org/jingzhe-gateway:<tag>` + `your-org/jingzhe-sandbox:<tag>`（默认 `latest`）。
+镜像均支持 `linux/amd64` 与 `linux/arm64`：`jingzhe/jingzhe:<tag>` + `jingzhe/jingzhe-gateway:<tag>` + `jingzhe/jingzhe-sandbox:<tag>`（默认 `latest`）。
 #### 内存与进程保护
 
 - **Compose 容器**：`jingzhe` 默认最多使用 **4 GiB 内存、512 个进程/线程**，并禁用容器 swap；PostgreSQL 不受这两个上限限制。通过 `.env` 的 `JINGZHE_MEMORY_LIMIT`、`JINGZHE_PIDS_LIMIT` 调整。小内存 VPS 应调低内存上限，给宿主机、数据库和其他服务留出余量。更新 Compose 或 `.env` 后，运行 `docker compose up -d jingzhe` 重建容器；只热更新程序不会改变容器限制。
@@ -159,7 +159,7 @@ docker compose up -d          # 启动 postgres + docker-socket-proxy + jingzhe 
 
 ### 方式三：下载预编译二进制（Releases）
 
-到本仓库的 [Releases](https://github.com/your-org/jingzhe/releases) 下载对应平台的 zip，解压后得到 `jingzhe` + `start.sh`（Windows 为 `start.bat`）+ `skills/` + `config.example.json`。Linux ARM64（包括 ARM64 Kali）选择 `linux-arm64`，x86_64 选择 `linux-amd64`：
+到本仓库的 [Releases](https://github.com/jingzhe/jingzhe/releases) 下载对应平台的 zip，解压后得到 `jingzhe` + `start.sh`（Windows 为 `start.bat`）+ `skills/` + `config.example.json`。Linux ARM64（包括 ARM64 Kali）选择 `linux-arm64`，x86_64 选择 `linux-amd64`：
 
 ```bash
 cp config.example.json config.json   # 填好 database 连接
@@ -221,7 +221,7 @@ JINGZHE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 
 在 **系统配置** 页（侧边栏「系统配置」→ `/system/settings`）的**版本与更新**卡片里，可以直接检查并安装新版本，无需登录服务器。
 
-本仓库构建的程序固定从 `your-org/jingzhe` 的最新正式 GitHub Release 检查更新，跳过草稿和预发布版本。旧版官方程序仍指向原作者仓库，因此首次切换必须手动安装本仓库构建的程序；以后发布更高的三段式版本即可通过页面升级。仅推送 main 或 Git 标签但未发布 Release，不会产生可在线安装的新版本。
+本仓库构建的程序固定从 `jingzhe/jingzhe` 的最新正式 GitHub Release 检查更新，跳过草稿和预发布版本。旧版官方程序仍指向原作者仓库，因此首次切换必须手动安装本仓库构建的程序；以后发布更高的三段式版本即可通过页面升级。仅推送 main 或 Git 标签但未发布 Release，不会产生可在线安装的新版本。
 
 点「更新」后：下载当前平台的发布包 → 比对 Release 的 `SHA256SUMS` → 用 `-h` 冒烟测试新二进制 → 暂存为 `jingzhe.new` → 程序退出，由 `start.sh` / `start.bat` 重新拉起并完成换装。页面会自动等到新版本上线后刷新。
 
@@ -267,7 +267,7 @@ curl --fail http://127.0.0.1:8787/api/health
 docker compose logs --tail=50 jingzhe
 ```
 
-继续使用原部署目录和 Compose 项目名称，确保 `./data`、`./skills` 和 PostgreSQL 数据卷仍指向原数据。迁移后程序从 `your-org/jingzhe` 检查在线更新；后续可用页面更新程序或上述命令更新整个镜像。
+继续使用原部署目录和 Compose 项目名称，确保 `./data`、`./skills` 和 PostgreSQL 数据卷仍指向原数据。迁移后程序从 `jingzhe/jingzhe` 检查在线更新；后续可用页面更新程序或上述命令更新整个镜像。
 
 首次迁移已有 Docker 部署时，将已校验的新 ARM64 ZIP 解压到宿主机，备份原程序，然后只替换已有容器中的 `/app/jingzhe`。例如现有容器名为 `jingzhe-jingzhe-1`：
 
@@ -314,12 +314,12 @@ cd 惊蛰
 ```bash
 cd 惊蛰
 git pull                       # 更新 compose / 脚本（可选）
-docker compose pull && docker pull "${JINGZHE_SANDBOX_IMAGE:-your-org/jingzhe-sandbox:latest}"
+docker compose pull && docker pull "${JINGZHE_SANDBOX_IMAGE:-jingzhe/jingzhe-sandbox:latest}"
 docker compose up -d --remove-orphans
 ```
 ### 方式四：预编译二进制（Releases）
 
-到 [Releases](https://github.com/your-org/jingzhe/releases) 下载新版本 zip，停掉旧进程后覆盖 `jingzhe` 与 `skills/`（保留你的 `config.json` 与 `data/`），重启即可：
+到 [Releases](https://github.com/jingzhe/jingzhe/releases) 下载新版本 zip，停掉旧进程后覆盖 `jingzhe` 与 `skills/`（保留你的 `config.json` 与 `data/`），重启即可：
 
 ```bash
 cp -r <解压目录>/skills ./ && cp <解压目录>/jingzhe ./
