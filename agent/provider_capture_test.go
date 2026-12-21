@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
+	"github.com/ZapcoMan/AwakeningOfInsects/llmrec"
 )
 
 // The transport is the only layer that still sees the wire bodies: norma builds
