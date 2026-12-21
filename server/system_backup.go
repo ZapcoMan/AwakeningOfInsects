@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
+	pgdb "github.com/ZapcoMan/AwakeningOfInsects/db"
 	"github.com/klauspost/compress/zstd"
 )
 
