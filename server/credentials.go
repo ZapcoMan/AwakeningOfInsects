@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmrec"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/your-org/jingzhe/agent"
+	"github.com/your-org/jingzhe/db"
+	"github.com/your-org/jingzhe/llmrec"
+	"github.com/your-org/jingzhe/traffic"
 	"github.com/Autumn-27/norma/transcript"
 )
 
