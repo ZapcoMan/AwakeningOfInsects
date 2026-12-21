@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	chainNAT    = "JINGZHE_GW_NAT"
-	chainMangle = "JINGZHE_GW_MANGLE"
-	chainFwd    = "JINGZHE_GW_FWD"
-	chainInput  = "JINGZHE_GW_INPUT"
+	chainNAT    = "AWAKENINGOFINSECTS_GW_NAT"
+	chainMangle = "AWAKENINGOFINSECTS_GW_MANGLE"
+	chainFwd    = "AWAKENINGOFINSECTS_GW_FWD"
+	chainInput  = "AWAKENINGOFINSECTS_GW_INPUT"
 	tproxyMark  = "0x218"
 	tproxyTable = "218"
 )
@@ -27,14 +27,14 @@ type iptablesConfig struct {
 	TCPPort      int
 	UDPPort      int
 	DNSPort      int
-	ProxyPort    int // explicit MITM proxy port (8788) allowed direct to jingzhe
+	ProxyPort    int // explicit MITM proxy port (8788) allowed direct to awakeningofinsects
 	AdminPort    int // admin UI/API port (8787) explicitly rejected from sandbox
 	BridgeName   string
 	BlockedCIDRs []string
 }
 
 // discoverSandboxBridge finds the Linux bridge interface owning gatewayIP or
-// subnet (e.g. br-xxxxxxxxxxxx for jingzhe-sandbox).
+// subnet (e.g. br-xxxxxxxxxxxx for awakeningofinsects-sandbox).
 func discoverSandboxBridge(subnet, gatewayIP string, wait time.Duration) (string, error) {
 	_, cidr, _ := net.ParseCIDR(strings.TrimSpace(subnet))
 	gwIP := net.ParseIP(strings.TrimSpace(gatewayIP))
@@ -209,7 +209,7 @@ func applyIPTables(cfg iptablesConfig) error {
 	}
 
 	// 5. DOCKER-USER: hard anti-bypass kill switch. Any packet from the sandbox bridge
-	// trying to leave to another interface (direct NAT egress, jingzhe-internal, metadata)
+	// trying to leave to another interface (direct NAT egress, awakeningofinsects-internal, metadata)
 	// is REJECTED so sandbox containers can NEVER bypass the transparent gateway.
 	if err := ensureChain("filter", chainFwd); err != nil {
 		return err
