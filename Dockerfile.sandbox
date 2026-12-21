@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# Jingzhe Worker / Chat Sandbox 镜像：
+# 惊蛰 Worker / Chat Sandbox 镜像：
 # 承载所有不受信任的工具执行（Bash / Python 脚本 / 扫描工具 / Playwright 浏览器），
-# 不含 Jingzhe 主服务、不含 LLM Key、不含数据库凭据，以非 root 用户运行。
+# 不含 惊蛰 主服务、不含 LLM Key、不含数据库凭据，以非 root 用户运行。
 #
 # 本地构建：
 #   docker build -f Dockerfile.sandbox -t your-org/jingzhe-sandbox:latest .
