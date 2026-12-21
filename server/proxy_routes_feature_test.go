@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 	"sync/atomic"
 	"testing"
 
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 func TestContainerProxyPoolModeAndRotation(t *testing.T) {
