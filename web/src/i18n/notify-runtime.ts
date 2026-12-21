@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 
 import { localizedError } from "./errors";
 
-// Only recognize messages owned by Jingzhe. Provider responses remain verbatim.
+// Only recognize messages owned by 惊蛰. Provider responses remain verbatim.
 const messages: Record<string, string> = {
   渠道类型无效: "notify.runtime.invalidKind",
   缺少渠道名称: "notify.runtime.nameMissing",
