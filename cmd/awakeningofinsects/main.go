@@ -1,4 +1,4 @@
-// Command jingzhe runs the 惊蛰 backend: the dual SQLite graph stores,
+// Command awakeningofinsects runs the 惊蛰 backend: the dual SQLite graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -16,12 +16,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/config"
-	"github.com/jingzhe/jingzhe/internal/dockerproxy"
-	"github.com/jingzhe/jingzhe/internal/toolguard"
-	"github.com/jingzhe/jingzhe/selfupdate"
-	"github.com/jingzhe/jingzhe/server"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/config"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/dockerproxy"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
+	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
+	"github.com/awakeningofinsects/awakeningofinsects/server"
 )
 
 // version is the build version, injected at release time via
@@ -95,7 +95,7 @@ func run() int {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf("[config] 配置文件: %s", cfgPath)
 	} else {
-		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 JINGZHE_PG_DSN)", cfgPath)
+		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 AWAKENINGOFINSECTS_PG_DSN)", cfgPath)
 	}
 
 	// 页面「恢复备份」暂存的数据必须在任何组件打开数据目录与数据库之前装好。
