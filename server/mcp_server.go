@@ -19,7 +19,7 @@ import (
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// 本文件实现 Jingzhe 的 MCP 服务端：一个无状态的 Streamable HTTP 端点 /mcp，把
+// 本文件实现 惊蛰 的 MCP 服务端：一个无状态的 Streamable HTTP 端点 /mcp，把
 // mcp_server_tools.go 里的白名单工具暴露给外部智能体。只支持 initialize / ping /
 // tools/list / tools/call，响应一律 application/json，不开 SSE、不维护会话。
 //
@@ -205,7 +205,7 @@ func (s *Server) serveMCP(w http.ResponseWriter, r *http.Request) {
 		writeMCPResult(w, req.ID, map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo":      map[string]any{"name": "jingzhe", "title": "Jingzhe", "version": BuildVersion},
+			"serverInfo":      map[string]any{"name": "jingzhe", "title": "惊蛰", "version": BuildVersion},
 			"instructions":    mcpInstructions,
 		})
 	case "ping":
