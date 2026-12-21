@@ -3,7 +3,7 @@ package server
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 	"strings"
 	"testing"
 )
