@@ -121,7 +121,7 @@ export function SandboxCard() {
   }, []);
 
   const gitUpgradeCommand = `git pull --ff-only && ./update.sh --upgrade --tag ${upgradeTag} --skip-git-pull`;
-  const syncUpgradeCommand = `(set -e; mkdir -p scripts; if [ -f docker-compose.yml ]; then cp docker-compose.yml docker-compose.yml.bak; fi; for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh; do curl -fsSL "https://raw.githubusercontent.com/jingzhe/jingzhe/${upgradeTag}/$f" -o "$f"; done; chmod +x update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh) && ./update.sh --upgrade --tag ${upgradeTag} --skip-git-pull`;
+  const syncUpgradeCommand = `(set -e; mkdir -p scripts; if [ -f docker-compose.yml ]; then cp docker-compose.yml docker-compose.yml.bak; fi; for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh; do curl -fsSL "https://raw.githubusercontent.com/awakeningofinsects/awakeningofinsects/${upgradeTag}/$f" -o "$f"; done; chmod +x update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh) && ./update.sh --upgrade --tag ${upgradeTag} --skip-git-pull`;
 
   const handleCopyUpgradeCommand = async (kind: "git" | "sync", cmd: string) => {
     try {
@@ -347,7 +347,7 @@ export function SandboxCard() {
                 <Input
                   value={image}
                   onChange={(e) => setImage(e.target.value)}
-                  placeholder="jingzhe/jingzhe-sandbox:latest"
+                  placeholder="awakeningofinsects/awakeningofinsects-sandbox:latest"
                 />
               </div>
               <div className="space-y-1">
