@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual SQLite graph stores,
+// Command jingzhe runs the Jingzhe backend: the dual SQLite graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -16,12 +16,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/internal/dockerproxy"
-	"github.com/Autumn-27/artex/internal/toolguard"
-	"github.com/Autumn-27/artex/selfupdate"
-	"github.com/Autumn-27/artex/server"
+	"github.com/your-org/jingzhe/agent"
+	"github.com/your-org/jingzhe/config"
+	"github.com/your-org/jingzhe/internal/dockerproxy"
+	"github.com/your-org/jingzhe/internal/toolguard"
+	"github.com/your-org/jingzhe/selfupdate"
+	"github.com/your-org/jingzhe/server"
 )
 
 // version is the build version, injected at release time via
@@ -95,7 +95,7 @@ func run() int {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf("[config] 配置文件: %s", cfgPath)
 	} else {
-		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 ARTEX_PG_DSN)", cfgPath)
+		log.Printf("[config] 配置文件: %s (不存在 — 将仅尝试环境变量 JINGZHE_PG_DSN)", cfgPath)
 	}
 
 	// 页面「恢复备份」暂存的数据必须在任何组件打开数据目录与数据库之前装好。
@@ -138,7 +138,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("ARTEX %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("Jingzhe %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}
