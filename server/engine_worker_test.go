@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func TestWorkerCountForTaskUsesOverrideOrGlobalDefault(t *testing.T) {
