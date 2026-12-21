@@ -12,7 +12,7 @@
 
 **LLM 多 Agent 驱动的自主渗透测试系统（Go 单体后端 + Next.js 内嵌前端）**
 
-[快速开始](#-快速开始) • [核心功能](#-核心功能) • [系统架构](docs/系统架构.md) • [文档导航](#-文档导航) • [安全机制](#-安全机制)
+[快速开始](#-快速开始) • [核心功能](#-核心功能) • [架构与功能](docs/架构与功能.md) • [文档导航](#-文档导航) • [安全机制](#-安全机制)
 
 **简体中文** | [English](README_EN.md)
 
@@ -110,7 +110,7 @@ CGO_ENABLED=0 go build -tags embedui -o awakeningofinsects ./cmd/awakeningofinse
 ./start.sh
 ```
 
-更多安装方式（跨平台 Release 压缩包、内存与进程保护、反代部署）见 **[安装部署](docs/安装部署.md)**。
+更多安装方式（跨平台 Release 压缩包、内存与进程保护、反代部署）见 **[部署与配置](docs/部署与配置.md)**。
 
 ---
 
@@ -178,16 +178,10 @@ cd web && npm run test:i18n           # 前端 Node 测试
 
 | 文档 | 内容 |
 | --- | --- |
-| [安装部署](docs/安装部署.md) | 五种安装方式、Compose 服务拓扑、内存与进程保护、反向代理部署 |
-| [配置与安全](docs/配置与安全.md) | 数据库 / LLM / User-Agent / 并发配置、HTTP Basic Auth、MCP 服务端（令牌、白名单、审计） |
-| [更新与迁移](docs/更新与迁移.md) | 一键备份与恢复、页面一键更新、GitHub Actions 发布、Docker 迁移、`update.sh` 升级与回滚 |
-| [核心功能](docs/核心功能.md) | 审批记录详情、ScopeSentry 资产同步、同一漏洞归并与统一报告、手动漏洞复测、自定义 IP 探测、任务情报 |
-| [系统架构](docs/系统架构.md) | 总体分层、双图架构、引擎与意图生命周期、worker 过程级交换、planner 共享 todolist |
-| [开发与测试](docs/开发与测试.md) | 本地开发 `./dev.sh`、Mock 模式、测试命令与平台注意事项 |
-| [在线 Demo 部署](docs/在线Demo部署.md) | Vercel Mock 模式部署、Release 自动更新 Demo、重试与排障 |
-| [界面预览](docs/界面预览.md) | 仪表盘、任务、探索图、发现、资产、流量、审批、日志等界面截图 |
-| [社区与参考](docs/社区与参考.md) | 交流群、参考资料、链式反应「开源守护计划」 |
-| [许可与免责声明](docs/许可与免责声明.md) | AGPL-3.0 说明、使用限制、合规责任与免责声明 |
+| [部署与配置](docs/部署与配置.md) | 安装方式、Compose 拓扑、内存与进程保护、反向代理、数据库 / LLM / User-Agent 配置、HTTP Basic Auth、MCP 服务端、备份迁移、页面一键更新与 `update.sh` 升级回滚、在线 Demo 部署 |
+| [架构与功能](docs/架构与功能.md) | 总体分层、双图架构、引擎与意图生命周期、worker 过程级交换、planner 共享 todolist、审批记录详情、ScopeSentry 资产同步、漏洞归并与统一报告、手动漏洞复测、自定义 IP 探测、任务情报、界面截图 |
+| [开发与测试](docs/开发与测试.md) | 本地开发 `./dev.sh`、Mock 模式、Go / 前端 / 部署脚本测试命令与平台注意事项 |
+| [声明与参考](docs/声明与参考.md) | AGPL-3.0 说明、使用限制、合规责任与免责声明、交流群、参考资料、链式反应「开源守护计划」 |
 | [HTTP 请求标识排查](HTTP_USER_AGENT.md) | 各组件 User-Agent 策略与覆盖范围 |
 
 ### 🧩 功能模块
@@ -230,7 +224,7 @@ cd web && npm run test:i18n           # 前端 Node 测试
 
 **部署环境变量**：`docker-compose.yml` / `.env` 支持镜像、Tag、内存上限 `AWAKENINGOFINSECTS_MEMORY_LIMIT`、PID 上限 `AWAKENINGOFINSECTS_PIDS_LIMIT`、单命令内存 `AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB`、超时 `AWAKENINGOFINSECTS_TOOL_TIMEOUT_S`、主机数据目录、网关 Token 等。
 
-完整说明见 **[配置与安全](docs/配置与安全.md)** 与 **[安装部署](docs/安装部署.md)**。
+完整说明见 **[部署与配置](docs/部署与配置.md)**。
 
 ---
 
@@ -250,19 +244,19 @@ cd web && npm run test:i18n           # 前端 Node 测试
 
 ### 1. 页面「一键更新」不可用？
 
-页面一键更新依赖 `start.sh` / `start.bat` 守护进程，且开发构建（版本号为 `dev` 或带 `git describe` 后缀）不提供更新。Docker 下页面更新只替换主二进制，整套升级与回滚请使用 `./update.sh`。详见 [更新与迁移](docs/更新与迁移.md)。
+页面一键更新依赖 `start.sh` / `start.bat` 守护进程，且开发构建（版本号为 `dev` 或带 `git describe` 后缀）不提供更新。Docker 下页面更新只替换主二进制，整套升级与回滚请使用 `./update.sh`。详见 [部署与配置](docs/部署与配置.md)。
 
 ### 2. 忘记 HTTP Basic Auth 验证密码？
 
-可连接应用数据库执行 `UPDATE settings` 关闭访问验证后重启（SQL 见 [配置与安全](docs/配置与安全.md)），再用惊蛰管理员账号登录重新配置。管理员登录密码可通过 `./reset-password.sh` 重置。
+可连接应用数据库执行 `UPDATE settings` 关闭访问验证后重启（SQL 见 [部署与配置](docs/部署与配置.md)），再用惊蛰管理员账号登录重新配置。管理员登录密码可通过 `./reset-password.sh` 重置。
 
 ### 3. 恢复备份后任务为什么暂停了？
 
-为避免在新机器上自动继续向目标发起请求，备份中未结束的任务恢复后保持暂停，需要手动恢复；备份中已完成的数据与配置随数据库一起迁移。详见 [更新与迁移](docs/更新与迁移.md)。
+为避免在新机器上自动继续向目标发起请求，备份中未结束的任务恢复后保持暂停，需要手动恢复；备份中已完成的数据与配置随数据库一起迁移。详见 [部署与配置](docs/部署与配置.md)。
 
 ### 4. 反向代理后活动流一直转圈 / 备份上传失败？
 
-SSE 是长连接，请关闭代理缓冲（`proxy_buffering off`、`proxy_read_timeout` 延长）；备份恢复需要放宽 `client_max_body_size` 并关闭 `proxy_request_buffering`。示例配置见 [安装部署](docs/安装部署.md) 与 [配置与安全](docs/配置与安全.md)。
+SSE 是长连接，请关闭代理缓冲（`proxy_buffering off`、`proxy_read_timeout` 延长）；备份恢复需要放宽 `client_max_body_size` 并关闭 `proxy_request_buffering`。示例配置见 [部署与配置](docs/部署与配置.md)。
 
 ### 5. Windows 下 `go test` 编译或执行失败？
 
@@ -270,7 +264,7 @@ SSE 是长连接，请关闭代理缓冲（`proxy_buffering off`、`proxy_read_t
 
 ### 6. 如何改为本仓库构建的镜像与在线更新源？
 
-镜像与发布地址已统一为 `zapcoman/awakeningofinsects*` 与 `ZapcoMan/AwakeningOfInsects`；已有 Docker 部署迁移步骤、Compose 覆盖示例及 `update.sh` 用法见 [更新与迁移](docs/更新与迁移.md)。
+镜像与发布地址已统一为 `zapcoman/awakeningofinsects*` 与 `ZapcoMan/AwakeningOfInsects`；已有 Docker 部署迁移步骤、Compose 覆盖示例及 `update.sh` 用法见 [部署与配置](docs/部署与配置.md)。
 
 ---
 
@@ -291,7 +285,7 @@ SSE 是长连接，请关闭代理缓冲（`proxy_buffering off`、`proxy_read_t
 本项目基于 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX.git) 二次开发；上游 `RuoJi6/ARTEX` 源自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，原由 [ChainReactors](https://www.chainreactors.ai) 维护。本仓库移除了上游 Git 提交历史、按二次开发需要独立维护，但完整保留上游版权归属、[LICENSE](LICENSE) 与署名声明，详见 [NOTICE.md](NOTICE.md)。
 
 - **开源协议**：**GNU Affero General Public License v3.0（AGPL-3.0）**，完整条款见 [LICENSE](LICENSE)。
-- **使用限制**：本项目仅供个人学习、代码研究与**本地隔离环境**技术验证使用；**严禁**对任何线上系统或未授权目标发起实际测试或攻击性行为。使用者须自行遵守所在国家/地区法律法规并承担全部责任；完整条款见 [许可与免责声明](docs/许可与免责声明.md)。
+- **使用限制**：本项目仅供个人学习、代码研究与**本地隔离环境**技术验证使用；**严禁**对任何线上系统或未授权目标发起实际测试或攻击性行为。使用者须自行遵守所在国家/地区法律法规并承担全部责任；完整条款见 [声明与参考](docs/声明与参考.md)。
 - **商业授权说明**：本二次开发仓库仅按 AGPL-3.0 提供，不提供闭源商业授权，也不代表上游对本项目的认可或背书。
 
 ---
@@ -300,6 +294,6 @@ SSE 是长连接，请关闭代理缓冲（`proxy_buffering off`、`proxy_read_t
 
 - 文档导航与详细功能说明：[docs/](docs/)
 - 项目问题与建议：欢迎提交 Issue / Pull Request
-- 交流群：关注微信公众号 **SecSentry**，后台私信入群；参考资料与开源守护计划见 [社区与参考](docs/社区与参考.md)
+- 交流群：关注微信公众号 **SecSentry**，后台私信入群；参考资料与开源守护计划见 [声明与参考](docs/声明与参考.md)
 
 *最后更新时间：2026-12-21*
