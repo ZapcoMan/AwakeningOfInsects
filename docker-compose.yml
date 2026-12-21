@@ -253,7 +253,7 @@ services:
 networks:
   jingzhe-internal:
     # 固定名称（不带 compose 项目名前缀）。容器连接多个网络时，Docker 按网络名字母顺序
-    # 选择默认路由与端口发布所用的网络；若部署目录名为 Jingzhe，自动生成的
+    # 选择默认路由与端口发布所用的网络；若部署目录名为 惊蛰，自动生成的
     # jingzhe_jingzhe-internal 会排在 jingzhe-sandbox 之后，导致 8787/8788 被转发到沙箱网桥，
     # 外部无法访问且本机请求被识别为沙箱来源。固定为 jingzhe-internal 保证始终排在前面。
     name: jingzhe-internal
