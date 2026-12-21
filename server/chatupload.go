@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // maxChatUpload caps a single chat-attachment upload request (memory + spill).
