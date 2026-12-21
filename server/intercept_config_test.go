@@ -10,15 +10,15 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
 	"modernc.org/sqlite"
 )
 
 func TestJudgeConfigIncompleteScriptDefaultAndOverride(t *testing.T) {
-	dsn := os.Getenv("JINGZHE_PG_DSN")
+	dsn := os.Getenv("AWAKENINGOFINSECTS_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated JINGZHE_PG_DSN")
+		t.Skip("requires isolated AWAKENINGOFINSECTS_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
