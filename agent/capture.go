@@ -6,9 +6,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
-	"github.com/jingzhe/jingzhe/sidequestion"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/sidequestion"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
