@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 func newAdmissionTestServer(m *Manager, available func(*Task) bool) *Server {
