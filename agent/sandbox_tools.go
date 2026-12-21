@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 )
