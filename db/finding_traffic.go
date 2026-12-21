@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/notify"
+	"github.com/awakeningofinsects/awakeningofinsects/notify"
 )
 
 var (
