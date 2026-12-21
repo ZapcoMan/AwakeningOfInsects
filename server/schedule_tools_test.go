@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func TestChatMentionScheduleParsing(t *testing.T) {
