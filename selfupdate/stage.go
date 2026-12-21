@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/httpidentity"
 )
 
 // sumsAsset 是 release.yml 生成的校验和清单，覆盖 Release 里全部 zip。
