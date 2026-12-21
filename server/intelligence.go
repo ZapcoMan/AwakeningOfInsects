@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func intelligenceError(w http.ResponseWriter, err error) {
