@@ -834,6 +834,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/status", s.authStatus)
 	mux.HandleFunc("POST /api/auth/init", s.authInit)
 	mux.HandleFunc("POST /api/auth/login", s.authLogin)
+	mux.HandleFunc("POST /api/auth/login/2fa", s.authLogin2FA)
+	mux.HandleFunc("GET /api/auth/2fa/status", s.authTwoFAStatus)
+	mux.HandleFunc("POST /api/auth/2fa/setup", s.authTwoFASetup)
+	mux.HandleFunc("POST /api/auth/2fa/enable", s.authTwoFAEnable)
+	mux.HandleFunc("POST /api/auth/2fa/disable", s.authTwoFADisable)
+	mux.HandleFunc("POST /api/auth/2fa/recovery-codes", s.authTwoFARegenerateRecovery)
+	mux.HandleFunc("GET /api/auth/audit", s.authAudit)
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
 	mux.HandleFunc("GET /api/basic-auth/check", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
