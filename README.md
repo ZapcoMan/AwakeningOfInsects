@@ -2,6 +2,8 @@
 
 # ARTEX
 
+> **二次开发声明**：本项目是基于 [https://github.com/RuoJi6/ARTEX.git](https://github.com/RuoJi6/ARTEX.git) 进行的二次开发（独立维护的衍生作品，已移除上游 Git 提交历史，非上游官方版本）。原项目版权归原作者及上游维护者所有，本项目继续遵循 AGPL-3.0 协议；完整的上游来源与修改说明见 [NOTICE.md](NOTICE.md)。
+
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
 **简体中文** | [English](README_EN.md)
@@ -739,15 +741,13 @@ https://github.com/oritera/Cairn
 
 ### 开源协议
 
-本项目 Fork 自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，保留原始提交历史与上游版权归属，现由 [ChainReactors](https://www.chainreactors.ai) 维护。本项目在个人学习与教育研究场景下采用 **GNU Affero General Public License v3.0（AGPL-3.0）** 授权，完整条款见仓库根目录的 [LICENSE](LICENSE) 文件。
+本项目是基于 [https://github.com/RuoJi6/ARTEX.git](https://github.com/RuoJi6/ARTEX.git) 进行的二次开发（独立维护的衍生作品）；上游 `RuoJi6/ARTEX` 又源自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，原始版权归原作者所有，原由 [ChainReactors](https://www.chainreactors.ai) 维护。本仓库移除了上游 Git 提交历史、按二次开发需要独立维护，但完整保留上游版权归属、[LICENSE](LICENSE) 与署名声明，详见 [NOTICE.md](NOTICE.md)。本项目采用 **GNU Affero General Public License v3.0（AGPL-3.0）** 授权，完整条款见仓库根目录的 [LICENSE](LICENSE) 文件。
 
 这意味着任何人都可以自由使用、修改和分发本项目，但**衍生作品必须同样以 AGPL-3.0 开源**；特别地，**若你修改本项目并通过网络（如部署为在线服务）向用户提供，也必须向这些用户公开对应的完整源码**。
 
-**商业使用与合作**：如希望在商业或闭源环境中使用本项目且不受 AGPL-3.0 开源义务限制，请联系 [business@chainreactors.ai](mailto:business@chainreactors.ai) 获取商业授权或洽谈合作。
+> 说明：上游的商业授权与商业合作请联系上游维护者；本二次开发仓库仅按 AGPL-3.0 提供，不提供闭源商业授权，也不代表上游对本项目的认可或背书。
 
-**贡献声明**：提交 Pull Request 即表示你同意你的贡献可同时在 AGPL-3.0 与本项目的商业许可下使用。
-
-**ARTEX (forked from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), maintained by [ChainReactors](https://www.chainreactors.ai)**
+**本项目基于 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX.git) 二次开发；上游源自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，原由 [ChainReactors](https://www.chainreactors.ai) 维护。**
 
 > ⚠️ **重要提示**：开源协议本身不限制软件的使用用途。以下的「使用限制」与「免责声明」是作者对使用者的额外约定与郑重声明，请务必遵守。
 
