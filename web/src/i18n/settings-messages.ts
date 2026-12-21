@@ -131,7 +131,7 @@ export const settingsMessages = {
   "settings.backup.confirmTitle": ["用备份替换当前全部数据？", "Replace all current data with this backup?"],
   "settings.backup.confirmBody": [
     "当前实例的任务、资产、漏洞、配置、文件和流量都会被「{{name}}」中的内容替换，且无法撤销。上传校验通过后程序会重启并停止当前运行中的任务；备份中未结束的任务在恢复后会保持暂停，不会自动继续执行。建议先下载一份当前数据的备份。",
-    "Tasks, assets, findings, settings, files and traffic on this instance will be replaced by the contents of “{{name}}”. This cannot be undone. After the upload is verified, ARTEX restarts and stops tasks currently running here; any unfinished tasks from the backup start paused rather than resuming automatically. Download a backup of the current data first.",
+    "Tasks, assets, findings, settings, files and traffic on this instance will be replaced by the contents of “{{name}}”. This cannot be undone. After the upload is verified, Jingzhe restarts and stops tasks currently running here; any unfinished tasks from the backup start paused rather than resuming automatically. Download a backup of the current data first.",
   ],
   "settings.backup.cancel": ["取消", "Cancel"],
   "settings.backup.confirm": ["替换并重启", "Replace and restart"],
@@ -140,8 +140,8 @@ export const settingsMessages = {
     "Backup verified. Restarting to restore data. Please wait; the page will reload automatically…",
   ],
   "settings.backup.restoreTimeout": [
-    "等待服务重启超时（大备份的数据库恢复可能仍在进行）。请查看后端日志、稍后刷新页面，或确认 artex 是通过 start.sh / start.bat 启动的。",
-    "Timed out waiting for the service to restart (a large backup may still be restoring on the server). Check the backend logs, refresh later, or confirm ARTEX was started with start.sh / start.bat.",
+    "等待服务重启超时（大备份的数据库恢复可能仍在进行）。请查看后端日志、稍后刷新页面，或确认 jingzhe 是通过 start.sh / start.bat 启动的。",
+    "Timed out waiting for the service to restart (a large backup may still be restoring on the server). Check the backend logs, refresh later, or confirm Jingzhe was started with start.sh / start.bat.",
   ],
   "settings.backup.lastRestoreOk": [
     "已于 {{time}} 从备份恢复（备份版本 {{version}}）。",
@@ -153,8 +153,8 @@ export const settingsMessages = {
     "An uploaded backup will be restored at the next restart.",
   ],
   "settings.backup.note": [
-    "下载备份前需先暂停或等待所有运行中、排队中的任务结束。恢复需要相同或更新版本的 ARTEX；登录密码、Basic Auth 与 LLM 配置随数据库一起迁移，恢复后请使用原实例的密码登录；新机器上已有的同名 skill 保留本机版本。",
-    "Pause or finish active and queued tasks before downloading a backup. Restoring requires the same or a newer ARTEX version. The sign-in password, Basic Auth and LLM settings move with the database, so sign in with the original instance's password afterwards. Skills that already exist on the new machine keep the local copy.",
+    "下载备份前需先暂停或等待所有运行中、排队中的任务结束。恢复需要相同或更新版本的 Jingzhe；登录密码、Basic Auth 与 LLM 配置随数据库一起迁移，恢复后请使用原实例的密码登录；新机器上已有的同名 skill 保留本机版本。",
+    "Pause or finish active and queued tasks before downloading a backup. Restoring requires the same or a newer Jingzhe version. The sign-in password, Basic Auth and LLM settings move with the database, so sign in with the original instance's password afterwards. Skills that already exist on the new machine keep the local copy.",
   ],
   "settings.keywords.basicAuth": [
     "基础认证 登录 用户名 密码",
@@ -298,8 +298,8 @@ export const settingsMessages = {
     "The public-facing outbound IP returned by the probe service",
   ],
   "settings.latencyHint": [
-    "从 ARTEX 发出请求到拿到响应的完整往返耗时；经代理时包含代理那一跳",
-    "Full round-trip time from ARTEX to the response, including the proxy hop when used",
+    "从 Jingzhe 发出请求到拿到响应的完整往返耗时；经代理时包含代理那一跳",
+    "Full round-trip time from Jingzhe to the response, including the proxy hop when used",
   ],
   "settings.viaPrefix": ["· 经", " · via "],
   "settings.proxyPool": ["代理池", "Proxy pool"],
@@ -431,8 +431,8 @@ export const settingsMessages = {
     "Use the separate DeepSeek Search / Fetch API for search and page extraction. The current Agent’s model generates queries and organizes results.",
   ],
   "settings.deepSeekNetworkHelp": [
-    "搜索请求由 ARTEX 服务端发往 DeepSeek，可使用上方独立出口代理。API Key 只保存于服务端设置，不会回显。",
-    "ARTEX sends requests to DeepSeek from the server, using the separate outbound proxy above if configured. API keys are stored on the server and never shown.",
+    "搜索请求由 Jingzhe 服务端发往 DeepSeek，可使用上方独立出口代理。API Key 只保存于服务端设置，不会回显。",
+    "Jingzhe sends requests to DeepSeek from the server, using the separate outbound proxy above if configured. API keys are stored on the server and never shown.",
   ],
   "settings.keyConfiguredPlaceholder": ["已配置（留空则不变）", "Configured (leave blank to keep)"],
   "settings.keyConfigured": ["API Key 已配置", "API key configured"],
@@ -473,7 +473,7 @@ export const settingsMessages = {
   "settings.custom": ["自定义", "Custom "],
   "settings.pythonHelp": [
     "类型工具用它跑 Python。开机会自动检测（python3 优先）；此处可手填 venv / 特定版本的绝对路径，留空则运行时自动检测。",
-    " tools use this interpreter to run Python. ARTEX detects it at startup, preferring python3. Enter an absolute path for a virtual environment or specific version, or leave blank for automatic detection at runtime.",
+    " tools use this interpreter to run Python. Jingzhe detects it at startup, preferring python3. Enter an absolute path for a virtual environment or specific version, or leave blank for automatic detection at runtime.",
   ],
   "settings.pythonPlaceholder": ["/usr/bin/python3（留空=自动检测）", "/usr/bin/python3 (blank = automatic detection)"],
   "settings.detectAgain": ["重新检测", "Detect again"],
@@ -523,19 +523,19 @@ export const settingsMessages = {
   ],
   "settings.basicAuthDisabled": ["HTTP Basic Auth 已关闭", "HTTP Basic Auth disabled"],
   "settings.basicAuthHelp": [
-    "开启后，访客需先通过浏览器原生账号密码验证，再进入 ARTEX 登录页。默认关闭，保存后立即生效。",
-    "When enabled, visitors must pass the browser’s native credential prompt before reaching the ARTEX sign-in page. Disabled by default. Saved changes take effect immediately.",
+    "开启后，访客需先通过浏览器原生账号密码验证，再进入 Jingzhe 登录页。默认关闭，保存后立即生效。",
+    "When enabled, visitors must pass the browser’s native credential prompt before reaching the Jingzhe sign-in page. Disabled by default. Saved changes take effect immediately.",
   ],
   "settings.enableBasicAuth": ["启用访问验证", "Enable access authentication"],
   "settings.basicAuthUsername": ["验证用户名", "Authentication username"],
-  "settings.basicAuthUsernamePlaceholder": ["独立于 ARTEX 登录账号", "Separate from your ARTEX sign-in account"],
+  "settings.basicAuthUsernamePlaceholder": ["独立于 Jingzhe 登录账号", "Separate from your Jingzhe sign-in account"],
   "settings.basicAuthUsernameHelp": ["不能包含冒号，最长 128 字节。", "Cannot contain a colon. Maximum 128 bytes."],
   "settings.basicAuthPassword": ["验证密码", "Authentication password"],
   "settings.keepPassword": ["已设置，留空保持原密码", "Already set; leave blank to keep"],
   "settings.basicAuthPasswordPlaceholder": ["至少 8 位，最多 72 字节", "At least 8 characters, at most 72 bytes"],
   "settings.basicAuthPasswordHelp": [
-    "与 ARTEX 登录密码独立。公网访问请使用 HTTPS。",
-    "Separate from your ARTEX password. Use HTTPS for public access.",
+    "与 Jingzhe 登录密码独立。公网访问请使用 HTTPS。",
+    "Separate from your Jingzhe password. Use HTTPS for public access.",
   ],
   "settings.basicAuthSessionHelp": [
     "保存不会中断当前浏览器访问。可用无痕窗口检查验证弹窗；浏览器可能缓存凭据。关闭后保留账号密码，便于再次开启。",
@@ -548,8 +548,8 @@ export const settingsMessages = {
   "settings.saveBasicAuth": ["保存访问验证", "Save access authentication"],
   "settings.mcpServer.title": ["MCP 服务端", "MCP server"],
   "settings.mcpServer.help": [
-    "开启后，外部智能体可通过 MCP 连接 ARTEX：查看任务与漏洞、创建任务、暂停或恢复任务。默认关闭。创建任务会对目标发起真实测试，请只把令牌交给可信的智能体。",
-    "When enabled, external agents can connect to ARTEX over MCP to view tasks and findings, create tasks, and pause or resume them. Disabled by default. Creating a task starts real testing against a target, so give tokens only to agents you trust.",
+    "开启后，外部智能体可通过 MCP 连接 Jingzhe：查看任务与漏洞、创建任务、暂停或恢复任务。默认关闭。创建任务会对目标发起真实测试，请只把令牌交给可信的智能体。",
+    "When enabled, external agents can connect to Jingzhe over MCP to view tasks and findings, create tasks, and pause or resume them. Disabled by default. Creating a task starts real testing against a target, so give tokens only to agents you trust.",
   ],
   "settings.mcpServer.enable": ["启用 MCP 服务端", "Enable MCP server"],
   "settings.mcpServer.enabled": ["MCP 服务端已开启", "MCP server enabled"],
@@ -560,8 +560,8 @@ export const settingsMessages = {
     "Transport is Streamable HTTP. Enter this URL in your agent and set the header Authorization: Bearer <access token>.",
   ],
   "settings.mcpServer.noBasicAuth": [
-    "无法使用 HTTP Basic Auth：/mcp 不经过 Basic Auth 验证，也不接受 Basic 账号密码或 ARTEX 登录密码，只能用访问令牌。",
-    "HTTP Basic Auth cannot be used: /mcp is not behind the Basic Auth gate and does not accept Basic credentials or your ARTEX password. Access tokens are the only way in.",
+    "无法使用 HTTP Basic Auth：/mcp 不经过 Basic Auth 验证，也不接受 Basic 账号密码或 Jingzhe 登录密码，只能用访问令牌。",
+    "HTTP Basic Auth cannot be used: /mcp is not behind the Basic Auth gate and does not accept Basic credentials or your Jingzhe password. Access tokens are the only way in.",
   ],
   "settings.mcpServer.basicAuthOn": [
     "当前已启用 HTTP Basic Auth，/mcp 仍可直接凭访问令牌访问。",
@@ -575,8 +575,8 @@ export const settingsMessages = {
   "settings.mcpServer.allowlistPlaceholder": ["留空 = 不限制来源", "Empty = no source restriction"],
   "settings.mcpServer.trustedProxies": ["可信代理", "Trusted proxies"],
   "settings.mcpServer.trustedProxiesHelp": [
-    "ARTEX 部署在反向代理（nginx 等）之后时，填写代理的地址，每行一个 IP 或 CIDR；来自这些地址的请求改用 X-Forwarded-For 里的地址作为来源。不填则一律以直连地址为准——此时经代理进来的请求来源都是代理本身。不要填不受你控制的地址，否则对方可以伪造来源。",
-    "If ARTEX runs behind a reverse proxy (nginx and the like), list the proxy addresses here, one IP or CIDR per line; requests from them use the address in X-Forwarded-For as the source. Left empty, the direct connection address is always used, so every request arriving through a proxy appears to come from the proxy itself. Never list addresses you do not control, or their owner can forge the source.",
+    "Jingzhe 部署在反向代理（nginx 等）之后时，填写代理的地址，每行一个 IP 或 CIDR；来自这些地址的请求改用 X-Forwarded-For 里的地址作为来源。不填则一律以直连地址为准——此时经代理进来的请求来源都是代理本身。不要填不受你控制的地址，否则对方可以伪造来源。",
+    "If Jingzhe runs behind a reverse proxy (nginx and the like), list the proxy addresses here, one IP or CIDR per line; requests from them use the address in X-Forwarded-For as the source. Left empty, the direct connection address is always used, so every request arriving through a proxy appears to come from the proxy itself. Never list addresses you do not control, or their owner can forge the source.",
   ],
   "settings.mcpServer.trustedProxiesPlaceholder": ["没有反向代理则留空", "Leave empty without a reverse proxy"],
   "settings.mcpServer.clientIp": [
@@ -674,8 +674,8 @@ export const settingsMessages = {
   "settings.updateNetworkSaved": ["更新网络设置已保存", "Update network settings saved"],
   "settings.updatedVersion": ["已更新到 {{version}}，正在重新加载页面", "Updated to {{version}}. Reloading the page…"],
   "settings.restartTimeout": [
-    "等待服务重启超时。请检查后端日志，或确认 artex 是通过 start.sh / start.bat 启动的。",
-    "Timed out waiting for the service to restart. Check the backend logs and confirm ARTEX was started with start.sh / start.bat.",
+    "等待服务重启超时。请检查后端日志，或确认 jingzhe 是通过 start.sh / start.bat 启动的。",
+    "Timed out waiting for the service to restart. Check the backend logs and confirm Jingzhe was started with start.sh / start.bat.",
   ],
   "settings.confirmUpdateVersion": ["确定更新到 {{version}}？", "Update to {{version}}?"],
   "settings.updateInterruptWarning": [
@@ -689,12 +689,12 @@ export const settingsMessages = {
   ],
   "settings.confirmUpgradeAction": ["确认升级", "Confirm upgrade"],
   "settings.dockerUpdateWarning": [
-    "注意：Docker 容器内更新仅替换 artex 主控程序，不会同步更新 docker-socket-proxy、artex-gateway 与 artex-sandbox 及宿主机防火墙规则。推荐使用 ./update.sh 完成整套升级。",
-    "Note: In-app Docker updates replace only the artex control-plane binary and do not update docker-socket-proxy, artex-gateway, artex-sandbox, or host firewall rules. Use ./update.sh for a full upgrade.",
+    "注意：Docker 容器内更新仅替换 jingzhe 主控程序，不会同步更新 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox 及宿主机防火墙规则。推荐使用 ./update.sh 完成整套升级。",
+    "Note: In-app Docker updates replace only the jingzhe control-plane binary and do not update docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, or host firewall rules. Use ./update.sh for a full upgrade.",
   ],
   "settings.dockerRollbackWarning": [
-    "\n\n注意：Docker 页面回滚仅回退 artex 主控程序，不会回滚 docker-socket-proxy、artex-gateway 与 artex-sandbox。如需整套回滚，请执行 ./update.sh --rollback。",
-    "\n\nNote: In-app Docker rollback reverts only the artex control-plane binary, not docker-socket-proxy, artex-gateway, or artex-sandbox. Run ./update.sh --rollback for a full rollback.",
+    "\n\n注意：Docker 页面回滚仅回退 jingzhe 主控程序，不会回滚 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox。如需整套回滚，请执行 ./update.sh --rollback。",
+    "\n\nNote: In-app Docker rollback reverts only the jingzhe control-plane binary, not docker-socket-proxy, jingzhe-gateway, or jingzhe-sandbox. Run ./update.sh --rollback for a full rollback.",
   ],
   "settings.preparing": ["准备中…", "Preparing…"],
   "settings.updateStartFailedPrefix": ["启动更新失败：", "Could not start update: "],
@@ -730,15 +730,15 @@ export const settingsMessages = {
   "settings.missingPackageStart": ["没有提供", " does not provide a package for "],
   "settings.missingPackageMiddle": ["的发布包（缺少", " (missing "],
   "settings.missingPackageEnd": ["），无法自动更新。", "). Automatic updates are unavailable."],
-  "settings.downloadStart": ["将下载", "ARTEX will download "],
+  "settings.downloadStart": ["将下载", "Jingzhe will download "],
   "settings.downloadEnd": [
     "，校验 SHA256 并冒烟测试后才会替换，失败自动保留当前版本。",
     ", verify SHA256 and run a smoke test before replacing the program. The current version is kept if any step fails.",
   ],
   "settings.upToDateDetail": ["当前已是最新版本。", "You are using the latest version."],
   "settings.dockerUpdateHelpStart": [
-    "Docker 下页面一键更新/回滚仅作用于 artex 主控程序，不会同步切换 docker-socket-proxy、artex-gateway 与 artex-sandbox 及宿主机防火墙；完整升级请执行",
-    "In Docker, in-app update/rollback affects only the artex control-plane binary, not docker-socket-proxy, artex-gateway, artex-sandbox, or host firewall rules. For a full upgrade, run ",
+    "Docker 下页面一键更新/回滚仅作用于 jingzhe 主控程序，不会同步切换 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox 及宿主机防火墙；完整升级请执行",
+    "In Docker, in-app update/rollback affects only the jingzhe control-plane binary, not docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, or host firewall rules. For a full upgrade, run ",
   ],
   "settings.dockerUpdateHelpMiddle": ["，整套回滚请执行", ", and for a full rollback run "],
   "settings.dockerUpdateHelpEnd": ["。", "."],
@@ -748,8 +748,8 @@ export const settingsMessages = {
   ],
   "settings.dockerHostUpgradeBadge": ["推荐", "Recommended"],
   "settings.dockerHostUpgradeIntro": [
-    "Docker 部署请直接在宿主机部署目录执行下方升级命令，同步更新 artex、docker-socket-proxy、artex-gateway、artex-sandbox 与宿主机防火墙；请勿通过 docker exec 进到正在运行的容器内执行。",
-    "For Docker deployments, run the command below on your Docker host in the deployment directory to update artex, docker-socket-proxy, artex-gateway, artex-sandbox, and host firewall rules together. Do not run it inside a running container via docker exec.",
+    "Docker 部署请直接在宿主机部署目录执行下方升级命令，同步更新 jingzhe、docker-socket-proxy、jingzhe-gateway、jingzhe-sandbox 与宿主机防火墙；请勿通过 docker exec 进到正在运行的容器内执行。",
+    "For Docker deployments, run the command below on your Docker host in the deployment directory to update jingzhe, docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, and host firewall rules together. Do not run it inside a running container via docker exec.",
   ],
   "settings.dockerHostDeployDirLabel": ["运行目录（宿主机）", "Run directory (host)"],
   "settings.dockerHostDeployDirGeneric": [
@@ -766,12 +766,12 @@ export const settingsMessages = {
     "The latest official release version is not available yet, so no copyable upgrade command is shown. Check your network or update proxy and click Check for updates.",
   ],
   "settings.dockerHostCommandOnlyHint": [
-    "该命令固定仅执行 ARTEX 升级（镜像摘要未变时自动跳过重复拉取）。出于安全隔离，控制台不会从网页直接向宿主机下发 Shell 命令；点击下方按钮后将立即复制命令，请粘贴到宿主机部署目录运行。",
-    "This command only runs the ARTEX upgrade (unchanged image digests are skipped automatically). For security isolation, the web console never runs arbitrary host shell commands; click below to copy this command and run it in your host deployment directory.",
+    "该命令固定仅执行 Jingzhe 升级（镜像摘要未变时自动跳过重复拉取）。出于安全隔离，控制台不会从网页直接向宿主机下发 Shell 命令；点击下方按钮后将立即复制命令，请粘贴到宿主机部署目录运行。",
+    "This command only runs the Jingzhe upgrade (unchanged image digests are skipped automatically). For security isolation, the web console never runs arbitrary host shell commands; click below to copy this command and run it in your host deployment directory.",
   ],
   "settings.dockerHostPinnedTagWarning": [
-    "检测到当前 .env 将 ARTEX_TAG 写死为 {{tag}}，命令已自动带上 --tag {{target}}。若不带 --tag 直接执行 ./update.sh --upgrade，将会停留在 {{tag}}，不会自动跳到新版本。",
-    "Your .env pins ARTEX_TAG={{tag}}, so --tag {{target}} is added automatically. Running ./update.sh --upgrade without --tag stays on {{tag}} instead of moving to the newer release.",
+    "检测到当前 .env 将 JINGZHE_TAG 写死为 {{tag}}，命令已自动带上 --tag {{target}}。若不带 --tag 直接执行 ./update.sh --upgrade，将会停留在 {{tag}}，不会自动跳到新版本。",
+    "Your .env pins JINGZHE_TAG={{tag}}, so --tag {{target}} is added automatically. Running ./update.sh --upgrade without --tag stays on {{tag}} instead of moving to the newer release.",
   ],
   "settings.dockerHostProxyHelp": [
     "优先沿用已保存的更新代理，也可在此直接修改。填入有效代理后，下方升级命令会自动带上代理环境变量，粘贴即可运行；点击「保存」可同步供检查更新复用。",
@@ -809,12 +809,12 @@ export const settingsMessages = {
   "settings.rollback": ["回滚到上一版本", "Roll back to previous version"],
   "settings.restartScriptHelpStart": [
     "一键更新依赖守护脚本重启程序。请通过",
-    "One-click updates require a supervisor script to restart ARTEX. Start ARTEX using ",
+    "One-click updates require a supervisor script to restart Jingzhe. Start Jingzhe using ",
   ],
   "settings.restartScriptHelpMiddle": ["（Windows 为", " (Windows: "],
   "settings.restartScriptHelpEnd": [
-    "）启动 ARTEX；直接运行 artex 本体时，程序退出后不会被自动拉起。",
-    "). If you run the artex binary directly, it will not restart automatically after exiting.",
+    "）启动 Jingzhe；直接运行 jingzhe 本体时，程序退出后不会被自动拉起。",
+    "). If you run the jingzhe binary directly, it will not restart automatically after exiting.",
   ],
   "settings.keywords.trafficCapture": ["流量 捕获 traffic proxy HTTP 代理", "traffic capture recording proxy HTTP"],
   "settings.keywords.trafficBinding": [
