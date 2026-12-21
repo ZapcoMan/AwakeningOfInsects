@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 	"github.com/Autumn-27/norma/llm"
 )
 
