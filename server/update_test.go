@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/selfupdate"
+	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
 )
 
 // releaseCache 是保护 GitHub 配额的那一层：未认证的 API 只有 60 次/小时/IP，
@@ -206,9 +206,9 @@ func TestDetectDeployDir(t *testing.T) {
 		{"/path/to/惊蛰/data", ""},
 		{"relative/data", ""},
 		{"/data", ""},
-		{"/opt/jingzhe/custom", ""},
+		{"/opt/awakeningofinsects/custom", ""},
 		{"/opt/惊蛰/data", "/opt/惊蛰"},
-		{" /srv/jingzhe/data/ ", "/srv/jingzhe"},
+		{" /srv/awakeningofinsects/data/ ", "/srv/awakeningofinsects"},
 	}
 	for _, tc := range cases {
 		if got := detectDeployDir(tc.in); got != tc.want {
