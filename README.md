@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="web/public/logo.png" alt="惊蛰 Logo" width="220" />
+
 # 惊蛰
 
 ![Go](https://img.shields.io/badge/Go-1.26.10-00ADD8?logo=go&logoColor=white)
