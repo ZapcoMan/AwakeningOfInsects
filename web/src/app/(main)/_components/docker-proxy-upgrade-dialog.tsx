@@ -37,7 +37,7 @@ export function buildHostUpgradeCommands(tag: string) {
     "  mkdir -p scripts",
     "  if [ -f docker-compose.yml ]; then cp docker-compose.yml docker-compose.yml.bak; fi",
     "  for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh; do",
-    `    curl -fsSL "https://raw.githubusercontent.com/awakeningofinsects/awakeningofinsects/${rawRef}/$f" -o "$f"`,
+    `    curl -fsSL "https://raw.githubusercontent.com/ZapcoMan/AwakeningOfInsects/${rawRef}/$f" -o "$f"`,
     "  done",
     "  chmod +x update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh",
     `) && ./update.sh --upgrade --tag ${imageTag} --skip-git-pull`,
