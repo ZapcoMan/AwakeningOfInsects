@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/llmrec"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 	"github.com/Autumn-27/norma/transcript"
 )
 
