@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
