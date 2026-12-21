@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -60,13 +60,13 @@ func TestConfigFromGeminiAndBaseURLNormalization(t *testing.T) {
 }
 
 func TestFromEnvGemini(t *testing.T) {
-	t.Setenv("JINGZHE_LLM_PROVIDER", "")
+	t.Setenv("AWAKENINGOFINSECTS_LLM_PROVIDER", "")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "AIza-env-key")
 	t.Setenv("GOOGLE_API_KEY", "")
-	t.Setenv("JINGZHE_LLM_MODEL", "")
-	t.Setenv("JINGZHE_LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent")
+	t.Setenv("AWAKENINGOFINSECTS_LLM_MODEL", "")
+	t.Setenv("AWAKENINGOFINSECTS_LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent")
 
 	c, ok := FromEnv()
 	if !ok {
