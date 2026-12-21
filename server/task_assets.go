@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 const maxTaskAssetRequestBytes = 512 << 10
