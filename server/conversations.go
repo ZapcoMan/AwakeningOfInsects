@@ -13,11 +13,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/intercept"
-	"github.com/your-org/jingzhe/internal/sandbox"
-	"github.com/your-org/jingzhe/sidequestion"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/sidequestion"
 	"github.com/Autumn-27/norma/llm"
 )
 
