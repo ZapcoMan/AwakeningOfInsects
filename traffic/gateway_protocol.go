@@ -31,7 +31,7 @@ type GatewayContainerRoute struct {
 // GatewayPolicySnapshot is returned by GET /api/internal/gateway/policy so the
 // standalone jingzhe-gateway enforces the exact same real-time SSRF guard, egress
 // blacklist, task rules, container IP attribution, and per-container proxy routing
-// as the main Jingzhe control plane.
+// as the main 惊蛰 control plane.
 type GatewayPolicySnapshot struct {
 	SSRF              *GatewaySSRFPolicy               `json:"ssrf,omitempty"`
 	BlacklistRules    []EgressBlacklistRule            `json:"blacklist_rules,omitempty"`
