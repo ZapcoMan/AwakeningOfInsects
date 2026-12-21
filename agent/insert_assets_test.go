@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // testDB opens a DB connection, skipping if PG is unavailable.
