@@ -20,13 +20,13 @@ This project is a **secondary development** based on **https://github.com/RuoJi6
 
 1. **2026-12-21**：基于 `RuoJi6/ARTEX` 的代码建立独立的二次开发仓库；按二次开发安排移除了上游 Git 提交历史并重新初始化仓库，未改变源代码的许可协议与版权归属。
 2. **2026-12-21**：在 `README.md`、`README_EN.md` 与 `NOTICE.md` 中补充"基于 https://github.com/RuoJi6/ARTEX.git 二次开发"的归属声明，并保留上游版权与 AGPL-3.0 许可说明。
-3. **2026-12-21（已完成）**：将项目名称、可执行文件/镜像/命令名、Go 模块路径、环境变量前缀、Cookie/存储键名与界面文案整体替换为 **惊蛰（Jingzhe）**；代码短名 `jingzhe`，环境变量前缀 `JINGZHE_`，命令与镜像为 `jingzhe` / `jingzhe-gateway`，界面展示名为「惊蛰」。整体更名时**保留了**本声明、上游归属链接与 LICENSE，未删除或淡化上游归属。
+3. **2026-12-21（已完成）**：将项目名称、可执行文件/镜像/命令名、Go 模块路径、环境变量前缀、Cookie/存储键名与界面文案整体替换为 **惊蛰（AwakeningOfInsects）**；代码短名 `awakeningofinsects`，环境变量前缀 `AWAKENINGOFINSECTS_`，命令与镜像为 `awakeningofinsects` / `awakeningofinsects-gateway`，界面展示名为「惊蛰」。整体更名时**保留了**本声明、上游归属链接与 LICENSE，未删除或淡化上游归属。
 
 Pursuant to AGPL-3.0 Section 5, the modifications made to this derivative work relative to the upstream are stated below (further changes will be appended):
 
 1. **2026-12-21**: Created an independent secondary-development repository from the `RuoJi6/ARTEX` codebase; per the secondary-development arrangement, the upstream Git commit history was removed and the repository re-initialized. The source code license and copyright attribution are unchanged.
 2. **2026-12-21**: Added attribution stating that this is a secondary development based on https://github.com/RuoJi6/ARTEX.git in `README.md`, `README_EN.md`, and `NOTICE.md`, retaining upstream copyright and the AGPL-3.0 license notice.
-3. **2026-12-21 (completed)**: Renamed the project to **Jingzhe（惊蛰）** across the project name, executables/images/commands, Go module path, environment-variable prefix, cookie/storage keys, and UI copy; code slug `jingzhe`, env prefix `JINGZHE_`, commands/images `jingzhe` / `jingzhe-gateway`, and the UI display name 「惊蛰」. The rename **retained** this notice, upstream attribution links, and the LICENSE; upstream attribution was not removed or played down.
+3. **2026-12-21 (completed)**: Renamed the project to **AwakeningOfInsects（惊蛰）** across the project name, executables/images/commands, Go module path, environment-variable prefix, cookie/storage keys, and UI copy; code slug `awakeningofinsects`, env prefix `AWAKENINGOFINSECTS_`, commands/images `awakeningofinsects` / `awakeningofinsects-gateway`, and the UI display name 「惊蛰」. The rename **retained** this notice, upstream attribution links, and the LICENSE; upstream attribution was not removed or played down.
 
 ## 使用与分发注意 / Distribution Notes
 
