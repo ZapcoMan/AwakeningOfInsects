@@ -115,7 +115,7 @@ printf 'sha256:old0332gw\n' > "$STATE_STUB/images/sha256_old0332gw"
 printf 'sha256:old0332gw\n' > "$STATE_STUB/images/ruoji6_awakeningofinsects-gateway_latest"
 printf 'sha256:old0332sbx\n' > "$STATE_STUB/images/sha256_old0332sbx"
 printf 'sha256:old0332sbx\n' > "$STATE_STUB/images/ruoji6_awakeningofinsects-sandbox_latest"
-printf 'awakeningofinsects/awakeningofinsects:v0.3.32\n' > "$STATE_STUB/awakeningofinsects_image_ref"
+printf 'zapcoman/awakeningofinsects:v0.3.32\n' > "$STATE_STUB/awakeningofinsects_image_ref"
 printf 'sha256:old0332awakeningofinsects\n' > "$STATE_STUB/awakeningofinsects_image_id"
 printf 'ok\n' > "$STATE_STUB/health_mode"
 
@@ -142,7 +142,7 @@ case "${1:-}" in
             cat "$STATE/compose_images"
             exit 0
           fi
-          awakeningofinsects_img="awakeningofinsects/awakeningofinsects"; gw_img="awakeningofinsects/awakeningofinsects-gateway"; awakeningofinsects_tag="latest"
+          awakeningofinsects_img="zapcoman/awakeningofinsects"; gw_img="zapcoman/awakeningofinsects-gateway"; awakeningofinsects_tag="latest"
           if [ -f .env ]; then
             v="$(grep -E '^AWAKENINGOFINSECTS_IMAGE=' .env | tail -n 1 | cut -d= -f2- || true)"; [ -n "$v" ] && awakeningofinsects_img="$v"
             v="$(grep -E '^AWAKENINGOFINSECTS_GATEWAY_IMAGE=' .env | tail -n 1 | cut -d= -f2- || true)"; [ -n "$v" ] && gw_img="$v"
@@ -166,7 +166,7 @@ case "${1:-}" in
         exit 0 ;;
       up)
         if [ "$cfile" = "docker-compose.yml" ]; then
-          printf 'awakeningofinsects/awakeningofinsects:latest\n' > "$STATE/awakeningofinsects_image_ref"
+          printf 'zapcoman/awakeningofinsects:latest\n' > "$STATE/awakeningofinsects_image_ref"
           printf 'sha256:new0333awakeningofinsects\n' > "$STATE/awakeningofinsects_image_id"
           printf 'sha256:new0333awakeningofinsects\n' > "$STATE/images/sha256_new0333awakeningofinsects"
           printf 'sha256:new0333gw\n' > "$STATE/images/sha256_new0333gw"
@@ -267,11 +267,11 @@ case "${1:-}" in
       cid-awakeningofinsects:*.Image*)       cat "$STATE/awakeningofinsects_image_id" ;;
       cid-awakeningofinsects:*State.Status*) echo "running" ;;
       cid-awakeningofinsects:*NetworkSettings.Networks*) [ -f "$STATE/awakeningofinsects_nets" ] && cat "$STATE/awakeningofinsects_nets" || echo "awakeningofinsects-internal awakeningofinsects-sandbox " ;;
-      cid-gw:*Config.Image*)    echo "awakeningofinsects/awakeningofinsects-gateway:latest" ;;
+      cid-gw:*Config.Image*)    echo "zapcoman/awakeningofinsects-gateway:latest" ;;
       cid-gw:*.Image*)          echo "sha256:old0332gw" ;;
       cid-pg:*State.Running*)   echo "true" ;;
       cid-pg:*NetworkSettings.Networks*) [ -f "$STATE/pg_nets" ] && cat "$STATE/pg_nets" || echo "awakeningofinsects-internal " ;;
-      cid-dsp:*Config.Image*)   [ -f "$STATE/dsp_image_ref" ] && cat "$STATE/dsp_image_ref" || echo "awakeningofinsects/awakeningofinsects:latest" ;;
+      cid-dsp:*Config.Image*)   [ -f "$STATE/dsp_image_ref" ] && cat "$STATE/dsp_image_ref" || echo "zapcoman/awakeningofinsects:latest" ;;
       cid-dsp:*State.Status*)   [ -f "$STATE/dsp_status" ] && cat "$STATE/dsp_status" || echo "running" ;;
       cid-dsp:*Aliases*)        [ -f "$STATE/dsp_aliases" ] && cat "$STATE/dsp_aliases" || echo "awakeningofinsects-docker-socket-proxy-1 docker-socket-proxy " ;;
       cid-dsp:*NetworkSettings.Networks*) [ -f "$STATE/dsp_nets" ] && cat "$STATE/dsp_nets" || echo "awakeningofinsects-internal " ;;
@@ -350,7 +350,7 @@ chmod +x "$BIN_STUB/curl"
 
 # Create legacy .env (no AWAKENINGOFINSECTS_HOST_DATA_DIR, no AWAKENINGOFINSECTS_GATEWAY_TOKEN)
 cat > "$WORK/.env" <<'ENV'
-AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects
+AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects
 AWAKENINGOFINSECTS_TAG=v0.3.32
 POSTGRES_USER=awakeningofinsects
 POSTGRES_PASSWORD=legacy-secret-pw
@@ -386,7 +386,7 @@ assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSEC
 outside_perm="$(stat -f '%Lp' "$OUTSIDE_FILE" 2>/dev/null || stat -c '%a' "$OUTSIDE_FILE")"
 assert_eq "$outside_perm" "400" "symlink target permissions must not be modified"
 snap_upg="$(cat "$WORK/.awakeningofinsects-deploy/latest")"
-assert_contains "$WORK/.awakeningofinsects-deploy/snapshots/$snap_upg/meta.env" "AWAKENINGOFINSECTS_IMAGE_REF=awakeningofinsects/awakeningofinsects:v0.3.32" "upgrade snapshot records v0.3.32 image"
+assert_contains "$WORK/.awakeningofinsects-deploy/snapshots/$snap_upg/meta.env" "AWAKENINGOFINSECTS_IMAGE_REF=zapcoman/awakeningofinsects:v0.3.32" "upgrade snapshot records v0.3.32 image"
 assert_contains "$WORK/.awakeningofinsects-deploy/snapshots/$snap_upg/meta.env" "HAS_PG_DUMP=1" "upgrade snapshot includes PG dump"
 assert_contains "$STATE_STUB/docker.log" "compose -f docker-compose.yml up -d --remove-orphans" "started compose"
 pass "upgrade + legacy workspace permission migration"
@@ -410,8 +410,8 @@ printf 'ok\n' > "$STATE_STUB/health_mode"
   cd "$WORK"
   ./update.sh --upgrade --tag v0.3.34 --skip-git-pull --yes
 )
-assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSECTS_IMAGE .env)" "awakeningofinsects/awakeningofinsects" "post-rollback upgrade unpinned awakeningofinsects-rollback/* image"
-assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSECTS_GATEWAY_IMAGE .env)" "awakeningofinsects/awakeningofinsects-gateway" "post-rollback upgrade unpinned gateway image"
+assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSECTS_IMAGE .env)" "zapcoman/awakeningofinsects" "post-rollback upgrade unpinned awakeningofinsects-rollback/* image"
+assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSECTS_GATEWAY_IMAGE .env)" "zapcoman/awakeningofinsects-gateway" "post-rollback upgrade unpinned gateway image"
 assert_eq "$(cd "$WORK" && . ./scripts/deploy-lib.sh && env_get AWAKENINGOFINSECTS_TAG .env)" "v0.3.34" "post-rollback upgrade applied requested tag"
 pass "post-rollback upstream unpinning"
 
@@ -453,18 +453,18 @@ services:
   postgres:
     image: postgres:16-alpine
   awakeningofinsects:
-    image: awakeningofinsects/awakeningofinsects:v0.3.32
+    image: zapcoman/awakeningofinsects:v0.3.32
 YML
 if ( cd "$LEGACY_COMPOSE" && AWAKENINGOFINSECTS_LANG= TZ=Asia/Shanghai ./update.sh --upgrade --tag v0.3.35 --skip-git-pull --yes 2>"$TMP_DIR/legacy-zh.err" ); then
   fail "legacy 2-service docker-compose.yml should be rejected (zh)"
 fi
 assert_contains "$TMP_DIR/legacy-zh.err" "旧版单容器编排" "zh error mentions legacy compose"
-assert_contains "$TMP_DIR/legacy-zh.err" "awakeningofinsects/awakeningofinsects/v0.3.35/docker-compose.yml" "zh error includes exact sync URL"
+assert_contains "$TMP_DIR/legacy-zh.err" "ZapcoMan/AwakeningOfInsects/v0.3.35/docker-compose.yml" "zh error includes exact sync URL"
 if ( cd "$LEGACY_COMPOSE" && AWAKENINGOFINSECTS_LANG= TZ=UTC ./update.sh --upgrade --tag v0.3.35 --skip-git-pull --yes 2>"$TMP_DIR/legacy-en.err" ); then
   fail "legacy 2-service docker-compose.yml should be rejected (en)"
 fi
 assert_contains "$TMP_DIR/legacy-en.err" "Detected legacy single-container" "en error mentions legacy compose"
-assert_contains "$TMP_DIR/legacy-en.err" "awakeningofinsects/awakeningofinsects/v0.3.35/docker-compose.yml" "en error includes exact sync URL"
+assert_contains "$TMP_DIR/legacy-en.err" "ZapcoMan/AwakeningOfInsects/v0.3.35/docker-compose.yml" "en error includes exact sync URL"
 pass "legacy docker-compose.yml rejection + compose snapshot backup"
 
 # 4. Sandbox subnet auto-selection (no manual .env editing required)
@@ -539,9 +539,9 @@ snap="20261205-020108-upgrade"
 printf 'sha256:rbawakeningofinsects\n' > "$STATE_STUB/images/awakeningofinsects-rollback_awakeningofinsects_${snap}"
 printf 'sha256:gw0335\n' > "$STATE_STUB/images/ruoji6_awakeningofinsects-gateway_v0.3.35"
 rm -f "$STATE_STUB/images/ruoji6_awakeningofinsects-gateway_latest"
-printf 'AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects\nAWAKENINGOFINSECTS_TAG=v0.3.35\nAWAKENINGOFINSECTS_GATEWAY_IMAGE=awakeningofinsects/awakeningofinsects-gateway\n' > "$RB/.env"
+printf 'AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects\nAWAKENINGOFINSECTS_TAG=v0.3.35\nAWAKENINGOFINSECTS_GATEWAY_IMAGE=zapcoman/awakeningofinsects-gateway\n' > "$RB/.env"
 cat > "$RB/meta.env" <<META
-AWAKENINGOFINSECTS_IMAGE_REF=awakeningofinsects/awakeningofinsects:v0.3.34
+AWAKENINGOFINSECTS_IMAGE_REF=zapcoman/awakeningofinsects:v0.3.34
 AWAKENINGOFINSECTS_ROLLBACK_TAG=awakeningofinsects-rollback/awakeningofinsects:${snap}
 GATEWAY_IMAGE_REF=
 GATEWAY_ROLLBACK_TAG=
@@ -578,7 +578,7 @@ cp "$REPO_ROOT/scripts/deploy-lib.sh" "$REPO_ROOT/scripts/awakeningofinsects-san
 )
 git clone -q "$UPSTREAM" "$CLONE"
 cat > "$CLONE/.env" <<'ENV'
-AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects
+AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects
 AWAKENINGOFINSECTS_TAG=v0.3.32
 POSTGRES_PASSWORD=pw
 ENV
@@ -624,7 +624,7 @@ services:
     environment:
       AWAKENINGOFINSECTS_SANDBOX_MODE: docker
   awakeningofinsects-gateway:
-    image: awakeningofinsects/awakeningofinsects-gateway:latest
+    image: zapcoman/awakeningofinsects-gateway:latest
 YAML
 if ( cd "$BAD_COMPOSE_DIR" && . "$REPO_ROOT/scripts/deploy-lib.sh" && validate_sandbox_compose old-tecnativa.yml v0.3.36 ) >/dev/null 2>&1; then
   fail "validate_sandbox_compose must reject legacy tecnativa/docker-socket-proxy compose"
@@ -633,7 +633,7 @@ fi
 cat > "$BAD_COMPOSE_DIR/exposed-proxy.yml" <<'YAML'
 services:
   docker-socket-proxy:
-    image: awakeningofinsects/awakeningofinsects:latest
+    image: zapcoman/awakeningofinsects:latest
     environment:
       AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN: tok
     ports:
@@ -644,7 +644,7 @@ services:
     environment:
       AWAKENINGOFINSECTS_SANDBOX_MODE: docker
   awakeningofinsects-gateway:
-    image: awakeningofinsects/awakeningofinsects-gateway:latest
+    image: zapcoman/awakeningofinsects-gateway:latest
 YAML
 if ( cd "$BAD_COMPOSE_DIR" && . "$REPO_ROOT/scripts/deploy-lib.sh" && validate_sandbox_compose exposed-proxy.yml v0.3.36 ) >/dev/null 2>&1; then
   fail "validate_sandbox_compose must reject docker-socket-proxy with published ports"
@@ -653,7 +653,7 @@ fi
 cat > "$BAD_COMPOSE_DIR/sandbox-proxy.yml" <<'YAML'
 services:
   docker-socket-proxy:
-    image: awakeningofinsects/awakeningofinsects:latest
+    image: zapcoman/awakeningofinsects:latest
     environment:
       AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN: tok
     networks:
@@ -663,7 +663,7 @@ services:
     environment:
       AWAKENINGOFINSECTS_SANDBOX_MODE: docker
   awakeningofinsects-gateway:
-    image: awakeningofinsects/awakeningofinsects-gateway:latest
+    image: zapcoman/awakeningofinsects-gateway:latest
 YAML
 if ( cd "$BAD_COMPOSE_DIR" && . "$REPO_ROOT/scripts/deploy-lib.sh" && validate_sandbox_compose sandbox-proxy.yml v0.3.36 ) >/dev/null 2>&1; then
   fail "validate_sandbox_compose must reject docker-socket-proxy attached to awakeningofinsects-sandbox"
@@ -740,7 +740,7 @@ pass "needs_internal_network_recreate detects docker-socket-proxy network drift"
   cd "$WORK"
   env_tmp="$TMP_DIR/stale-tag.env"
   cat > "$env_tmp" <<'ENV'
-AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects
+AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects
 AWAKENINGOFINSECTS_TAG=v0.3.35
 POSTGRES_PASSWORD=pw
 ENV
@@ -773,9 +773,9 @@ pass "deploy_with_rollback auto-repairs broken docker-socket-proxy DNS/network"
   cp "$REPO_ROOT/scripts/deploy-lib.sh" "$REPO_ROOT/scripts/awakeningofinsects-sandbox-firewall.sh" "$DIG_DIR/scripts/"
   cat > "$DIG_DIR/.env" <<'ENV'
 POSTGRES_PASSWORD=pw
-AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects
-AWAKENINGOFINSECTS_GATEWAY_IMAGE=awakeningofinsects/awakeningofinsects-gateway
-AWAKENINGOFINSECTS_SANDBOX_IMAGE=awakeningofinsects/awakeningofinsects-sandbox:latest
+AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects
+AWAKENINGOFINSECTS_GATEWAY_IMAGE=zapcoman/awakeningofinsects-gateway
+AWAKENINGOFINSECTS_SANDBOX_IMAGE=zapcoman/awakeningofinsects-sandbox:latest
 AWAKENINGOFINSECTS_TAG=latest
 AWAKENINGOFINSECTS_HOST_DATA_DIR=/tmp/awakeningofinsects-digest-data
 AWAKENINGOFINSECTS_GATEWAY_TOKEN=tok-gw
@@ -802,9 +802,9 @@ ENV
 
   # 12a. All four image digests match -> skip all pulls, still run compose up (config/compose-only upgrade)
   seed_image "postgres:16-alpine" "sha256:idpg" "$d_pg" "$d_pg"
-  seed_image "awakeningofinsects/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects"
-  seed_image "awakeningofinsects/awakeningofinsects-gateway:latest" "sha256:idgw" "$d_gw" "$d_gw"
-  seed_image "awakeningofinsects/awakeningofinsects-sandbox:latest" "sha256:idsbx" "$d_sbx" "$d_sbx"
+  seed_image "zapcoman/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects"
+  seed_image "zapcoman/awakeningofinsects-gateway:latest" "sha256:idgw" "$d_gw" "$d_gw"
+  seed_image "zapcoman/awakeningofinsects-sandbox:latest" "sha256:idsbx" "$d_sbx" "$d_sbx"
   : > "$STATE_STUB/docker.log"
   printf 'ok\n' > "$STATE_STUB/health_mode"
   ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en AWAKENINGOFINSECTS_SKIP_FIREWALL=1 bash -c '. ./scripts/deploy-lib.sh && deploy_with_rollback ""' ) >"$TMP_DIR/dig-same.out" 2>&1
@@ -815,21 +815,21 @@ ENV
   assert_contains "$STATE_STUB/docker.log" "compose -f docker-compose.yml up -d --remove-orphans" \
     "compose up must still run when images are skipped so compose/env changes recreate containers"
   assert_contains "$TMP_DIR/dig-same.out" "skipping pull: postgres:16-alpine" "logs skip for postgres"
-  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: awakeningofinsects/awakeningofinsects:latest" "logs skip for awakeningofinsects"
-  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: awakeningofinsects/awakeningofinsects-gateway:latest" "logs skip for awakeningofinsects-gateway"
-  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: awakeningofinsects/awakeningofinsects-sandbox:latest" "logs skip for awakeningofinsects-sandbox"
+  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: zapcoman/awakeningofinsects:latest" "logs skip for awakeningofinsects"
+  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: zapcoman/awakeningofinsects-gateway:latest" "logs skip for awakeningofinsects-gateway"
+  assert_contains "$TMP_DIR/dig-same.out" "skipping pull: zapcoman/awakeningofinsects-sandbox:latest" "logs skip for awakeningofinsects-sandbox"
 
   # 12b. Only awakeningofinsects, postgres, and sandbox digests changed -> pull ONLY those three, skip awakeningofinsects-gateway
   seed_image "postgres:16-alpine" "sha256:idpg" "$d_pg" "$d_pg_new"
-  seed_image "awakeningofinsects/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects_new"
-  seed_image "awakeningofinsects/awakeningofinsects-gateway:latest" "sha256:idgw" "$d_gw" "$d_gw"
-  seed_image "awakeningofinsects/awakeningofinsects-sandbox:latest" "sha256:idsbx" "$d_sbx" "$d_sbx_new"
+  seed_image "zapcoman/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects_new"
+  seed_image "zapcoman/awakeningofinsects-gateway:latest" "sha256:idgw" "$d_gw" "$d_gw"
+  seed_image "zapcoman/awakeningofinsects-sandbox:latest" "sha256:idsbx" "$d_sbx" "$d_sbx_new"
   : > "$STATE_STUB/docker.log"
   ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en bash -c '. ./scripts/deploy-lib.sh && pull_docker_images' ) >"$TMP_DIR/dig-diff.out" 2>&1
   assert_contains "$STATE_STUB/docker.log" "pull postgres:16-alpine" "changed postgres digest must pull"
-  assert_contains "$STATE_STUB/docker.log" "pull awakeningofinsects/awakeningofinsects:latest" "changed awakeningofinsects digest must pull"
-  assert_contains "$STATE_STUB/docker.log" "pull awakeningofinsects/awakeningofinsects-sandbox:latest" "changed sandbox digest must pull"
-  if grep -Fq "pull awakeningofinsects/awakeningofinsects-gateway:latest" "$STATE_STUB/docker.log"; then
+  assert_contains "$STATE_STUB/docker.log" "pull zapcoman/awakeningofinsects:latest" "changed awakeningofinsects digest must pull"
+  assert_contains "$STATE_STUB/docker.log" "pull zapcoman/awakeningofinsects-sandbox:latest" "changed sandbox digest must pull"
+  if grep -Fq "pull zapcoman/awakeningofinsects-gateway:latest" "$STATE_STUB/docker.log"; then
     fail "unchanged awakeningofinsects-gateway digest must not be pulled"
   fi
 
@@ -846,7 +846,7 @@ ENV
   cat > "$STATE_STUB/remote_manifest/ruoji6_awakeningofinsects_latest" <<JSON
 [
   {
-    "Ref": "docker.io/awakeningofinsects/awakeningofinsects:latest@sha256:aaaa",
+    "Ref": "docker.io/zapcoman/awakeningofinsects:latest@sha256:aaaa",
     "Descriptor": {
       "digest": "${d_awakeningofinsects}",
       "platform": { "architecture": "amd64", "os": "linux" }
@@ -857,17 +857,17 @@ ENV
   }
 ]
 JSON
-  seed_image "awakeningofinsects/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects"
+  seed_image "zapcoman/awakeningofinsects:latest" "sha256:idawakeningofinsects" "$d_awakeningofinsects" "$d_awakeningofinsects"
   : > "$STATE_STUB/docker.log"
-  ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en bash -c '. ./scripts/deploy-lib.sh && pull_image_if_changed awakeningofinsects/awakeningofinsects:latest' ) >"$TMP_DIR/dig-fb.out" 2>&1
-  if grep -Fq "pull awakeningofinsects/awakeningofinsects:latest" "$STATE_STUB/docker.log"; then
+  ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en bash -c '. ./scripts/deploy-lib.sh && pull_image_if_changed zapcoman/awakeningofinsects:latest' ) >"$TMP_DIR/dig-fb.out" 2>&1
+  if grep -Fq "pull zapcoman/awakeningofinsects:latest" "$STATE_STUB/docker.log"; then
     fail "manifest inspect fallback must skip pull when digest matches"
   fi
   # When remote inspection fails completely, fail-safe and pull
   rm -f "$STATE_STUB/remote_manifest/ruoji6_awakeningofinsects_latest"
   : > "$STATE_STUB/docker.log"
-  ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en bash -c '. ./scripts/deploy-lib.sh && pull_image_if_changed awakeningofinsects/awakeningofinsects:latest' ) >"$TMP_DIR/dig-fail.out" 2>&1
-  assert_contains "$STATE_STUB/docker.log" "pull awakeningofinsects/awakeningofinsects:latest" "failed remote inspect must conservatively fall back to docker pull"
+  ( cd "$DIG_DIR" && AWAKENINGOFINSECTS_LANG=en bash -c '. ./scripts/deploy-lib.sh && pull_image_if_changed zapcoman/awakeningofinsects:latest' ) >"$TMP_DIR/dig-fail.out" 2>&1
+  assert_contains "$STATE_STUB/docker.log" "pull zapcoman/awakeningofinsects:latest" "failed remote inspect must conservatively fall back to docker pull"
   rm -f "$STATE_STUB/disable_buildx"
 )
 pass "digest-aware image pull skipping (same skips, changed pulls, --skip-pull, manifest fallback)"
@@ -885,7 +885,7 @@ pass "digest-aware image pull skipping (same skips, changed pulls, --skip-pull, 
   )
   git clone -q "$UP13" "$CL13"
   cat > "$CL13/.env" <<'ENV'
-AWAKENINGOFINSECTS_IMAGE=awakeningofinsects/awakeningofinsects
+AWAKENINGOFINSECTS_IMAGE=zapcoman/awakeningofinsects
 AWAKENINGOFINSECTS_TAG=v0.3.32
 POSTGRES_PASSWORD=pw
 ENV
