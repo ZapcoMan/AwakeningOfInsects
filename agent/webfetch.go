@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"github.com/your-org/jingzhe/internal/webfetch"
+	"github.com/jingzhe/jingzhe/internal/webfetch"
 	"github.com/Autumn-27/norma/agentcore"
 	actool "github.com/Autumn-27/norma/tool"
 )
