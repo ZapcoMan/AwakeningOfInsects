@@ -24,6 +24,7 @@ import type { LLMProfile, Settings, WorkerPool } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { AutomationExperimentalCard, ConstraintsCard, IntelligenceCard } from "./_components/agent-behavior-cards";
+import { AuthAuditCard } from "./_components/auth-audit-card";
 import { BackupCard } from "./_components/backup-card";
 import { BasicAuthCard } from "./_components/basic-auth-card";
 import { ChatPreferencesCard } from "./_components/chat-preferences-card";
@@ -31,6 +32,7 @@ import { McpServerCard } from "./_components/mcp-server-card";
 import { PythonInterpreterCard, WebSearchCard, WorkersCard } from "./_components/runtime-tools-cards";
 import { SandboxCard } from "./_components/sandbox-card";
 import { BrowserSecurityCard, ProxyShortcutCard, TrafficRecordingCard } from "./_components/traffic-security-cards";
+import { TwoFactorCard } from "./_components/two-factor-card";
 import { UpdateCard } from "./_components/update-card";
 
 type CategoryId = "maintenance" | "security" | "runtime" | "traffic" | "agent" | "preferences";
@@ -243,6 +245,18 @@ export default function SystemSettingsPage() {
       category: "security",
       keywordKeys: ["settings.keywords.basicAuth"],
       render: () => <BasicAuthCard />,
+    },
+    {
+      id: "twoFactor",
+      category: "security",
+      keywordKeys: ["settings.keywords.twoFactor"],
+      render: () => <TwoFactorCard />,
+    },
+    {
+      id: "authAudit",
+      category: "security",
+      keywordKeys: ["settings.keywords.authAudit"],
+      render: () => <AuthAuditCard />,
     },
     {
       id: "mcpServer",
