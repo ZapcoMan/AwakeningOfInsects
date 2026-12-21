@@ -16,13 +16,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	pgdb "github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/enrich"
-	"github.com/jingzhe/jingzhe/guard"
-	"github.com/jingzhe/jingzhe/intercept"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/enrich"
+	"github.com/awakeningofinsects/awakeningofinsects/guard"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
