@@ -12,7 +12,7 @@
 #   docker build -t jingzhe:local .
 FROM debian:bookworm-slim
 ARG TARGETARCH
-# 主服务镜像只保留运行 Jingzhe Go 控制面所需的最小基础依赖；
+# 主服务镜像只保留运行 惊蛰 Go 控制面所需的最小基础依赖；
 # 渗透工具链与 Playwright/Chromium 已拆入独立沙箱镜像（Dockerfile.sandbox）。
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl tzdata \
