@@ -140,7 +140,7 @@ export const settingsMessages = {
     "Backup verified. Restarting to restore data. Please wait; the page will reload automatically…",
   ],
   "settings.backup.restoreTimeout": [
-    "等待服务重启超时（大备份的数据库恢复可能仍在进行）。请查看后端日志、稍后刷新页面，或确认 jingzhe 是通过 start.sh / start.bat 启动的。",
+    "等待服务重启超时（大备份的数据库恢复可能仍在进行）。请查看后端日志、稍后刷新页面，或确认 awakeningofinsects 是通过 start.sh / start.bat 启动的。",
     "Timed out waiting for the service to restart (a large backup may still be restoring on the server). Check the backend logs, refresh later, or confirm 惊蛰 was started with start.sh / start.bat.",
   ],
   "settings.backup.lastRestoreOk": [
@@ -674,7 +674,7 @@ export const settingsMessages = {
   "settings.updateNetworkSaved": ["更新网络设置已保存", "Update network settings saved"],
   "settings.updatedVersion": ["已更新到 {{version}}，正在重新加载页面", "Updated to {{version}}. Reloading the page…"],
   "settings.restartTimeout": [
-    "等待服务重启超时。请检查后端日志，或确认 jingzhe 是通过 start.sh / start.bat 启动的。",
+    "等待服务重启超时。请检查后端日志，或确认 awakeningofinsects 是通过 start.sh / start.bat 启动的。",
     "Timed out waiting for the service to restart. Check the backend logs and confirm 惊蛰 was started with start.sh / start.bat.",
   ],
   "settings.confirmUpdateVersion": ["确定更新到 {{version}}？", "Update to {{version}}?"],
@@ -689,12 +689,12 @@ export const settingsMessages = {
   ],
   "settings.confirmUpgradeAction": ["确认升级", "Confirm upgrade"],
   "settings.dockerUpdateWarning": [
-    "注意：Docker 容器内更新仅替换 jingzhe 主控程序，不会同步更新 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox 及宿主机防火墙规则。推荐使用 ./update.sh 完成整套升级。",
-    "Note: In-app Docker updates replace only the jingzhe control-plane binary and do not update docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, or host firewall rules. Use ./update.sh for a full upgrade.",
+    "注意：Docker 容器内更新仅替换 awakeningofinsects 主控程序，不会同步更新 docker-socket-proxy、awakeningofinsects-gateway 与 awakeningofinsects-sandbox 及宿主机防火墙规则。推荐使用 ./update.sh 完成整套升级。",
+    "Note: In-app Docker updates replace only the awakeningofinsects control-plane binary and do not update docker-socket-proxy, awakeningofinsects-gateway, awakeningofinsects-sandbox, or host firewall rules. Use ./update.sh for a full upgrade.",
   ],
   "settings.dockerRollbackWarning": [
-    "\n\n注意：Docker 页面回滚仅回退 jingzhe 主控程序，不会回滚 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox。如需整套回滚，请执行 ./update.sh --rollback。",
-    "\n\nNote: In-app Docker rollback reverts only the jingzhe control-plane binary, not docker-socket-proxy, jingzhe-gateway, or jingzhe-sandbox. Run ./update.sh --rollback for a full rollback.",
+    "\n\n注意：Docker 页面回滚仅回退 awakeningofinsects 主控程序，不会回滚 docker-socket-proxy、awakeningofinsects-gateway 与 awakeningofinsects-sandbox。如需整套回滚，请执行 ./update.sh --rollback。",
+    "\n\nNote: In-app Docker rollback reverts only the awakeningofinsects control-plane binary, not docker-socket-proxy, awakeningofinsects-gateway, or awakeningofinsects-sandbox. Run ./update.sh --rollback for a full rollback.",
   ],
   "settings.preparing": ["准备中…", "Preparing…"],
   "settings.updateStartFailedPrefix": ["启动更新失败：", "Could not start update: "],
@@ -737,8 +737,8 @@ export const settingsMessages = {
   ],
   "settings.upToDateDetail": ["当前已是最新版本。", "You are using the latest version."],
   "settings.dockerUpdateHelpStart": [
-    "Docker 下页面一键更新/回滚仅作用于 jingzhe 主控程序，不会同步切换 docker-socket-proxy、jingzhe-gateway 与 jingzhe-sandbox 及宿主机防火墙；完整升级请执行",
-    "In Docker, in-app update/rollback affects only the jingzhe control-plane binary, not docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, or host firewall rules. For a full upgrade, run ",
+    "Docker 下页面一键更新/回滚仅作用于 awakeningofinsects 主控程序，不会同步切换 docker-socket-proxy、awakeningofinsects-gateway 与 awakeningofinsects-sandbox 及宿主机防火墙；完整升级请执行",
+    "In Docker, in-app update/rollback affects only the awakeningofinsects control-plane binary, not docker-socket-proxy, awakeningofinsects-gateway, awakeningofinsects-sandbox, or host firewall rules. For a full upgrade, run ",
   ],
   "settings.dockerUpdateHelpMiddle": ["，整套回滚请执行", ", and for a full rollback run "],
   "settings.dockerUpdateHelpEnd": ["。", "."],
@@ -748,8 +748,8 @@ export const settingsMessages = {
   ],
   "settings.dockerHostUpgradeBadge": ["推荐", "Recommended"],
   "settings.dockerHostUpgradeIntro": [
-    "Docker 部署请直接在宿主机部署目录执行下方升级命令，同步更新 jingzhe、docker-socket-proxy、jingzhe-gateway、jingzhe-sandbox 与宿主机防火墙；请勿通过 docker exec 进到正在运行的容器内执行。",
-    "For Docker deployments, run the command below on your Docker host in the deployment directory to update jingzhe, docker-socket-proxy, jingzhe-gateway, jingzhe-sandbox, and host firewall rules together. Do not run it inside a running container via docker exec.",
+    "Docker 部署请直接在宿主机部署目录执行下方升级命令，同步更新 awakeningofinsects、docker-socket-proxy、awakeningofinsects-gateway、awakeningofinsects-sandbox 与宿主机防火墙；请勿通过 docker exec 进到正在运行的容器内执行。",
+    "For Docker deployments, run the command below on your Docker host in the deployment directory to update awakeningofinsects, docker-socket-proxy, awakeningofinsects-gateway, awakeningofinsects-sandbox, and host firewall rules together. Do not run it inside a running container via docker exec.",
   ],
   "settings.dockerHostDeployDirLabel": ["运行目录（宿主机）", "Run directory (host)"],
   "settings.dockerHostDeployDirGeneric": [
@@ -770,8 +770,8 @@ export const settingsMessages = {
     "This command only runs the 惊蛰 upgrade (unchanged image digests are skipped automatically). For security isolation, the web console never runs arbitrary host shell commands; click below to copy this command and run it in your host deployment directory.",
   ],
   "settings.dockerHostPinnedTagWarning": [
-    "检测到当前 .env 将 JINGZHE_TAG 写死为 {{tag}}，命令已自动带上 --tag {{target}}。若不带 --tag 直接执行 ./update.sh --upgrade，将会停留在 {{tag}}，不会自动跳到新版本。",
-    "Your .env pins JINGZHE_TAG={{tag}}, so --tag {{target}} is added automatically. Running ./update.sh --upgrade without --tag stays on {{tag}} instead of moving to the newer release.",
+    "检测到当前 .env 将 AWAKENINGOFINSECTS_TAG 写死为 {{tag}}，命令已自动带上 --tag {{target}}。若不带 --tag 直接执行 ./update.sh --upgrade，将会停留在 {{tag}}，不会自动跳到新版本。",
+    "Your .env pins AWAKENINGOFINSECTS_TAG={{tag}}, so --tag {{target}} is added automatically. Running ./update.sh --upgrade without --tag stays on {{tag}} instead of moving to the newer release.",
   ],
   "settings.dockerHostProxyHelp": [
     "优先沿用已保存的更新代理，也可在此直接修改。填入有效代理后，下方升级命令会自动带上代理环境变量，粘贴即可运行；点击「保存」可同步供检查更新复用。",
@@ -813,8 +813,8 @@ export const settingsMessages = {
   ],
   "settings.restartScriptHelpMiddle": ["（Windows 为", " (Windows: "],
   "settings.restartScriptHelpEnd": [
-    "）启动 惊蛰；直接运行 jingzhe 本体时，程序退出后不会被自动拉起。",
-    "). If you run the jingzhe binary directly, it will not restart automatically after exiting.",
+    "）启动 惊蛰；直接运行 awakeningofinsects 本体时，程序退出后不会被自动拉起。",
+    "). If you run the awakeningofinsects binary directly, it will not restart automatically after exiting.",
   ],
   "settings.keywords.trafficCapture": ["流量 捕获 traffic proxy HTTP 代理", "traffic capture recording proxy HTTP"],
   "settings.keywords.trafficBinding": [
