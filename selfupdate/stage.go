@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/httpidentity"
+	"github.com/jingzhe/jingzhe/internal/httpidentity"
 )
 
 // sumsAsset 是 release.yml 生成的校验和清单，覆盖 Release 里全部 zip。
