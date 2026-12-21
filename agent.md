@@ -194,3 +194,21 @@
 - 旧名残留：排除本文件历史记录后，`grep -rI "awakeningofinsects/awakeningofinsects"` 为 0。
 - 验证：`go build ./...` 通过（exit 0）；`go test ./selfupdate -count=1` 通过（2.343s）。
 - 注意：Docker Hub 命名空间按 GitHub 用户名小写取为 `zapcoman`；若实际 Docker Hub 用户名不同，需再改该命名空间。GitHub Actions 变量 `AWAKENINGOFINSECTS_DOCKER_IMAGE` 应配置为 `zapcoman/awakeningofinsects`。本轮提交尚未 `git push`，远程 `github/master` 仍停在 `9c50d80`。
+
+## 10. README 拆分到 docs 与按模板重写（2026-12-21 12:00–12:03）
+
+用户要求把原 `README.md` 的内容拆分到 `docs/` 下多个文档，并以给定模板（徽章居中头、项目简介、核心特性、技术栈、快速开始、项目结构、测试说明、API/文档、配置、安全机制、常见问题、贡献指南、许可证、联系方式）以当前代码功能为核心重写 `README.md`。
+
+最初按主题拆分出 10 个文档并逐文件提交（安装部署 / 配置与安全 / 更新与迁移 / 在线Demo部署 / 核心功能 / 系统架构 / 界面预览 / 社区与参考 / 许可与免责声明 / 开发与测试）。随后用户要求减少文档数量，已合并为 4 个文档：
+
+| 最终文档 | 合并内容 |
+| --- | --- |
+| `docs/部署与配置.md` | 安装方式一~五、内存与进程保护、反向代理部署、运行配置、HTTP Basic Auth、MCP 服务端、一键备份与迁移、在线更新与 Actions 发布、Docker 迁移、`update.sh` 升级回滚、在线 Demo 部署 |
+| `docs/架构与功能.md` | 系统技术架构（分层、双图、引擎生命周期、worker 过程交换、planner 共享 todolist）、审批记录详情、ScopeSentry 资产同步、统一漏洞归并与报告、手动复测、自定义 IP 探测、任务情报、界面截图 |
+| `docs/开发与测试.md` | 本地运行与测试 + 测试说明（实测统计 278 个 `*_test.go`、17 个前端测试文件、`deploy_test.sh`） |
+| `docs/声明与参考.md` | 开源协议、使用范围、禁止事项、合规责任、免责声明、链式反应「开源守护计划」、交流群、参考资料 |
+
+- 合并调整单独提交：新建 3 个合并文档、修改 `docs/开发与测试.md` 相关链接、更新 `README.md` 文档链接与导航表各 1 次提交；`git rm` 移除 9 个已合并的旧文档各 1 次提交（`安装部署` / `配置与安全` / `更新与迁移` / `在线Demo部署` / `核心功能` / `系统架构` / `界面预览` / `社区与参考` / `许可与免责声明`）；本 `agent.md` 更新单独提交。`docs/` 最终包含上述 4 个文档以及原有 `jev-integration-review.md`、`漏洞流量证据.md`。
+- `README.md` 重写：徽章（Go 1.26.10 / Next.js 16.2 / React 19.2 / PostgreSQL 16 / AGPL-3.0）、项目简介、核心特性（按当前代码的真实能力整理）、技术栈、快速开始、项目结构、测试说明、文档导航、功能模块表、配置说明、安全机制、常见问题、贡献指南、许可证与上游归属声明、交流方式。
+- 保留原有二次开发声明（基于 `RuoJi6/ARTEX.git`）、上游 `Autumn-27/ARTEX` / ChainReactors 归属与 AGPL-3.0 声明；未改动 `README_EN.md`（仍为旧版长文，尚未与中文新 README 同步）。
+- 校验：脚本检查 `README.md` 与合并后 `docs/*.md` 全部相对链接目标存在（通过）；合并后文档内图片与根目录附件链接均使用 `../`，旧文档引用已全部改指新文档。
