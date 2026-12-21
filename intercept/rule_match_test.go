@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // Patterns copied from the built-in rules seeded in db/db.go.
