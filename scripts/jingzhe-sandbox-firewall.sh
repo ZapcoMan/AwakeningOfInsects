@@ -1,22 +1,22 @@
 #!/bin/sh
-# Close the host paths a sandbox container can use to reach ARTEX itself.
+# Close the host paths a sandbox container can use to reach Jingzhe itself.
 # The recording proxy already refuses loopback, metadata, postgres and the
 # admin port. This script covers traffic that never enters the proxy:
 #   - packets from the sandbox bridge to the host's published :8787
 #   - packets routed from the sandbox bridge into the compose internal network
-#     (postgres, docker-socket-proxy, the ARTEX container)
+#     (postgres, docker-socket-proxy, the Jingzhe container)
 #   - packets toward the cloud metadata address
 #
 # Run on the Docker host after the networks exist. Safe to repeat.
-# Pass --cleanup to remove ARTEX sandbox firewall and residual gateway rules
+# Pass --cleanup to remove Jingzhe sandbox firewall and residual gateway rules
 # (used on teardown or rollback).
 set -eu
 
-sandbox_net="${ARTEX_SANDBOX_NETWORK:-artex-sandbox}"
-tun_dev="${ARTEX_GATEWAY_TUN:-artex-tun0}"
-tun_table="${ARTEX_GATEWAY_ROUTE_TABLE:-218}"
-tun_prio="${ARTEX_GATEWAY_RULE_PRIO:-218}"
-sandbox_subnet="${ARTEX_SANDBOX_SUBNET:-}"
+sandbox_net="${JINGZHE_SANDBOX_NETWORK:-jingzhe-sandbox}"
+tun_dev="${JINGZHE_GATEWAY_TUN:-jingzhe-tun0}"
+tun_table="${JINGZHE_GATEWAY_ROUTE_TABLE:-218}"
+tun_prio="${JINGZHE_GATEWAY_RULE_PRIO:-218}"
+sandbox_subnet="${JINGZHE_SANDBOX_SUBNET:-}"
 if [ -z "$sandbox_subnet" ] && command -v docker >/dev/null 2>&1; then
   # install.sh / update.sh may auto-pick a non-default subnet; read the real one from Docker.
   for s in $(docker network inspect "$sandbox_net" --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null || true); do
@@ -49,11 +49,11 @@ if [ "${1:-}" = "--cleanup" ]; then
       iptables -t filter -D DOCKER-USER -i "$sandbox_br" ! -o "$sandbox_br" -j REJECT 2>/dev/null || true
       iptables -t filter -D DOCKER-USER -i "$sandbox_br" -d 169.254.169.254/32 -j REJECT 2>/dev/null || true
       iptables -t filter -D INPUT -i "$sandbox_br" -p tcp --dport 8787 -j REJECT 2>/dev/null || true
-      iptables -t filter -D DOCKER-USER -i "$sandbox_br" -j ARTEX_GW_FWD 2>/dev/null || true
-      iptables -t filter -D INPUT -i "$sandbox_br" -j ARTEX_GW_INPUT 2>/dev/null || true
-      iptables -t nat -D PREROUTING -i "$sandbox_br" -j ARTEX_GW_NAT 2>/dev/null || true
-      iptables -t mangle -D PREROUTING -i "$sandbox_br" -j ARTEX_GW_MANGLE 2>/dev/null || true
-      for internal_net in $(docker network ls --format '{{.Name}}' 2>/dev/null | awk '$0 == "artex-internal" || $0 ~ /[_-]artex-internal$/ {print}'); do
+      iptables -t filter -D DOCKER-USER -i "$sandbox_br" -j JINGZHE_GW_FWD 2>/dev/null || true
+      iptables -t filter -D INPUT -i "$sandbox_br" -j JINGZHE_GW_INPUT 2>/dev/null || true
+      iptables -t nat -D PREROUTING -i "$sandbox_br" -j JINGZHE_GW_NAT 2>/dev/null || true
+      iptables -t mangle -D PREROUTING -i "$sandbox_br" -j JINGZHE_GW_MANGLE 2>/dev/null || true
+      for internal_net in $(docker network ls --format '{{.Name}}' 2>/dev/null | awk '$0 == "jingzhe-internal" || $0 ~ /[_-]jingzhe-internal$/ {print}'); do
         for cidr in $(docker network inspect "$internal_net" --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null || true); do
           case "$cidr" in *:*|"") continue ;; esac
           iptables -t filter -D DOCKER-USER -i "$sandbox_br" -d "$cidr" -p tcp --dport 8788 -j RETURN 2>/dev/null || true
@@ -61,7 +61,7 @@ if [ "${1:-}" = "--cleanup" ]; then
         done
       done
     fi
-    for pair in "filter:ARTEX_GW_FWD" "filter:ARTEX_GW_INPUT" "nat:ARTEX_GW_NAT" "mangle:ARTEX_GW_MANGLE"; do
+    for pair in "filter:JINGZHE_GW_FWD" "filter:JINGZHE_GW_INPUT" "nat:JINGZHE_GW_NAT" "mangle:JINGZHE_GW_MANGLE"; do
       tbl="${pair%%:*}"
       ch="${pair##*:}"
       iptables -t "$tbl" -F "$ch" 2>/dev/null || true
@@ -103,48 +103,48 @@ sandbox_br=$(bridge_for "$sandbox_net")
 ensure_top INPUT -i "$sandbox_br" -p tcp --dport 8787 -j REJECT
 
 # Optional transparent gateway mode (#218 Phase 3): allow traffic routed into
-# artex-tun0 (gVisor netstack) and reject any direct outbound NAT bypass.
+# jingzhe-tun0 (gVisor netstack) and reject any direct outbound NAT bypass.
 # Install these BEFORE the internal-network and metadata REJECT rules below so
-# the REJECT rules stay above -o artex-tun0 -j ACCEPT in DOCKER-USER.
-if [ "${ARTEX_SANDBOX_TRANSPARENT:-false}" = "true" ] || [ "${ARTEX_SANDBOX_TRANSPARENT:-0}" = "1" ]; then
+# the REJECT rules stay above -o jingzhe-tun0 -j ACCEPT in DOCKER-USER.
+if [ "${JINGZHE_SANDBOX_TRANSPARENT:-false}" = "true" ] || [ "${JINGZHE_SANDBOX_TRANSPARENT:-0}" = "1" ]; then
   ensure DOCKER-USER -i "$sandbox_br" ! -o "$sandbox_br" -j REJECT
-  if iptables -C DOCKER-USER -i "$sandbox_br" -j ARTEX_GW_FWD 2>/dev/null; then
+  if iptables -C DOCKER-USER -i "$sandbox_br" -j JINGZHE_GW_FWD 2>/dev/null; then
     iptables -D DOCKER-USER -i "$sandbox_br" -o "$tun_dev" -j ACCEPT 2>/dev/null || true
-    ensure_top DOCKER-USER -i "$sandbox_br" -j ARTEX_GW_FWD
+    ensure_top DOCKER-USER -i "$sandbox_br" -j JINGZHE_GW_FWD
   else
     ensure DOCKER-USER -i "$sandbox_br" -o "$tun_dev" -j ACCEPT
   fi
   ensure DOCKER-USER -i "$tun_dev" -o "$sandbox_br" -j ACCEPT
 fi
 
-# If the ARTEX control-plane container is directly attached to artex-sandbox
-# (SNAT-free source IP attribution, #218), allow ONLY sandbox -> ARTEX :8788
+# If the Jingzhe control-plane container is directly attached to jingzhe-sandbox
+# (SNAT-free source IP attribution, #218), allow ONLY sandbox -> Jingzhe :8788
 # (plus established return packets) while keeping enable_icc=false between
 # sandbox containers and explicitly rejecting :8787.
-artex_sbx_ip=""
-artex_ct=$(docker ps --filter "network=$sandbox_net" --format '{{.Names}}' | awk '/artex/ && !/artex-sbx-/ {print; exit}')
-if [ -n "$artex_ct" ]; then
-  artex_sbx_ip=$(docker inspect "$artex_ct" --format "{{with index .NetworkSettings.Networks \"$sandbox_net\"}}{{.IPAddress}}{{end}}")
-  if [ -n "$artex_sbx_ip" ]; then
-    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -d "$artex_sbx_ip/32" -p tcp --dport 8787 -j REJECT
-    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -s "$artex_sbx_ip/32" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -d "$artex_sbx_ip/32" -p tcp --dport 8788 -j ACCEPT
+jingzhe_sbx_ip=""
+jingzhe_ct=$(docker ps --filter "network=$sandbox_net" --format '{{.Names}}' | awk '/jingzhe/ && !/jingzhe-sbx-/ {print; exit}')
+if [ -n "$jingzhe_ct" ]; then
+  jingzhe_sbx_ip=$(docker inspect "$jingzhe_ct" --format "{{with index .NetworkSettings.Networks \"$sandbox_net\"}}{{.IPAddress}}{{end}}")
+  if [ -n "$jingzhe_sbx_ip" ]; then
+    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -d "$jingzhe_sbx_ip/32" -p tcp --dport 8787 -j REJECT
+    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -s "$jingzhe_sbx_ip/32" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+    ensure DOCKER-USER -i "$sandbox_br" -o "$sandbox_br" -d "$jingzhe_sbx_ip/32" -p tcp --dport 8788 -j ACCEPT
   fi
 fi
 
 ensure_top DOCKER-USER -i "$sandbox_br" -d 169.254.169.254/32 -j REJECT
 
-# Block ALL compose internal networks (exact artex-internal and any legacy
-# <project>_artex-internal) at the top of DOCKER-USER so sandbox containers can
+# Block ALL compose internal networks (exact jingzhe-internal and any legacy
+# <project>_jingzhe-internal) at the top of DOCKER-USER so sandbox containers can
 # never reach postgres, docker-socket-proxy (:2375), or the admin port.
-internal_nets=$(docker network ls --format '{{.Name}}' | awk '$0 == "artex-internal" || $0 ~ /[_-]artex-internal$/ {print}')
+internal_nets=$(docker network ls --format '{{.Name}}' | awk '$0 == "jingzhe-internal" || $0 ~ /[_-]jingzhe-internal$/ {print}')
 for internal_net in $internal_nets; do
   for internal_cidr in $(docker network inspect "$internal_net" --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null || true); do
     case "$internal_cidr" in *:*|"") continue ;; esac
     ensure_top DOCKER-USER -i "$sandbox_br" -d "$internal_cidr" -j REJECT
-    # Only allow :8788 via internal_cidr when ARTEX is not directly attached to
-    # artex-sandbox (legacy published-port DNAT mode). Never allow :2375/:5432/:8787.
-    if [ -z "$artex_sbx_ip" ]; then
+    # Only allow :8788 via internal_cidr when Jingzhe is not directly attached to
+    # jingzhe-sandbox (legacy published-port DNAT mode). Never allow :2375/:5432/:8787.
+    if [ -z "$jingzhe_sbx_ip" ]; then
       ensure_top DOCKER-USER -i "$sandbox_br" -d "$internal_cidr" -p tcp --dport 8788 -j RETURN
     else
       iptables -t filter -D DOCKER-USER -i "$sandbox_br" -d "$internal_cidr" -p tcp --dport 8788 -j RETURN 2>/dev/null || true
