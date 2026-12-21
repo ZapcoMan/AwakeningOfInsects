@@ -51,7 +51,7 @@ func startFakeDockerDaemon(t *testing.T) *fakeDockerDaemon {
 				"Id":   "other-host-ct",
 				"Name": "/awakeningofinsects-deploy-awakeningofinsects-1",
 				"Config": map[string]any{
-					"Image":  "awakeningofinsects/awakeningofinsects:latest",
+					"Image":  "zapcoman/awakeningofinsects:latest",
 					"Labels": map[string]string{},
 				},
 			},
@@ -305,7 +305,7 @@ func validCreateSpec(hostDataDir string, allowNetRaw bool) map[string]any {
 		hc["SecurityOpt"] = []string{"no-new-privileges:true"}
 	}
 	return map[string]any{
-		"Image":        "awakeningofinsects/awakeningofinsects-sandbox:latest",
+		"Image":        "zapcoman/awakeningofinsects-sandbox:latest",
 		"Hostname":     "task-42",
 		"User":         "1000:1000",
 		"WorkingDir":   "/workspace",
