@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 )
 
 func TestTransferDraftAndSessionAttachmentsToTask(t *testing.T) {
