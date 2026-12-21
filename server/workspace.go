@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 )
 
 // Workspace file manager — browse / view / edit / download / upload / delete the
