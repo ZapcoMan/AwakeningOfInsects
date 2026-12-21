@@ -17,7 +17,7 @@ func TestStageDownloadAndVerify(t *testing.T) {
 	requireUnix(t)
 	var archive bytes.Buffer
 	zw := zip.NewWriter(&archive)
-	f, err := zw.Create("jingzhe")
+	f, err := zw.Create("awakeningofinsects")
 	if err != nil {
 		t.Fatal(err)
 	}
