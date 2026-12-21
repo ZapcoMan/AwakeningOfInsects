@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
