@@ -3,10 +3,10 @@
 #
 # 用法：
 #   ./start.sh                       前台运行（Ctrl-C 停止）
-#   nohup ./start.sh >jingzhe.log 2>&1 &   后台常驻
-#   ./start.sh -addr :9000           额外参数原样透传给 jingzhe
+#   nohup ./start.sh >awakeningofinsects.log 2>&1 &   后台常驻
+#   ./start.sh -addr :9000           额外参数原样透传给 awakeningofinsects
 #
-# 它只做一件事：把 jingzhe 跑起来，进程退出后按退出码决定要不要再拉起。
+# 它只做一件事：把 awakeningofinsects 跑起来，进程退出后按退出码决定要不要再拉起。
 #
 #   0      用户正常停止        → 退出循环
 #   75     程序请求重启        → 立刻重跑（页面点了"一键更新"或"回滚"）
@@ -15,13 +15,13 @@
 # 刻意不在这里做下载、SHA256 校验或换装：那些逻辑在 sh 和 bat 上要写两套，
 # 而它们恰恰是最不能出错的一环——一旦换上跑不起来的二进制，本脚本会忠实地
 # 反复拉起它，用户只能上机器手工救。所以校验/换装全部留在 Go 里（selfupdate 包），
-# 由 jingzhe 自己在启动时完成，脚本保持傻瓜化。
+# 由 awakeningofinsects 自己在启动时完成，脚本保持傻瓜化。
 set -u
 
 cd "$(dirname "$0")" || exit 1
 
 detect_script_lang() {
-	override=$(printf '%s' "${JINGZHE_LANG:-}" | tr '[:upper:]' '[:lower:]')
+	override=$(printf '%s' "${AWAKENINGOFINSECTS_LANG:-}" | tr '[:upper:]' '[:lower:]')
 	case "$override" in
 		zh|zh_*|zh-*) printf 'zh\n'; return 0 ;;
 		en|en_*|en-*) printf 'en\n'; return 0 ;;
@@ -61,27 +61,27 @@ detect_script_lang() {
 	printf 'en\n'
 }
 
-JINGZHE_SCRIPT_LANG=$(detect_script_lang)
+AWAKENINGOFINSECTS_SCRIPT_LANG=$(detect_script_lang)
 msg() {
-	if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
+	if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then
 		printf '%s' "$1"
 	else
 		printf '%s' "$2"
 	fi
 }
 
-BIN=./jingzhe
-[ -x "$BIN" ] || { printf '%s\n' "$(msg "[jingzhe] 找不到可执行文件 $BIN" "[jingzhe] Executable not found: $BIN")" >&2; exit 1; }
+BIN=./awakeningofinsects
+[ -x "$BIN" ] || { printf '%s\n' "$(msg "[awakeningofinsects] 找不到可执行文件 $BIN" "[awakeningofinsects] Executable not found: $BIN")" >&2; exit 1; }
 RESTART_CODE=75
 MAX_DELAY=60
 
 child=0
 stopping=0
 
-# 转发停止信号给 jingzhe 本体。
+# 转发停止信号给 awakeningofinsects 本体。
 #
 # Docker 下这是必需的：docker stop 只把 SIGTERM 发给 PID 1（也就是本脚本），
-# 不会发给子进程。不转发的话 jingzhe 收不到信号、做不了优雅关闭，10 秒后被 SIGKILL
+# 不会发给子进程。不转发的话 awakeningofinsects 收不到信号、做不了优雅关闭，10 秒后被 SIGKILL
 # 硬杀，正在跑的任务直接断在半路。
 forward() {
 	stopping=1
@@ -107,22 +107,22 @@ while :; do
 	child=0
 
 	if [ "$stopping" -eq 1 ]; then
-		printf '%s\n' "$(msg "[jingzhe] 已停止" "[jingzhe] Stopped")"
+		printf '%s\n' "$(msg "[awakeningofinsects] 已停止" "[awakeningofinsects] Stopped")"
 		exit 0
 	fi
 
 	case "$code" in
 		0)
-			printf '%s\n' "$(msg "[jingzhe] 正常退出" "[jingzhe] Exited cleanly")"
+			printf '%s\n' "$(msg "[awakeningofinsects] 正常退出" "[awakeningofinsects] Exited cleanly")"
 			exit 0
 			;;
 		"$RESTART_CODE")
-			# 更新/回滚已就绪：重跑后 jingzhe 会在启动时完成换装（见 selfupdate.Bootstrap）。
-			printf '%s\n' "$(msg "[jingzhe] 请求重启（应用新版本）…" "[jingzhe] Restart requested (applying update)...")"
+			# 更新/回滚已就绪：重跑后 awakeningofinsects 会在启动时完成换装（见 selfupdate.Bootstrap）。
+			printf '%s\n' "$(msg "[awakeningofinsects] 请求重启（应用新版本）…" "[awakeningofinsects] Restart requested (applying update)...")"
 			delay=1
 			;;
 		*)
-			printf '%s\n' "$(msg "[jingzhe] 异常退出 (code=$code)，${delay}s 后重启" "[jingzhe] Exited unexpectedly (code=$code), restarting in ${delay}s")" >&2
+			printf '%s\n' "$(msg "[awakeningofinsects] 异常退出 (code=$code)，${delay}s 后重启" "[awakeningofinsects] Exited unexpectedly (code=$code), restarting in ${delay}s")" >&2
 			sleep "$delay"
 			delay=$((delay * 2))
 			[ "$delay" -gt "$MAX_DELAY" ] && delay=$MAX_DELAY
