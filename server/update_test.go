@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/selfupdate"
+	"github.com/your-org/jingzhe/selfupdate"
 )
 
 // releaseCache 是保护 GitHub 配额的那一层：未认证的 API 只有 60 次/小时/IP，
@@ -203,12 +203,12 @@ func TestDetectDeployDir(t *testing.T) {
 		want string
 	}{
 		{"", ""},
-		{"/path/to/ARTEX/data", ""},
+		{"/path/to/Jingzhe/data", ""},
 		{"relative/data", ""},
 		{"/data", ""},
-		{"/opt/artex/custom", ""},
-		{"/opt/ARTEX/data", "/opt/ARTEX"},
-		{" /srv/artex/data/ ", "/srv/artex"},
+		{"/opt/jingzhe/custom", ""},
+		{"/opt/Jingzhe/data", "/opt/Jingzhe"},
+		{" /srv/jingzhe/data/ ", "/srv/jingzhe"},
 	}
 	for _, tc := range cases {
 		if got := detectDeployDir(tc.in); got != tc.want {
