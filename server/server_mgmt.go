@@ -22,10 +22,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/intercept/jev"
-	"github.com/your-org/jingzhe/llmhttp"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/intercept/jev"
+	"github.com/jingzhe/jingzhe/llmhttp"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/skill"
 )
