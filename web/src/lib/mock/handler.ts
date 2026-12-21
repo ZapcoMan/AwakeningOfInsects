@@ -1190,6 +1190,27 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   if (path === "/auth/status") return { initialized: true };
   if (path === "/auth/login" || path === "/auth/init") return { token: "mock-demo" };
   if (path === "/auth/change-password") return { ok: true };
+  if (path === "/auth/2fa/status") return { enabled: false, pending: false, recovery_codes_remaining: 0 };
+  if (path === "/auth/2fa/setup") {
+    return {
+      secret: "MOCKDEMOSECRET234567",
+      otpauth_url:
+        "otpauth://totp/AwakeningOfInsects:%E6%83%8A%E8%9B%B0?secret=MOCKDEMOSECRET234567&issuer=AwakeningOfInsects",
+      issuer: "AwakeningOfInsects",
+      account: "惊蛰",
+    };
+  }
+  if (path === "/auth/2fa/enable") {
+    return {
+      enabled: true,
+      recovery_codes: ["MOCKA-MOCKB", "MOCKC-MOCKD", "MOCKE-MOCKF", "MOCKG-MOCKH", "MOCKJ-MOCKK"],
+    };
+  }
+  if (path === "/auth/2fa/disable") return { ok: true };
+  if (path === "/auth/2fa/recovery-codes") {
+    return { recovery_codes: ["MOCKA-MOCKB", "MOCKC-MOCKD", "MOCKE-MOCKF"] };
+  }
+  if (path === "/auth/audit") return { items: [] };
 
   // ── task cold archives ──
   if (path === "/task-archives" && m === "GET") {
