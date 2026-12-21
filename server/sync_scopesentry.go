@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/mcphttp"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/mcphttp"
 )
 
 // 资产同步（ScopeSentry 数据源）。
