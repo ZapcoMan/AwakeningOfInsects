@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 func TestParseProxyBatchValidationAndDedup(t *testing.T) {
