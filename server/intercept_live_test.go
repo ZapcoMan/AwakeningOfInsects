@@ -8,18 +8,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
 	"github.com/Autumn-27/norma/llm"
 )
 
 // Opt-in model regression: sends synthetic review inputs only, never executes
 // their commands. Credentials must be supplied outside the checkout.
 func TestLiveContextReview(t *testing.T) {
-	path := os.Getenv("JINGZHE_REVIEW_LIVE_CONFIG")
+	path := os.Getenv("AWAKENINGOFINSECTS_REVIEW_LIVE_CONFIG")
 	if path == "" {
-		t.Skip("set JINGZHE_REVIEW_LIVE_CONFIG to an external private model config")
+		t.Skip("set AWAKENINGOFINSECTS_REVIEW_LIVE_CONFIG to an external private model config")
 	}
 	var cfg struct {
 		Judge struct {
