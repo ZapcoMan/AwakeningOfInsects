@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/public/logo.png" alt="惊蛰 Logo" width="220" />
+<img src="web/public/logo.png" alt="惊蛰 Logo" width="180" />
 
 # 惊蛰
 
