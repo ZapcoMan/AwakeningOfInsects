@@ -203,11 +203,11 @@ func TestDetectDeployDir(t *testing.T) {
 		want string
 	}{
 		{"", ""},
-		{"/path/to/Jingzhe/data", ""},
+		{"/path/to/惊蛰/data", ""},
 		{"relative/data", ""},
 		{"/data", ""},
 		{"/opt/jingzhe/custom", ""},
-		{"/opt/Jingzhe/data", "/opt/Jingzhe"},
+		{"/opt/惊蛰/data", "/opt/惊蛰"},
 		{" /srv/jingzhe/data/ ", "/srv/jingzhe"},
 	}
 	for _, tc := range cases {
