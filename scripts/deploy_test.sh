@@ -85,8 +85,8 @@ pass "tag normalization and env helpers"
 
   JINGZHE_LANG= TZ=Asia/Shanghai "$REPO_ROOT/reset-password.sh" --help > "$TMP_DIR/reset-zh.out"
   JINGZHE_LANG= TZ=UTC "$REPO_ROOT/reset-password.sh" --help > "$TMP_DIR/reset-en.out"
-  assert_contains "$TMP_DIR/reset-zh.out" "Jingzhe 管理员密码重置脚本" "reset-password.sh --help outputs zh for Asia/Shanghai"
-  assert_contains "$TMP_DIR/reset-en.out" "Jingzhe Admin Password Reset Script" "reset-password.sh --help outputs en for UTC"
+  assert_contains "$TMP_DIR/reset-zh.out" "惊蛰 管理员密码重置脚本" "reset-password.sh --help outputs zh for Asia/Shanghai"
+  assert_contains "$TMP_DIR/reset-en.out" "惊蛰 Admin Password Reset Script" "reset-password.sh --help outputs en for UTC"
 
   mkdir -p "$TMP_DIR/start-check"
   cp "$REPO_ROOT/start.sh" "$TMP_DIR/start-check/start.sh"
