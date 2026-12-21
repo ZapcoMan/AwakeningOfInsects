@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/your-org/jingzhe/db"
 )
 
 // An exhausted intent means "tried, ran out of room". The planner sees it in its
