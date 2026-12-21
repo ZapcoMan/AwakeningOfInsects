@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func TestRemarksRoundTripPreservesExecutionState(t *testing.T) {
