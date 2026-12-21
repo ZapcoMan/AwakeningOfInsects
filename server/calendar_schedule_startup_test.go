@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 func calendarTestTime(s string) time.Time {
