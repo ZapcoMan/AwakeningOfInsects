@@ -25,7 +25,7 @@ type SSRFGuardConfig struct {
 	InfraIPs   []net.IP
 	AdminPorts []int
 	// HostNetworkMode should be set when the guard runs in the Docker host's
-	// network namespace (jingzhe-gateway): local host interface IPs are protected
+	// network namespace (awakeningofinsects-gateway): local host interface IPs are protected
 	// on AdminPorts (via InfraIPs) rather than blocked on every port, and the
 	// host's LAN router is not treated as a Docker bridge hairpin address.
 	HostNetworkMode bool
@@ -118,7 +118,7 @@ func newSSRFGuard(cfg SSRFGuardConfig) *ssrfGuard {
 	}
 	// Protect local interface IPs. Inside the 惊蛰 container, block all ports on
 	// container IPs (unless explicitly listed in InfraIPs). In host network mode
-	// (jingzhe-gateway), protect all host interface IPs on AdminPorts via infraIPs
+	// (awakeningofinsects-gateway), protect all host interface IPs on AdminPorts via infraIPs
 	// so 惊蛰 :8787/:8788 stay unreachable while other host LAN ports remain scannable.
 	if addrs, err := net.InterfaceAddrs(); err == nil {
 		for _, a := range addrs {
