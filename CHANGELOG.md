@@ -9,7 +9,7 @@
 ### 问题修复
 
 - **全局代理异常误暂停任务与中断工具提示不准**：移除工具输出关键词触发，改为结构化传输层错误判定；增加探测合并（singleflight + 冷却时间），按任务代理路由隔离并不中断主对话，准确展示中断工具状态。
-- **`jingzhe-perms` 初始化容器权限不足导致启动失败（#291）**：为 `jingzhe-perms` 补充 `DAC_OVERRIDE` 能力，修复新装或从 v0.3.41 升级时无法读写 `0700` 数据目录 `.jingzhe-owner` 标记的问题。
+- **`awakeningofinsects-perms` 初始化容器权限不足导致启动失败（#291）**：为 `awakeningofinsects-perms` 补充 `DAC_OVERRIDE` 能力，修复新装或从 v0.3.41 升级时无法读写 `0700` 数据目录 `.awakeningofinsects-owner` 标记的问题。
 - **空闲或查看历史任务时后台循环空转与高频查库（#290）**：任务进入终态后停止 planner/worker 循环，启动恢复与切换查看已暂停/终态任务时不再拉起循环，并在循环解析 LLM 前先判断任务状态，同时为 agent 与代理池配置查询增加缓存。
 - **透明代理网关 MITM 转发丢失原始目标地址与端口（#288）**：保留原始传输目标 `origIP:dstPort`，转发 HTTP/HTTPS 流量时不再按 `Host` / SNI 重新解析 DNS 或丢失非标准端口。
 - **沙箱模式下脚本审查无法读取 `/workspace` 路径（#294）**：通过受限宿主机根目录（`os.Root`）将容器 `/workspace` 脚本路径安全映射回宿主机工作区，避免频繁转人工审批并保持防符号链接/路径穿越隔离。
@@ -21,7 +21,7 @@
 ### 升级说明
 
 - Docker 部署请在宿主机部署目录执行：`./update.sh --upgrade --tag v0.3.42`。
-- **非 git 部署**须先用 v0.3.42 的 `docker-compose.yml` 覆盖本地文件（包含 `jingzhe-perms` 的 `DAC_OVERRIDE` 修复），再执行上面的升级命令。
+- **非 git 部署**须先用 v0.3.42 的 `docker-compose.yml` 覆盖本地文件（包含 `awakeningofinsects-perms` 的 `DAC_OVERRIDE` 修复），再执行上面的升级命令。
 
 ## [0.3.41] - 2026-12-16
 
@@ -30,23 +30,23 @@
 修复一条可从任务沙箱逃逸到宿主机 root 的完整利用链：agent 经控制面进程内的交互 shell 拿到控制面容器 root，再利用 docker-socket-proxy 的符号链接挂载绕过与任意 GID exec，最终创建特权容器控制宿主机。
 
 - **控制面不再给 agent 本地 shell**：Docker 沙箱模式下不再注入在控制面进程内执行的 `shell_open` / `shell_send` 等交互 shell 工具，并通过会话级 `DisallowedTools` 禁用 SDK 自动注入的 `Monitor`（该策略在 bypass 模式之前生效）。
-- **docker-socket-proxy 挂载校验解析符号链接**：bind 源在 `JINGZHE_HOST_DATA_DIR` 下逐级 `Lstat`，拒绝符号链接、不存在的路径与类型不符的文件；`docker-socket-proxy` 需只读挂载数据目录（compose 已配置，并授予只读遍历能力 `DAC_READ_SEARCH`）。
-- **docker-socket-proxy 只放行固定沙箱用户**：容器创建与 exec 仅允许 `JINGZHE_SANDBOX_USER`（默认 `1000:1000`），不再接受任意非零 uid/gid（例如借用宿主机 docker 组 GID）。
+- **docker-socket-proxy 挂载校验解析符号链接**：bind 源在 `AWAKENINGOFINSECTS_HOST_DATA_DIR` 下逐级 `Lstat`，拒绝符号链接、不存在的路径与类型不符的文件；`docker-socket-proxy` 需只读挂载数据目录（compose 已配置，并授予只读遍历能力 `DAC_READ_SEARCH`）。
+- **docker-socket-proxy 只放行固定沙箱用户**：容器创建与 exec 仅允许 `AWAKENINGOFINSECTS_SANDBOX_USER`（默认 `1000:1000`），不再接受任意非零 uid/gid（例如借用宿主机 docker 组 GID）。
 - **文件工具改为内核级目录约束**：沙箱 / 任务工作区的 Read、Write、Edit、MultiEdit、LS、Glob、Grep 全部经 `os.Root` 执行，沙箱预置或竞态替换的符号链接无法让控制面读写工作区之外的文件（此前 `Grep` 可经符号链接读出 `jwt.key`）。附件复制与附件读取同样改为 `os.Root`。
 - **控制面直连出站执行 SSRF 策略**：WebFetch（无代理或代理失败后的直连回退）与未配置代理的自定义 HTTP 工具，逐连接按录制代理的 SSRF 规则校验解析后的 IP，覆盖重定向与 DNS rebinding。
-- **子进程不再继承基础设施凭据**：本地 Bash、本地 MCP stdio、自定义命令工具的子进程环境中移除 `JINGZHE_PG_DSN`、`JINGZHE_DOCKER_PROXY_TOKEN`、`JINGZHE_GATEWAY_TOKEN`、`POSTGRES_PASSWORD`、`JINGZHE_PG_APP_PASSWORD`。
+- **子进程不再继承基础设施凭据**：本地 Bash、本地 MCP stdio、自定义命令工具的子进程环境中移除 `AWAKENINGOFINSECTS_PG_DSN`、`AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN`、`AWAKENINGOFINSECTS_GATEWAY_TOKEN`、`POSTGRES_PASSWORD`、`AWAKENINGOFINSECTS_PG_APP_PASSWORD`。
 
 ### 纵深防御（部署变更）
 
-- **控制面容器以非 root 运行**：`jingzhe` 服务以 `JINGZHE_RUN_AS`（默认 `1000:1000`，须与 `JINGZHE_SANDBOX_USER` 一致）运行，并启用 `cap_drop: ALL` 与 `no-new-privileges`；新增一次性服务 `jingzhe-perms` 在启动前把 `./data` 与 `./skills` 的属主迁移到该用户（数据目录仅在属主变化时整体迁移一次）。镜像内 `/app` 归 `1000:1000`，页面「一键更新」仍可使用。
-- **Postgres 应用账号改为非超级用户**：新增一次性服务 `postgres-roles` 创建非超级用户 `JINGZHE_PG_APP_USER`（默认 `jingzhe_app`），并把 public 下的表、序列、视图、函数与类型属主转给它；控制面只拿该账号的 DSN，超级用户口令不再进入控制面容器。快照备份的 `pg_dump` 改为 `--no-owner --no-privileges`。
+- **控制面容器以非 root 运行**：`awakeningofinsects` 服务以 `AWAKENINGOFINSECTS_RUN_AS`（默认 `1000:1000`，须与 `AWAKENINGOFINSECTS_SANDBOX_USER` 一致）运行，并启用 `cap_drop: ALL` 与 `no-new-privileges`；新增一次性服务 `awakeningofinsects-perms` 在启动前把 `./data` 与 `./skills` 的属主迁移到该用户（数据目录仅在属主变化时整体迁移一次）。镜像内 `/app` 归 `1000:1000`，页面「一键更新」仍可使用。
+- **Postgres 应用账号改为非超级用户**：新增一次性服务 `postgres-roles` 创建非超级用户 `AWAKENINGOFINSECTS_PG_APP_USER`（默认 `awakeningofinsects_app`），并把 public 下的表、序列、视图、函数与类型属主转给它；控制面只拿该账号的 DSN，超级用户口令不再进入控制面容器。快照备份的 `pg_dump` 改为 `--no-owner --no-privileges`。
 
 ### 升级说明
 
-- Docker 部署请在宿主机部署目录执行：`./update.sh --upgrade --tag v0.3.41`。`update.sh` 会自动在 `.env` 中生成 `JINGZHE_PG_APP_PASSWORD`。
+- Docker 部署请在宿主机部署目录执行：`./update.sh --upgrade --tag v0.3.41`。`update.sh` 会自动在 `.env` 中生成 `AWAKENINGOFINSECTS_PG_APP_PASSWORD`。
 - **非 git 部署**须先用 v0.3.41 的 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh` 覆盖本地文件，再执行上面的升级命令；只更新镜像而沿用旧 compose 时上述部署层防护不会生效。
-- 首次启动会把 `./data` 的属主改为 `JINGZHE_RUN_AS`（宿主机上通常对应 uid 1000 的用户）。
-- 曾运行过不受信任任务的部署，升级后建议轮换 `.env` 中的 `POSTGRES_PASSWORD`、`JINGZHE_DOCKER_PROXY_TOKEN`、`JINGZHE_GATEWAY_TOKEN`，并删除 `data/jwt.key` 让其重新生成（所有登录会话会失效）。
+- 首次启动会把 `./data` 的属主改为 `AWAKENINGOFINSECTS_RUN_AS`（宿主机上通常对应 uid 1000 的用户）。
+- 曾运行过不受信任任务的部署，升级后建议轮换 `.env` 中的 `POSTGRES_PASSWORD`、`AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN`、`AWAKENINGOFINSECTS_GATEWAY_TOKEN`，并删除 `data/jwt.key` 让其重新生成（所有登录会话会失效）。
 
 ## [0.3.40] - 2026-12-15
 
@@ -55,7 +55,7 @@
 - **导出证据 ZIP 缺少任务截图（#279，PR #280）**：导出器解析报告中的 `findings/screenshots/...` 时，除会话目录外也在 `data/tasks/*/` 下查找，任务产生的截图不再从 ZIP 中丢失。
 - **Markdown ZIP 中文文件名乱码（#234、#226，PR #211）**：漏洞报告文件名按 UTF-8 字符边界截断，不再切断多字节字符导致 zip 丢失 UTF-8 标志、解压后整串乱码。
 - **源码安装 `cp: server/webui/dist: No such file or directory`（#142、#117，PR #219）**：`install.sh` 复制前端产物前先创建目录。
-- **Docker 25+ 上沙箱无法启动（#283，PR #267）**：内置 Docker 客户端默认使用 Engine API 1.44（Docker 25 起拒绝 1.43），并可通过 `JINGZHE_DOCKER_API_VERSION` 覆盖。
+- **Docker 25+ 上沙箱无法启动（#283，PR #267）**：内置 Docker 客户端默认使用 Engine API 1.44（Docker 25 起拒绝 1.43），并可通过 `AWAKENINGOFINSECTS_DOCKER_API_VERSION` 覆盖。
 - **任务 / agent 行为修复**：worker 系统提示告知本轮墙钟预算（PR #268）；目标拆解的质量规则改为代码内置、不随提示词编辑丢失（PR #266）；记录意图耗尽的原因（步数 / 墙钟 / 收尾打断）并展示给规划者（PR #261）；拒绝把总目标或任务描述原样作为子目标（PR #259）；`set_goals` 不再重复写入同一目标（PR #249）；种子意图改为描述第一步侦察而非整个目标（PR #258）；写报告时兼容传入漏洞行 ID 并在都不匹配时报错（PR #256）；本地模式下 `wget` 信任抓包代理 CA（PR #255）。
 - **工具进程清理（PR #248）**：取消 / 超时时一并清理调用 `setsid` 脱离进程组的子孙进程。
 
@@ -63,20 +63,20 @@
 
 - **仪表盘与工具历史查询降载（PR #265）**：工具历史先分页取 ID 再关联结果，计数与资产类型统计做 5 秒合并缓存，列表页在后台标签页暂停轮询；新增 `activity` 表两个部分索引。
 - **任务详情展示触发式 agent 会话（PR #254）**：supervisor / verifier / reporter 等触发式会话记录所属任务，并在任务详情的会话标签页中列出。
-- **前端构建可复现（PR #123）**：固定 `BUILD_ID`（默认取当前提交短哈希，可用 `JINGZHE_BUILD_ID` 覆盖；无 `.git` 时回退 `jingzhe`；覆盖值仅限字母、数字、点、下划线和连字符），同一提交重复构建的前端产物逐字节一致，便于与源码对账。
+- **前端构建可复现（PR #123）**：固定 `BUILD_ID`（默认取当前提交短哈希，可用 `AWAKENINGOFINSECTS_BUILD_ID` 覆盖；无 `.git` 时回退 `awakeningofinsects`；覆盖值仅限字母、数字、点、下划线和连字符），同一提交重复构建的前端产物逐字节一致，便于与源码对账。
 
 ### 升级说明
 
 - Docker 部署请在宿主机部署目录（含 `update.sh` 与 `docker-compose.yml`）执行：
   - `./update.sh --upgrade --tag v0.3.40`（若需代理可按页面生成命令在前面加上代理环境变量）
 - 首次启动会在 `activity` 表上创建两个索引，历史数据量大时启动会多花一些时间。
-- 宿主机 Docker 早于 25（Engine API 低于 1.44）时，请在 `.env` 设置 `JINGZHE_DOCKER_API_VERSION=1.43`。
+- 宿主机 Docker 早于 25（Engine API 低于 1.44）时，请在 `.env` 设置 `AWAKENINGOFINSECTS_DOCKER_API_VERSION=1.43`。
 
 ## [0.3.39] - 2026-12-09
 
 ### 功能优化
 
-- **「版本与更新」宿主机升级命令显式带上最新正式版 `--tag`**：Docker 部署下生成的宿主机升级命令不再在 `JINGZHE_TAG` 为空或 `latest` 时省略目标版本，而是统一使用程序已从 GitHub 查询到的最新正式版（规范化为 `v` 前缀，不复用 `.env` 中的旧标签、不写死版本号），生成 `./update.sh --upgrade --tag vX.Y.Z`（配置更新代理时自动拼入 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 环境变量并支持一键复制）。尚未查到最新正式版本号时不编造版本号、暂不显示可复制升级命令，待查询完成后显示；继续保持只生成固定升级命令、不开放网页执行宿主机任意命令的安全边界，并补充对应前端单元测试。
+- **「版本与更新」宿主机升级命令显式带上最新正式版 `--tag`**：Docker 部署下生成的宿主机升级命令不再在 `AWAKENINGOFINSECTS_TAG` 为空或 `latest` 时省略目标版本，而是统一使用程序已从 GitHub 查询到的最新正式版（规范化为 `v` 前缀，不复用 `.env` 中的旧标签、不写死版本号），生成 `./update.sh --upgrade --tag vX.Y.Z`（配置更新代理时自动拼入 `HTTP_PROXY` / `HTTPS_PROXY` / `ALL_PROXY` 环境变量并支持一键复制）。尚未查到最新正式版本号时不编造版本号、暂不显示可复制升级命令，待查询完成后显示；继续保持只生成固定升级命令、不开放网页执行宿主机任意命令的安全边界，并补充对应前端单元测试。
 
 ### 升级说明
 
@@ -87,36 +87,36 @@
 
 ### 功能优化
 
-- **Docker 升级按远端清单摘要跳过未变更镜像拉取**：`scripts/deploy-lib.sh` 在执行 `./update.sh --upgrade` 时先比对每个部署镜像（`jingzhe`、`jingzhe-gateway`、`postgres` 与 `JINGZHE_SANDBOX_IMAGE` 沙箱镜像）的远端清单摘要与本机镜像摘要；摘要一致时跳过该镜像拉取，仅在摘要变化、本机缺失或无法查验时执行 `docker pull`。仅改动 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、防火墙脚本或 `.env` 模板时不再重复下载未变镜像，同时仍按新配置重建需要更新的容器；保留 `--skip-pull` 参数并补齐 `scripts/deploy_test.sh` 回归测试。
-- **「版本与更新」页面 Docker 宿主机升级引导与代理集成**：Docker 部署下将「宿主机部署目录执行完整升级命令」提升为主操作（明确提示在宿主机部署目录执行、勿进入运行中容器内执行），按 `.env` 传入的 `JINGZHE_TAG` 自动生成 `./update.sh --upgrade` 或带 `--tag` 的升级命令（对写死版本号给出停滞提醒）；同区域直接沿用并可编辑更新代理，实时生成带代理环境变量且支持一键复制的固定升级命令（不开放任意宿主机 Shell 执行通道）；原仅替换主程序的按钮保留并降为次要操作，继续保留其不更新代理、网关和沙箱镜像的说明。
+- **Docker 升级按远端清单摘要跳过未变更镜像拉取**：`scripts/deploy-lib.sh` 在执行 `./update.sh --upgrade` 时先比对每个部署镜像（`awakeningofinsects`、`awakeningofinsects-gateway`、`postgres` 与 `AWAKENINGOFINSECTS_SANDBOX_IMAGE` 沙箱镜像）的远端清单摘要与本机镜像摘要；摘要一致时跳过该镜像拉取，仅在摘要变化、本机缺失或无法查验时执行 `docker pull`。仅改动 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、防火墙脚本或 `.env` 模板时不再重复下载未变镜像，同时仍按新配置重建需要更新的容器；保留 `--skip-pull` 参数并补齐 `scripts/deploy_test.sh` 回归测试。
+- **「版本与更新」页面 Docker 宿主机升级引导与代理集成**：Docker 部署下将「宿主机部署目录执行完整升级命令」提升为主操作（明确提示在宿主机部署目录执行、勿进入运行中容器内执行），按 `.env` 传入的 `AWAKENINGOFINSECTS_TAG` 自动生成 `./update.sh --upgrade` 或带 `--tag` 的升级命令（对写死版本号给出停滞提醒）；同区域直接沿用并可编辑更新代理，实时生成带代理环境变量且支持一键复制的固定升级命令（不开放任意宿主机 Shell 执行通道）；原仅替换主程序的按钮保留并降为次要操作，继续保留其不更新代理、网关和沙箱镜像的说明。
 
 ### 升级说明
 
 - 本版本起，Docker 部署请在宿主机部署目录（含 `update.sh` 与 `docker-compose.yml`）执行完整升级：
-  - `.env` 中 `JINGZHE_TAG` 为 `latest` 或留空时：`./update.sh --upgrade`
-  - `.env` 中 `JINGZHE_TAG` 写死具体版本号时：`./update.sh --upgrade --tag v0.3.38`
+  - `.env` 中 `AWAKENINGOFINSECTS_TAG` 为 `latest` 或留空时：`./update.sh --upgrade`
+  - `.env` 中 `AWAKENINGOFINSECTS_TAG` 写死具体版本号时：`./update.sh --upgrade --tag v0.3.38`
 
 ## [0.3.37] - 2026-12-08
 
 ### 问题修复
 
-- **HTTP Basic Auth 与网关策略同步 / 升级健康检查兼容（#244）**：将已具备独立令牌认证的 `/api/internal/*` 内部接口从外层 HTTP Basic Auth 门禁中放行（先做路径清洗以防穿越绕过），同时保持全站其余路由的 Basic Auth 门禁不变，修复开启 Basic Auth 后 `jingzhe-gateway` 策略同步持续 401 的问题；`scripts/deploy-lib.sh` 的 `wait_for_health` 将 `/api/health` 返回 HTTP 401 识别为服务已就绪（继续拒绝 403/5xx/超时），避免开启 Basic Auth 后执行 `update.sh` 触发 60 秒误回滚。
-- **升级后 `docker-socket-proxy` DNS 解析与内部网络自愈（#242）**：在 `docker-compose.yml` 中为 `docker-socket-proxy` 显式声明 `jingzhe-internal` 别名与带令牌校验的 `/_ping` 健康检查，并让 `jingzhe` 在 `docker-socket-proxy` 就绪后再启动（保持现有认证与沙箱限制不放宽）；`scripts/deploy-lib.sh` 自动检测旧版固定标签与 `jingzhe-internal` / 代理容器网络漂移，升级后从 `jingzhe` 容器内实测 `docker-socket-proxy:2375/_ping` 连通性，异常时自动重建修复并清理遗留孤儿网络；主服务启动时增加沙箱对账短暂重试。
-- **任务级临时目录与本地运行现场隔离（#239）**：为每个任务/对话创建独立私有 `.tmp` 目录，向 Bash、后台命令、自定义脚本工具及 stdio MCP 传递去重后的 `TMPDIR` / `TEMP` / `TMP` / `JINGZHE_TMPDIR`；本地模式下内置文件工具（Read/Write/Edit/MultiEdit/LS/Glob/Grep）严格限制在任务/会话根目录内并拦截符号链接逃逸；Docker 沙箱容器显式设置 `TMPDIR` / `TEMP` / `TMP=/tmp`，确保任务 A 无法读到任务 B 的临时文件。
+- **HTTP Basic Auth 与网关策略同步 / 升级健康检查兼容（#244）**：将已具备独立令牌认证的 `/api/internal/*` 内部接口从外层 HTTP Basic Auth 门禁中放行（先做路径清洗以防穿越绕过），同时保持全站其余路由的 Basic Auth 门禁不变，修复开启 Basic Auth 后 `awakeningofinsects-gateway` 策略同步持续 401 的问题；`scripts/deploy-lib.sh` 的 `wait_for_health` 将 `/api/health` 返回 HTTP 401 识别为服务已就绪（继续拒绝 403/5xx/超时），避免开启 Basic Auth 后执行 `update.sh` 触发 60 秒误回滚。
+- **升级后 `docker-socket-proxy` DNS 解析与内部网络自愈（#242）**：在 `docker-compose.yml` 中为 `docker-socket-proxy` 显式声明 `awakeningofinsects-internal` 别名与带令牌校验的 `/_ping` 健康检查，并让 `awakeningofinsects` 在 `docker-socket-proxy` 就绪后再启动（保持现有认证与沙箱限制不放宽）；`scripts/deploy-lib.sh` 自动检测旧版固定标签与 `awakeningofinsects-internal` / 代理容器网络漂移，升级后从 `awakeningofinsects` 容器内实测 `docker-socket-proxy:2375/_ping` 连通性，异常时自动重建修复并清理遗留孤儿网络；主服务启动时增加沙箱对账短暂重试。
+- **任务级临时目录与本地运行现场隔离（#239）**：为每个任务/对话创建独立私有 `.tmp` 目录，向 Bash、后台命令、自定义脚本工具及 stdio MCP 传递去重后的 `TMPDIR` / `TEMP` / `TMP` / `AWAKENINGOFINSECTS_TMPDIR`；本地模式下内置文件工具（Read/Write/Edit/MultiEdit/LS/Glob/Grep）严格限制在任务/会话根目录内并拦截符号链接逃逸；Docker 沙箱容器显式设置 `TMPDIR` / `TEMP` / `TMP=/tmp`，确保任务 A 无法读到任务 B 的临时文件。
 - **任务列表及全表列表接口服务端分页（#237）**：`GET /api/tasks` 支持服务端搜索、状态/分类筛选、排序与分页（按页作用域聚合指标，未传分页参数的旧调用默认返回首页并保持兼容结构，不会变成空列表）；同步为 `GET /api/conversations`、`GET /api/schedules` 与 `GET /api/companies`（保留旧调用裸数组兼容）补齐服务端分页，并在任务、仪表盘、定时任务、对话、企业资产与漏洞对话前端接入分页拉取。
 
 ### 升级说明
 
 - 涉及 `docker-compose.yml` 与 `scripts/deploy-lib.sh` 变更的 Docker 沙箱部署，建议在宿主机部署目录执行：
   - **git clone 部署**：`git pull --ff-only && ./update.sh --upgrade --tag v0.3.37 --skip-git-pull`
-  - **非 git 部署**：同步 `v0.3.37` 的 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、`scripts/jingzhe-sandbox-firewall.sh` 后执行 `./update.sh --upgrade --tag v0.3.37 --skip-git-pull`
+  - **非 git 部署**：同步 `v0.3.37` 的 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、`scripts/awakeningofinsects-sandbox-firewall.sh` 后执行 `./update.sh --upgrade --tag v0.3.37 --skip-git-pull`
 
 ## [0.3.36] - 2026-12-07
 
 ### 安全加固
 
-- **Docker 代理认证与最小权限重构（#235）**：移除无认证的 `tecnativa/docker-socket-proxy`，改为复用控制面镜像内置 `jingzhe docker-proxy` 服务（仅加入 `jingzhe-internal` 内部网络、不向宿主机映射端口、`cap_drop: ALL`、`no-new-privileges:true`、`read_only: true`）。所有 Docker API 请求强制校验共享密钥 `X-Jingzhe-Docker-Token`，仅放行 惊蛰 沙箱生命周期实际使用的最小接口集，对容器创建与命令执行请求体实施严格结构体验证与重序列化（强制非 root、受管命名与标签、禁止特权/宿主机命名空间/任意路径挂载），并移除未使用的镜像、重启、信息及整组 `POST`/`EXEC` 放行。
-- **沙箱到内部网络纵深隔离与宿主机升级自动化**：主服务自动解析内部服务 IP 与 `jingzhe-internal` 网段并同步至抓包代理及 `jingzhe-gateway`（在 `JINGZHE_GW_FWD` 放行规则之前显式阻断访问内部网段）；`install.sh` 与 `update.sh` 自动生成 `JINGZHE_DOCKER_PROXY_TOKEN`、拦截旧版无认证代理编排、自动处理旧版内部网络迁移并在安装/升级/回滚后自动写入 `scripts/jingzhe-sandbox-firewall.sh` 宿主机防火墙规则。
+- **Docker 代理认证与最小权限重构（#235）**：移除无认证的 `tecnativa/docker-socket-proxy`，改为复用控制面镜像内置 `awakeningofinsects docker-proxy` 服务（仅加入 `awakeningofinsects-internal` 内部网络、不向宿主机映射端口、`cap_drop: ALL`、`no-new-privileges:true`、`read_only: true`）。所有 Docker API 请求强制校验共享密钥 `X-AwakeningOfInsects-Docker-Token`，仅放行 惊蛰 沙箱生命周期实际使用的最小接口集，对容器创建与命令执行请求体实施严格结构体验证与重序列化（强制非 root、受管命名与标签、禁止特权/宿主机命名空间/任意路径挂载），并移除未使用的镜像、重启、信息及整组 `POST`/`EXEC` 放行。
+- **沙箱到内部网络纵深隔离与宿主机升级自动化**：主服务自动解析内部服务 IP 与 `awakeningofinsects-internal` 网段并同步至抓包代理及 `awakeningofinsects-gateway`（在 `AWAKENINGOFINSECTS_GW_FWD` 放行规则之前显式阻断访问内部网段）；`install.sh` 与 `update.sh` 自动生成 `AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN`、拦截旧版无认证代理编排、自动处理旧版内部网络迁移并在安装/升级/回滚后自动写入 `scripts/awakeningofinsects-sandbox-firewall.sh` 宿主机防火墙规则。
 - **旧代理宿主机安全升级引导**：若老用户通过页面内「一键更新」升级主程序但尚未在宿主机切换至认证代理，控制台将自动弹出提示弹窗（并在「系统 → 沙箱容器」页常驻提示）提供 git / 非 git 两套一键复制升级命令；在宿主机执行 `./update.sh --upgrade` 完成后提示自动消失。
 
 ### 新增功能
@@ -128,25 +128,25 @@
 
 - 本版本包含 `docker-socket-proxy` 认证加固与宿主机防火墙规则变更，**仅点击页面内「一键更新」无法替换代理容器或写入宿主机防火墙**。请在宿主机原部署目录执行以下命令一次完成整套升级（保留全部数据）：
   - **git clone 部署**：`git pull --ff-only && ./update.sh --upgrade --tag v0.3.36 --skip-git-pull`
-  - **非 git 部署**：先同步 `v0.3.36` 的 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、`scripts/jingzhe-sandbox-firewall.sh` 后执行 `./update.sh --upgrade --tag v0.3.36 --skip-git-pull`
+  - **非 git 部署**：先同步 `v0.3.36` 的 `docker-compose.yml`、`update.sh`、`scripts/deploy-lib.sh`、`scripts/awakeningofinsects-sandbox-firewall.sh` 后执行 `./update.sh --upgrade --tag v0.3.36 --skip-git-pull`
 
 ## [0.3.35] - 2026-12-04
 
 ### 核心架构亮点（容器化沙箱与透明代理网关）
 
-- **任务/对话级容器沙箱隔离（`jingzhe-sandbox`）**：每个任务与对话在独立非 root Docker 容器中运行 Bash、脚本与 Playwright 浏览器；主控通过 `docker-socket-proxy` 最小权限管理容器，沙箱网桥禁用容器间互通（`enable_icc=false`），支持内存/CPU/PIDs/SHM 限额与闲置/完结自动停机。
-- **全流量透明代理网关（`jingzhe-gateway`）**：采用 TUN + gVisor netstack（含策略路由自愈）在宿主机网络层统一接管沙箱 TCP / DNS / UDP / ICMP 流量，硬阻断沙箱直连外网 NAT；启用代理或代理池后自动通过上游代理转发原始 TCP 与 DNS-over-TCP，并默认阻断直连 UDP/ICMP 防止泄露真实出口 IP。
+- **任务/对话级容器沙箱隔离（`awakeningofinsects-sandbox`）**：每个任务与对话在独立非 root Docker 容器中运行 Bash、脚本与 Playwright 浏览器；主控通过 `docker-socket-proxy` 最小权限管理容器，沙箱网桥禁用容器间互通（`enable_icc=false`），支持内存/CPU/PIDs/SHM 限额与闲置/完结自动停机。
+- **全流量透明代理网关（`awakeningofinsects-gateway`）**：采用 TUN + gVisor netstack（含策略路由自愈）在宿主机网络层统一接管沙箱 TCP / DNS / UDP / ICMP 流量，硬阻断沙箱直连外网 NAT；启用代理或代理池后自动通过上游代理转发原始 TCP 与 DNS-over-TCP，并默认阻断直连 UDP/ICMP 防止泄露真实出口 IP。
 - **代理池与单容器级路由控制**：支持代理池定时轮换、健康检查冷却、故障切换与全池异常自动暂停续跑，并支持按任务/对话/定时任务容器维度独立设置出口策略（继承全局代理池、绑定指定代理节点、自定义代理或直连）。
 
 ### 本版本新增与改进
 
-- **宿主机沙箱升级命令完善与旧编排拦截**：沙箱容器页与系统设置沙箱卡片在本地模式下区分展示 **git clone 部署**（`git pull --ff-only && ./update.sh --upgrade --tag <version> --skip-git-pull`）与 **非 git 部署**（自动备份旧 `docker-compose.yml` 并同步对应版本编排与脚本）两套一键复制命令；`scripts/deploy-lib.sh` 新增 `validate_sandbox_compose` 校验，拦截缺少 `docker-socket-proxy` / `jingzhe-gateway` / `JINGZHE_SANDBOX_MODE` 的旧版 2 服务 `docker-compose.yml`，并在部署快照中同步备份与回滚 `docker-compose.yml`。
-- **Shell 脚本按系统时区自动切换中英文**：`install.sh`、`update.sh`、`scripts/deploy-lib.sh`、`start.sh`、`build.sh`、`dev.sh`、`reset-password.sh` 按宿主机时区自动选择中文或英文输出（大中华区时区输出中文，其余时区输出英文，并支持 `JINGZHE_LANG=zh|en` 显式覆盖）。
-- **更新弹窗与发布说明优化**：系统设置「版本与更新」弹窗中的「单容器版 → 沙箱隔离版」不可回滚提示改为仅在 Docker 非沙箱模式下显示，避免已是沙箱隔离版的用户在后续常规升级时看到误导提示；GitHub Release 工作流自动提取 `CHANGELOG.md` 对应版本说明并附带 `jingzhe` / `jingzhe-gateway` / `jingzhe-sandbox` 三套多架构镜像信息。
-- **沙箱镜像瘦身（`jingzhe-sandbox`）**：改为从官方 `node:22-bookworm-slim` 复制 Node.js 运行时（不再引入 NodeSource 头文件与 gnupg），以 Chromium 最小运行库 + 中文字体替代 `playwright install --with-deps` 拉入的 Xvfb / Mesa / LLVM / 多语种字体，跳过未使用的 `chromium-headless-shell`，裁剪 WidevineCdm 与非中英文语言包并清理 npm 缓存；未压缩体积约 2.38 GB → 1.29 GB（-46%），压缩体积约 614 MB → 339 MB（-45%），Playwright MCP / CLI 截图（含中文页面）验证正常。
-- **修复部署目录名为 `惊蛰` 时外部无法访问、升级健康检查返回 403 并自动回滚**：主服务同时连接内部网络和沙箱网络，Docker 按网络名字母顺序选择默认网络与端口发布目标；compose 自动生成的 `jingzhe_jingzhe-internal` 排在 `jingzhe-sandbox` 之后，导致 `8787/8788` 被转发到沙箱网桥——从其他机器访问超时，宿主机本机访问（`update.sh` 健康检查、`jingzhe-gateway` 策略同步）被误判为沙箱来源而返回 403。现将内部网络固定命名为 `jingzhe-internal`（始终排在沙箱网络之前），并在自定义 `JINGZHE_SANDBOX_NETWORK` 排序靠前时给出警告；作为兜底，主服务启动时自动读取沙箱网络的全部网关地址（IPv4 / IPv6）并不再将其视为沙箱来源。无需用户修改任何配置。
-- **沙箱网段冲突自动检测**：`install.sh` / `update.sh` 在创建沙箱网络前检查默认网段 `172.30.0.0/16` 是否与本机网卡、路由（含 VPN）或其他 Docker 网络重叠，冲突时自动改用空闲的备选网段（`10.230.0.0/16` 起）并写入 `.env`；已存在的沙箱网络沿用原网段，用户手动指定的网段保持不变；`jingzhe-sandbox-firewall.sh` 未设置网段变量时直接从 Docker 读取实际网段。
-- **修复从无网关旧版本升级失败后回滚报错**：快照中没有网关镜像时，回滚依次改用本机已有的目标版本、`latest` 或任意本地 `jingzhe-gateway` 镜像，回滚启动加 `--no-build`，不再因找不到快照标签而去构建 `Dockerfile.gateway`。
+- **宿主机沙箱升级命令完善与旧编排拦截**：沙箱容器页与系统设置沙箱卡片在本地模式下区分展示 **git clone 部署**（`git pull --ff-only && ./update.sh --upgrade --tag <version> --skip-git-pull`）与 **非 git 部署**（自动备份旧 `docker-compose.yml` 并同步对应版本编排与脚本）两套一键复制命令；`scripts/deploy-lib.sh` 新增 `validate_sandbox_compose` 校验，拦截缺少 `docker-socket-proxy` / `awakeningofinsects-gateway` / `AWAKENINGOFINSECTS_SANDBOX_MODE` 的旧版 2 服务 `docker-compose.yml`，并在部署快照中同步备份与回滚 `docker-compose.yml`。
+- **Shell 脚本按系统时区自动切换中英文**：`install.sh`、`update.sh`、`scripts/deploy-lib.sh`、`start.sh`、`build.sh`、`dev.sh`、`reset-password.sh` 按宿主机时区自动选择中文或英文输出（大中华区时区输出中文，其余时区输出英文，并支持 `AWAKENINGOFINSECTS_LANG=zh|en` 显式覆盖）。
+- **更新弹窗与发布说明优化**：系统设置「版本与更新」弹窗中的「单容器版 → 沙箱隔离版」不可回滚提示改为仅在 Docker 非沙箱模式下显示，避免已是沙箱隔离版的用户在后续常规升级时看到误导提示；GitHub Release 工作流自动提取 `CHANGELOG.md` 对应版本说明并附带 `awakeningofinsects` / `awakeningofinsects-gateway` / `awakeningofinsects-sandbox` 三套多架构镜像信息。
+- **沙箱镜像瘦身（`awakeningofinsects-sandbox`）**：改为从官方 `node:22-bookworm-slim` 复制 Node.js 运行时（不再引入 NodeSource 头文件与 gnupg），以 Chromium 最小运行库 + 中文字体替代 `playwright install --with-deps` 拉入的 Xvfb / Mesa / LLVM / 多语种字体，跳过未使用的 `chromium-headless-shell`，裁剪 WidevineCdm 与非中英文语言包并清理 npm 缓存；未压缩体积约 2.38 GB → 1.29 GB（-46%），压缩体积约 614 MB → 339 MB（-45%），Playwright MCP / CLI 截图（含中文页面）验证正常。
+- **修复部署目录名为 `惊蛰` 时外部无法访问、升级健康检查返回 403 并自动回滚**：主服务同时连接内部网络和沙箱网络，Docker 按网络名字母顺序选择默认网络与端口发布目标；compose 自动生成的 `awakeningofinsects_awakeningofinsects-internal` 排在 `awakeningofinsects-sandbox` 之后，导致 `8787/8788` 被转发到沙箱网桥——从其他机器访问超时，宿主机本机访问（`update.sh` 健康检查、`awakeningofinsects-gateway` 策略同步）被误判为沙箱来源而返回 403。现将内部网络固定命名为 `awakeningofinsects-internal`（始终排在沙箱网络之前），并在自定义 `AWAKENINGOFINSECTS_SANDBOX_NETWORK` 排序靠前时给出警告；作为兜底，主服务启动时自动读取沙箱网络的全部网关地址（IPv4 / IPv6）并不再将其视为沙箱来源。无需用户修改任何配置。
+- **沙箱网段冲突自动检测**：`install.sh` / `update.sh` 在创建沙箱网络前检查默认网段 `172.30.0.0/16` 是否与本机网卡、路由（含 VPN）或其他 Docker 网络重叠，冲突时自动改用空闲的备选网段（`10.230.0.0/16` 起）并写入 `.env`；已存在的沙箱网络沿用原网段，用户手动指定的网段保持不变；`awakeningofinsects-sandbox-firewall.sh` 未设置网段变量时直接从 Docker 读取实际网段。
+- **修复从无网关旧版本升级失败后回滚报错**：快照中没有网关镜像时，回滚依次改用本机已有的目标版本、`latest` 或任意本地 `awakeningofinsects-gateway` 镜像，回滚启动加 `--no-build`，不再因找不到快照标签而去构建 `Dockerfile.gateway`。
 - **`update.sh` 拉取新代码后自动换用新脚本**：脚本与 `scripts/deploy-lib.sh` 在 `git pull` 前已读入内存，过去拉到新版后本次升级仍按旧逻辑执行；现在若拉取后这两个文件有变化，会用新版脚本自动重新执行一次（带原参数、跳过二次拉取，不会循环）。v0.3.32 及更早版本自带的旧 `update.sh` 无法回溯修改，拉取新代码后会在 compose 校验处停下并提示「请再运行一次 `./update.sh --upgrade`」，第二次运行即使用新脚本完成升级。
 
 ## [0.3.34] - 2026-12-04
@@ -160,7 +160,7 @@
 
 ### 新增与改进
 
-- 容器级沙箱隔离与全流量透明代理网关（#217、#218）：Worker 与对话工具默认在独立非 root Docker 容器（`jingzhe-sandbox`）中执行，独立透明网关（`jingzhe-gateway`，TUN/gVisor netstack + 15 秒策略路由自愈）统一接管沙箱 TCP/DNS/UDP 流量与出口黑名单，支持任务/对话/定时任务按容器粒度路由到指定代理或代理池。
+- 容器级沙箱隔离与全流量透明代理网关（#217、#218）：Worker 与对话工具默认在独立非 root Docker 容器（`awakeningofinsects-sandbox`）中执行，独立透明网关（`awakeningofinsects-gateway`，TUN/gVisor netstack + 15 秒策略路由自愈）统一接管沙箱 TCP/DNS/UDP 流量与出口黑名单，支持任务/对话/定时任务按容器粒度路由到指定代理或代理池。
 - 统一 Docker 部署为单一沙箱隔离架构：移除单容器版镜像与双版本维护分支，升级脚本（`install.sh` / `update.sh`）支持旧版工作区权限自动校准与快照自动回滚；设置页升级按钮新增 `单容器版（standalone）→ 沙箱隔离版（sandbox）` 迁移与不可回滚安全提示弹窗。
 - 定时任务日历工作台与 `@schedule` / `@task` 对话引用：重构定时任务为月/周/日/年多视图交互日历（月视图泳道、周/日固定滚动时间网格、年视图弹层与服务端时钟），支持对话中直接引用任务与定时任务进行编排。
 - 仪表盘与设置页模块化升级：仪表盘新增漏洞、容器环境与生命周期趋势图；设置页按分类拆分为模块化配置卡片；发现页恢复可滚动数据包查看器并优化工具栏折行。
@@ -274,8 +274,8 @@
 
 ### 部署与发布维护
 
-- 迁移至独立的 `jingzhe/jingzhe` 仓库，保留原提交历史与分支。
-- 页面在线更新源为 `jingzhe/jingzhe`；GitHub Actions 构建五个平台程序包和 SHA256 校验文件。
+- 迁移至独立的 `awakeningofinsects/awakeningofinsects` 仓库，保留原提交历史与分支。
+- 页面在线更新源为 `awakeningofinsects/awakeningofinsects`；GitHub Actions 构建五个平台程序包和 SHA256 校验文件。
 - 在原生 AMD64、ARM64 runner 上构建 Docker Hub 镜像，并验证程序启动、数据库连接和内嵌前端。
 - 两种架构验证通过后，发布 `v0.3.15`、`latest` 镜像及对应程序包。
 - Compose 和部署说明使用本仓库的镜像，补充已有部署保留数据的迁移方式。
@@ -303,7 +303,7 @@
 
 - **修复掩码可被「改目标地址、保留凭据」绕过（严重）**：配置合并对「未提及的键」一律保留库中原值，于是只改地址、对凭据避而不谈，就能让服务端把库里的真凭据发到任意地址，且完全静默。现规定目标地址一旦变化，每个凭据字段都必须显式表态——给新值，或显式留空表示不再需要。
 - **修复 markdown 系渠道对不可信内容零转义**：漏洞标题与摘要来自模型输出、资产 URL 来自扫描结果，构造的标题会在钉钉 / 企业微信 / 飞书里渲染成可点击外链，图片语法则会在渲染时被客户端拉取并泄露阅读者 IP。现统一做单行化 + markdown 元字符转义，且转义发生在各渠道的渲染出口而非共用的标题函数。
-- **修复投递地址的 SSRF 面**：此前环回、内网与云元数据地址一律可投递，而失败响应体前 200 字节会进 `last_error` 并被投递历史回显，构成一条半盲读原语。现改在**拨号阶段**设防，覆盖 DNS 重绑定，并拒绝跨主机重定向；环回与链路本地地址需显式设置 `JINGZHE_NOTIFY_ALLOW_LOCAL=1`，RFC1918 私网仍放行（内网自建 SMTP 中继很常见）。
+- **修复投递地址的 SSRF 面**：此前环回、内网与云元数据地址一律可投递，而失败响应体前 200 字节会进 `last_error` 并被投递历史回显，构成一条半盲读原语。现改在**拨号阶段**设防，覆盖 DNS 重绑定，并拒绝跨主机重定向；环回与链路本地地址需显式设置 `AWAKENINGOFINSECTS_NOTIFY_ALLOW_LOCAL=1`，RFC1918 私网仍放行（内网自建 SMTP 中继很常见）。
 - **修复推送凭据经错误信息外泄**：钉钉的 `access_token`、企业微信的 `key`、Telegram 的 bot token 都在 URL 里，而投递失败时完整 URL 会流入 `last_error`、投递历史、服务端日志与前端提示四处。现统一脱敏，只保留 `scheme://host` 与底层原因。
 - **修复汇总消息被截断后整批标记已送达导致的静默丢失**：被截掉的漏洞既不在消息里、也不在失败列表里，投递历史却显示成功。现改为按**整条**打包，只标记装进本条的那些，其余回队列等下一条续发且不消耗重试次数，消息头部也写明还有多少条将在下一条继续。
 - **修复最低级别门槛打错字会让过滤器静默失效**：`min_severity` 写成 `hgih` 这类笔误时未知级别序数为 0，判定退化成恒真，用户以为只收高危、实际全部漏洞都被灌进群里。现于写入路径校验取值并列出可选值。
@@ -684,13 +684,13 @@
 #### 新增的功能
 
 - 支持**页面一键更新**：系统配置页新增「版本与更新」卡片，顶栏在有新版时亮出提示。流程为下载发布包 → 校验 `SHA256SUMS` → 冒烟测试 → 暂存 → 退出由守护脚本重新拉起完成换装，页面自动刷新。
-- 新增守护启动脚本 `start.sh` / `start.bat` 作为正式启动入口（发布包与 Docker 镜像均已带上，`install.sh` 不变），按退出码决定是否重新拉起，并负责把 SIGTERM 转发给 jingzhe。校验与换装逻辑都在 Go 里，脚本保持傻瓜化。
+- 新增守护启动脚本 `start.sh` / `start.bat` 作为正式启动入口（发布包与 Docker 镜像均已带上，`install.sh` 不变），按退出码决定是否重新拉起，并负责把 SIGTERM 转发给 awakeningofinsects。校验与换装逻辑都在 Go 里，脚本保持傻瓜化。
 - 失败自动兜底：校验或冒烟不通过就丢弃、继续跑当前版本；新版连续 3 次启动失败则回滚上一版本。设置页另有手动回滚（注意数据库结构不会回退）。
 - 更新只认 GitHub 域名且强制 HTTPS，发布源不可配置；开发构建禁用一键更新。GitHub 查询结果缓存 30 分钟，避免顶栏提示耗尽 API 配额。
 
 #### 已知限制
 
-- Docker 下只换程序、不换镜像：工具链不会跟着升级，且重建容器会退回镜像自带版本，需要时仍用 `docker compose pull jingzhe`。
+- Docker 下只换程序、不换镜像：工具链不会跟着升级，且重建容器会退回镜像自带版本，需要时仍用 `docker compose pull awakeningofinsects`。
 - 不同步发布包里的 `skills/`，新版新增的内置 skill 不会自动生效。
 - 更新即重启，会中断正在运行的任务。
 
@@ -914,7 +914,7 @@
 
 #### 新增的功能
 
-- 新增 `reset-password.sh` 重置管理员（用户名固定 `惊蛰`）密码：支持 local / docker 两种部署，连接信息可显式指定或自动从 `--dsn`/`$JINGZHE_PG_DSN`/`config.json` 读取；在库内用 `pgcrypto` 生成与后端登录兼容的 bcrypt 哈希并写回 `settings.auth.password_hash`，重置后无需重启服务。密码经环境变量传入、不进入进程 argv，并做转义防注入。
+- 新增 `reset-password.sh` 重置管理员（用户名固定 `惊蛰`）密码：支持 local / docker 两种部署，连接信息可显式指定或自动从 `--dsn`/`$AWAKENINGOFINSECTS_PG_DSN`/`config.json` 读取；在库内用 `pgcrypto` 生成与后端登录兼容的 bcrypt 哈希并写回 `settings.auth.password_hash`，重置后无需重启服务。密码经环境变量传入、不进入进程 argv，并做转义防注入。
 
 ### 贡献者
 
@@ -1009,7 +1009,7 @@
 - LLM 配置页改为配置卡片列表和右侧抽屉编辑，并提供 Pool 轮询顺序、优先级、排除项、健康状态和恢复操作。
 - 配置链耗尽信息支持窄屏换行；当前模型由会话列表图标改为当前会话标题旁的文字标签和完整 Tooltip。
 - 任务内各角色解析 LLM 的顺序调整为「Agent 绑定 → 任务配置链 → 全局」：显式绑定模型的角色始终跑在该模型上，未绑定角色才落到任务链，任务链为空时再落到全局。
-- 出站代理留空即直连，不再回退 `HTTP_PROXY`/`HTTPS_PROXY` 环境变量（显式 `JINGZHE_LLM_PROXY` 不受影响）；代理输入支持带账号密码的 `socks5://user:pass@host:port`。
+- 出站代理留空即直连，不再回退 `HTTP_PROXY`/`HTTPS_PROXY` 环境变量（显式 `AWAKENINGOFINSECTS_LLM_PROXY` 不受影响）；代理输入支持带账号密码的 `socks5://user:pass@host:port`。
 
 #### 修复的问题
 
