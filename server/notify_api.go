@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/notify"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/notify"
 )
 
 // 本文件是推送功能的 HTTP 接口。全部路由挂在 requireAuth 之后（见 Handler()），
