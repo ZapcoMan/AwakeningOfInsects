@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 	acperm "github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
