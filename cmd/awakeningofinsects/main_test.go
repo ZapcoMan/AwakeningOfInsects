@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
 )
 
 func TestShutdownContextPreservesNamedCause(t *testing.T) {
