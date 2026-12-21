@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/internal/netguard"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/netguard"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 )
 
 const settingSandboxOverrides = "sandbox_settings_json"
@@ -49,7 +49,7 @@ func (s *Server) initSandbox() {
 		if bundle := s.m.traffic.EnsureSystemCABundle(); bundle != "" {
 			mgr.SetSystemCABundlePath(bundle)
 		}
-		s.m.traffic.SetGatewayToken(os.Getenv("JINGZHE_GATEWAY_TOKEN"))
+		s.m.traffic.SetGatewayToken(os.Getenv("AWAKENINGOFINSECTS_GATEWAY_TOKEN"))
 	}
 	// Always load persisted egress blacklist rules, per-container proxy routes,
 	// gateway settings, and task-level egress checker (works in both local & Docker modes).
@@ -60,7 +60,7 @@ func (s *Server) initSandbox() {
 	}
 	s.startEmbeddedTransparentGatewayIfConfigured()
 	if !mgr.Enabled() {
-		log.Printf("[sandbox] mode=local (set JINGZHE_SANDBOX_MODE=docker to enable container isolation)")
+		log.Printf("[sandbox] mode=local (set AWAKENINGOFINSECTS_SANDBOX_MODE=docker to enable container isolation)")
 		return
 	}
 	validTasks := map[string]bool{}
@@ -99,20 +99,20 @@ func (s *Server) initSandbox() {
 	// Enable SSRF guard on the recording proxy so sandbox containers cannot pivot
 	// through :8788 to reach :8787, postgres, docker-socket-proxy, or cloud metadata.
 	if s.m.traffic != nil {
-		blockedHosts := []string{"jingzhe", "postgres", "docker-socket-proxy"}
+		blockedHosts := []string{"awakeningofinsects", "postgres", "docker-socket-proxy"}
 		if pgHost := parsePGHostFromEnv(); pgHost != "" {
 			blockedHosts = append(blockedHosts, pgHost)
 		}
 		if dockerHost := parseDockerHostFromEnv(); dockerHost != "" {
 			blockedHosts = append(blockedHosts, dockerHost)
 		}
-		infraIPs := parseProtectIPs(os.Getenv("JINGZHE_PROXY_PROTECT_IPS"))
+		infraIPs := parseProtectIPs(os.Getenv("AWAKENINGOFINSECTS_PROXY_PROTECT_IPS"))
 		blockedCIDRs := append([]*net.IPNet(nil), mgr.SandboxSubnets()...)
 		resolvedIPs, internalCIDRs := detectInternalServiceTargets(blockedHosts, mgr.SandboxSubnets(), infraIPs)
 		blockedHosts = append(blockedHosts, resolvedIPs...)
 		blockedCIDRs = append(blockedCIDRs, internalCIDRs...)
-		blockPrivate := strings.EqualFold(strings.TrimSpace(os.Getenv("JINGZHE_PROXY_BLOCK_PRIVATE")), "true") ||
-			strings.TrimSpace(os.Getenv("JINGZHE_PROXY_BLOCK_PRIVATE")) == "1"
+		blockPrivate := strings.EqualFold(strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_PROXY_BLOCK_PRIVATE")), "true") ||
+			strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_PROXY_BLOCK_PRIVATE")) == "1"
 		s.m.traffic.EnableSSRFGuard(traffic.SSRFGuardConfig{
 			Enabled:      true,
 			BlockPrivate: blockPrivate,
@@ -151,7 +151,7 @@ func parseProtectIPs(raw string) []net.IP {
 }
 
 func parsePGHostFromEnv() string {
-	dsn := strings.TrimSpace(os.Getenv("JINGZHE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_PG_DSN"))
 	if dsn == "" {
 		return ""
 	}
@@ -162,7 +162,7 @@ func parsePGHostFromEnv() string {
 }
 
 func parseDockerHostFromEnv() string {
-	raw := strings.TrimSpace(os.Getenv("JINGZHE_DOCKER_HOST"))
+	raw := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_DOCKER_HOST"))
 	if raw == "" {
 		raw = strings.TrimSpace(os.Getenv("DOCKER_HOST"))
 	}
@@ -176,9 +176,9 @@ func parseDockerHostFromEnv() string {
 }
 
 // detectInternalServiceTargets resolves internal compose service hostnames
-// (docker-socket-proxy, postgres, jingzhe) to concrete IPs and discovers the
+// (docker-socket-proxy, postgres, awakeningofinsects) to concrete IPs and discovers the
 // local internal bridge subnet(s) containing them so both 惊蛰's proxy and
-// host-network jingzhe-gateway block the entire internal network CIDR.
+// host-network awakeningofinsects-gateway block the entire internal network CIDR.
 func detectInternalServiceTargets(hosts []string, sandboxSubnets []*net.IPNet, infraIPs []net.IP) ([]string, []*net.IPNet) {
 	var ifAddrs []*net.IPNet
 	if addrs, err := net.InterfaceAddrs(); err == nil {
