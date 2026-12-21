@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-// GatewaySSRFPolicy is the JSON-serializable form of SSRFGuardConfig synced to jingzhe-gateway.
+// GatewaySSRFPolicy is the JSON-serializable form of SSRFGuardConfig synced to awakeningofinsects-gateway.
 type GatewaySSRFPolicy struct {
 	Enabled      bool     `json:"enabled"`
 	BlockPrivate bool     `json:"block_private"`
@@ -29,7 +29,7 @@ type GatewayContainerRoute struct {
 }
 
 // GatewayPolicySnapshot is returned by GET /api/internal/gateway/policy so the
-// standalone jingzhe-gateway enforces the exact same real-time SSRF guard, egress
+// standalone awakeningofinsects-gateway enforces the exact same real-time SSRF guard, egress
 // blacklist, task rules, container IP attribution, and per-container proxy routing
 // as the main 惊蛰 control plane.
 type GatewayPolicySnapshot struct {
@@ -45,7 +45,7 @@ type GatewayPolicySnapshot struct {
 	StoreErrorTraffic bool                             `json:"store_error_traffic"`
 }
 
-// GatewayEventBatch is posted by jingzhe-gateway to POST /api/internal/gateway/events.
+// GatewayEventBatch is posted by awakeningofinsects-gateway to POST /api/internal/gateway/events.
 type GatewayEventBatch struct {
 	GatewayID   string             `json:"gateway_id,omitempty"`
 	NetFlows    []NetFlowRecord    `json:"net_flows,omitempty"`
@@ -54,7 +54,7 @@ type GatewayEventBatch struct {
 }
 
 // RemotePolicyState holds an in-memory compiled snapshot of GatewayPolicySnapshot
-// and implements the read side of TransparentBackend for cmd/jingzhe-gateway.
+// and implements the read side of TransparentBackend for cmd/awakeningofinsects-gateway.
 type RemotePolicyState struct {
 	mu                sync.RWMutex
 	ssrf              *ssrfGuard
