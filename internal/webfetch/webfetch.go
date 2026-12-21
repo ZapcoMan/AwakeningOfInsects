@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/netguard"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/httpidentity"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/netguard"
 	actool "github.com/Autumn-27/norma/tool"
 	"golang.org/x/net/html"
 )
