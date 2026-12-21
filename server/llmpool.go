@@ -4,9 +4,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/llmpool"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/llmpool"
 	"github.com/Autumn-27/norma/llm"
 )
 
