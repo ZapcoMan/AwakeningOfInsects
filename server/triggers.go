@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // ---------- P3 agent triggers (仅自定义 agent) ----------
