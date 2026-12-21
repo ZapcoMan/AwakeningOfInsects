@@ -1,5 +1,5 @@
 // Adapted from github.com/Autumn-27/norma/tool/webfetch.go at v0.4.3.
-// Keep the SDK tool metadata and fetch/render behavior; use Jingzhe's explicit
+// Keep the SDK tool metadata and fetch/render behavior; use 惊蛰's explicit
 // HTTP identity for both the proxy attempt and its direct fallback. This local
 // adapter is needed until the SDK exposes request headers in actool.WebFetchConfig.
 package webfetch
