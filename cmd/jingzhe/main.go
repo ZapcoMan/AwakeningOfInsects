@@ -16,12 +16,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/config"
-	"github.com/your-org/jingzhe/internal/dockerproxy"
-	"github.com/your-org/jingzhe/internal/toolguard"
-	"github.com/your-org/jingzhe/selfupdate"
-	"github.com/your-org/jingzhe/server"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/config"
+	"github.com/jingzhe/jingzhe/internal/dockerproxy"
+	"github.com/jingzhe/jingzhe/internal/toolguard"
+	"github.com/jingzhe/jingzhe/selfupdate"
+	"github.com/jingzhe/jingzhe/server"
 )
 
 // version is the build version, injected at release time via
