@@ -16,7 +16,7 @@ import (
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// NewBash keeps the SDK permission floor but runs commands through Jingzhe's guard.
+// NewBash keeps the SDK permission floor but runs commands through 惊蛰's guard.
 func NewBash() actool.CoreTool {
 	base := actool.NewBash()
 	schema := maps.Clone(base.InputSchema())
