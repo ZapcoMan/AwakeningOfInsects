@@ -913,7 +913,7 @@ export default function SandboxPage() {
                         formDirtyRef.current = true;
                         setImage(e.target.value);
                       }}
-                      placeholder="awakeningofinsects/awakeningofinsects-sandbox:latest"
+                      placeholder="zapcoman/awakeningofinsects-sandbox:latest"
                     />
                   </div>
                   <div className="space-y-1">
