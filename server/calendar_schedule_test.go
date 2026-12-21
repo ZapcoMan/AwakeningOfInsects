@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func TestEvaluateScheduleWindowWeeklyCrossMidnight(t *testing.T) {
