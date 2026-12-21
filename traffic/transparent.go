@@ -51,7 +51,7 @@ type BlockDecision struct {
 
 // TransparentBackend decouples TransparentGateway from the local SQLite store so
 // the exact same protocol-sniffing / L4 TCP / DNS / UDP engine runs both inside
-// the main 惊蛰 binary and inside the standalone cmd/jingzhe-gateway container.
+// the main 惊蛰 binary and inside the standalone cmd/awakeningofinsects-gateway container.
 type TransparentBackend interface {
 	ResolveSource(srcIP string) SourceIdentity
 	CheckOutbound(rawHost, scheme string, src SourceIdentity) *BlockDecision
@@ -1258,7 +1258,7 @@ func defaultSystemDNSUpstream() string {
 	// local stub 127.0.0.53 while real uplink nameservers live in
 	// /run/systemd/resolve/resolv.conf. Prefer a real non-loopback resolver when
 	// present; otherwise allow 127.0.0.53 (systemd-resolved stub, reachable from
-	// host-networked jingzhe-gateway without looping since gateway listens on :15053)
+	// host-networked awakeningofinsects-gateway without looping since gateway listens on :15053)
 	// before falling back to 8.8.8.8:53.
 	var systemdStub string
 	for _, path := range []string{"/run/systemd/resolve/resolv.conf", "/etc/resolv.conf"} {
@@ -1491,7 +1491,7 @@ func (t *Traffic) PassthroughHosts() []string {
 	return hosts
 }
 
-// RecordBlockEvent records an external block event (e.g. ingested from jingzhe-gateway).
+// RecordBlockEvent records an external block event (e.g. ingested from awakeningofinsects-gateway).
 func (t *Traffic) RecordBlockEvent(ev EgressBlockEvent) {
 	if t == nil || t.blockLog == nil {
 		return
