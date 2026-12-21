@@ -273,3 +273,15 @@
 - `go build ./...` 通过；`go test ./server -run 'TestTwoFA|TestWriteLoginLocked|TestIsNumericCode|TestAuth|TestValidatePassword|TestLoginRateLimiter|TestLoginClientIP|TestTOTP|TestHOTP|TestVerifyTOTP|TestRecoveryCodes' -count=1` 通过（依赖 PostgreSQL 的既有测试在无库环境按原逻辑跳过）。
 - 前端 `npx tsc --noEmit` 通过；`npm run check` 对新增卡片无错误；`npm run test:i18n` 42/45 通过，3 个失败均为既有问题（`update-card` 英文文案内嵌中文品牌名「惊蛰」、`change-password-dialog.tsx` JSX 字面量「惊蛰」、`intelligence` 预览测试期望 `Record 1` 与实际空列表不一致），本次改动文件未涉及这些断言。
 - 未改 `docs/架构与功能.md`（其定位为架构与业务模块总览）；登录限速为进程内存状态，多副本部署需会话粘滞或后续改为数据库/Redis 计数。
+
+## 13. 0.4.0 代码镜像 tag（2026-12-21 18:30）
+
+用户要求「功能完成后创建 git tag，但不发布 Release，只提交 git tag 做代码镜像」，并按 `release-skills` 流程确认版本号为 **0.4.0**：
+
+- 版本判定：上一正式版本 `0.3.42`，本次新增用户可见功能 → 语义化 minor 升至 `0.4.0`。
+- 版本落点：`CHANGELOG.md` 将 `[Unreleased]` 下功能条目整理为 `## [0.4.0] - 2026-12-21`（提交 `fda042c`）；项目二进制版本由构建时 `git describe` / `ldflags` 注入，无源码常量需同步；`web/package.json` 的 `2.2.0` 为前端包独立版本，不随发布 tag 变更。
+- Tag 形态：**附注 tag `0.4.0`（无 `v` 前缀）**，不匹配 `.github/workflows/release.yml` 的 `push.tags: ["v*"]` 触发规则，因此推送后在远端只作代码镜像，不创建 GitHub Release；`.github/workflows/demo.yml` 仅在 `release: published` / `workflow_call` / `workflow_dispatch` 触发，不受影响。
+- Tag 正文：多段中文，覆盖【新增 / 改动】【修复】【测试与质量】【破坏性变更 BREAKING】【边界 / 未实测】【发布说明】，与 `CHANGELOG.md` 0.4.0 条目一致。
+- 推送目标：唯一远程 `github`（`https://github.com/ZapcoMan/AwakeningOfInsects.git`）；推送 `master` 与 `0.4.0` tag（`git -c http.connectTimeout=60 push`，失败按最多 5 次重试）。
+- 发布前校验：`go build ./...` 通过；认证相关 `go test ./server` 通过（0.406s）；此前 `npx tsc --noEmit`、`NEXT_EXPORT=1 npx next build` 静态导出均通过，`npm run test:i18n` 3 个既有失败与本版本无关。
+- 遗留：`CHANGELOG.md` 含 22 个历史 NUL 字节（grep 视作二进制），本次未处理；工作区仍有 2 个未跟踪 `.miora` 文件。
