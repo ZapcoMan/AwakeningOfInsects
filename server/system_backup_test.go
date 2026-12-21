@@ -6,7 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
+	pgdb "github.com/ZapcoMan/AwakeningOfInsects/db"
 	"io"
 	"net/http/httptest"
 	"net/url"
