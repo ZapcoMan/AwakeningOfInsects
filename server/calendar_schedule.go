@@ -7,8 +7,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 type scheduleWindow struct {
