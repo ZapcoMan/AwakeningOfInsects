@@ -913,7 +913,7 @@ export default function SandboxPage() {
                         formDirtyRef.current = true;
                         setImage(e.target.value);
                       }}
-                      placeholder="your-org/jingzhe-sandbox:latest"
+                      placeholder="jingzhe/jingzhe-sandbox:latest"
                     />
                   </div>
                   <div className="space-y-1">
