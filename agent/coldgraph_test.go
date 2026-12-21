@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // helper: intent/fact node
