@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // Patterns copied from the built-in rules seeded in db/db.go.
