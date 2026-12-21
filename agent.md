@@ -269,7 +269,7 @@
 
 ### 验证与提交
 
-- 全部文件逐文件单独 `git add` + `git commit`（`33be044..fd71406` 共 28 个功能提交；本 `agent.md` 更新单独提交），无合并提交。
+- 全部文件逐文件单独 `git add` + `git commit`（`33be044..fd71406` 共 27 个功能提交；本 `agent.md` 更新单独提交），无合并提交。
 - `go build ./...` 通过；`go test ./server -run 'TestTwoFA|TestWriteLoginLocked|TestIsNumericCode|TestAuth|TestValidatePassword|TestLoginRateLimiter|TestLoginClientIP|TestTOTP|TestHOTP|TestVerifyTOTP|TestRecoveryCodes' -count=1` 通过（依赖 PostgreSQL 的既有测试在无库环境按原逻辑跳过）。
 - 前端 `npx tsc --noEmit` 通过；`npm run check` 对新增卡片无错误；`npm run test:i18n` 42/45 通过，3 个失败均为既有问题（`update-card` 英文文案内嵌中文品牌名「惊蛰」、`change-password-dialog.tsx` JSX 字面量「惊蛰」、`intelligence` 预览测试期望 `Record 1` 与实际空列表不一致），本次改动文件未涉及这些断言。
 - 未改 `docs/架构与功能.md`（其定位为架构与业务模块总览）；登录限速为进程内存状态，多副本部署需会话粘滞或后续改为数据库/Redis 计数。
