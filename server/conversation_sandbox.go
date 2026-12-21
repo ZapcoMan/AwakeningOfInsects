@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 )
 
 // sandboxTargetForTrigger matches the container a triggered run actually executes
