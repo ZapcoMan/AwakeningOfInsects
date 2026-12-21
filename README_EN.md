@@ -1,6 +1,6 @@
 <div align="center">
 
-# Jingzhe (惊蛰)
+# 惊蛰
 
 **Silent as the Awakening of Insects — hear the thunder where all is still.**
 
@@ -59,7 +59,7 @@ AI Autonomous Penetration Testing System (Go Backend + Next.js Frontend)
 
 ## Approval Record Details
 
-Global **Approval Records**, per-task **Intercept Approvals**, and inline approval cards in chat all support expanding full call details. The layout draws inspiration from [AegisHook's CallDetail component](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue) while adopting Jingzhe's native UI components and theme.
+Global **Approval Records**, per-task **Intercept Approvals**, and inline approval cards in chat all support expanding full call details. The layout draws inspiration from [AegisHook's CallDetail component](https://github.com/RuoJi6/AegisHook/blob/main/web/src/components/CallDetail.vue) while adopting 惊蛰's native UI components and theme.
 
 ## Asset Sync (ScopeSentry)
 
@@ -67,7 +67,7 @@ Import asset inventories directly from [ScopeSentry](https://github.com/Autumn-2
 
 - Enter your ScopeSentry URL and API Key on the **Asset Sync** page to connect the data source;
 - Select targets and asset types (domains / subdomains / IPs / ports / sites / endpoints…) by **project** or **task**;
-- Import in one click and merge into company asset scopes, feeding directly into Jingzhe's Asset Graph for agents to explore.
+- Import in one click and merge into company asset scopes, feeding directly into 惊蛰's Asset Graph for agents to explore.
 
 ---
 
@@ -115,7 +115,7 @@ The release workflow directly calls `demo.yml` because releases created with `GI
 
 ```bash
 git clone https://github.com/your-org/jingzhe.git
-cd Jingzhe
+cd 惊蛰
 ./install.sh
 ```
 
@@ -135,7 +135,7 @@ Once started, open **http://localhost:8787** (first visit redirects to `/setup` 
 
 ```bash
 git clone https://github.com/your-org/jingzhe.git
-cd Jingzhe
+cd 惊蛰
 cp .env.example .env          # Set POSTGRES_PASSWORD, JINGZHE_HOST_DATA_DIR, JINGZHE_GATEWAY_TOKEN
 docker compose up -d          # Starts postgres + docker-socket-proxy + jingzhe + jingzhe-gateway
 # → http://localhost:8787
@@ -161,7 +161,7 @@ cp config.example.json config.json   # Configure database connection
 ./start.sh                           # → http://localhost:8787
 ```
 
-> Start Jingzhe via `start.sh` / `start.bat` rather than running `./jingzhe` directly. The supervisor script inspects the exit code to restart the process and is **required for [one-click in-app updates](#option-1-one-click-in-app-update-recommended)**. Running `./jingzhe` directly will not auto-restart after staging an update.
+> Start 惊蛰 via `start.sh` / `start.bat` rather than running `./jingzhe` directly. The supervisor script inspects the exit code to restart the process and is **required for [one-click in-app updates](#option-1-one-click-in-app-update-recommended)**. Running `./jingzhe` directly will not auto-restart after staging an update.
 > Background daemon: `nohup ./start.sh >jingzhe.log 2>&1 &`.
 
 ### Option 4: Build Single Binary from Source
@@ -201,10 +201,10 @@ JINGZHE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 Under **System Settings → System & Account → Backup & Migration**:
 
 - **Download Backup**: Produces a single `jingzhe-backup-<timestamp>.tar.zst` downloaded directly by the browser. Pause or wait for running/queued tasks to finish before exporting to avoid inconsistent file writes. Includes all PostgreSQL business tables (chunked streaming export within a single snapshot transaction), data directory (task workspaces, sessions, evidence, task archives, MITM CA certificate, traffic blobs, and SQLite index snapshots), and `skills/`. Excludes `server_logs` and `jwt.key`.
-- **Restore from Backup**: Install and start Jingzhe normally on the target machine, sign in, and upload the backup archive. The server unpacks and validates compatibility against the current schema before restarting. On restart—before any subsystem opens data files—the database is replaced inside a single transaction (failures preserve existing data and move the archive to `data/.restore-failed` for inspection) and data directories are replaced item by item; if file replacement fails, the process exits non-zero so the supervisor retries until complete. The card displays the outcome of the last restore.
+- **Restore from Backup**: Install and start 惊蛰 normally on the target machine, sign in, and upload the backup archive. The server unpacks and validates compatibility against the current schema before restarting. On restart—before any subsystem opens data files—the database is replaced inside a single transaction (failures preserve existing data and move the archive to `data/.restore-failed` for inspection) and data directories are replaced item by item; if file replacement fails, the process exits non-zero so the supervisor retries until complete. The card displays the outcome of the last restore.
 - Restoring **overwrites all data on the current instance** and stops running tasks; unfinished tasks from the backup remain paused after restore and must be resumed manually so the new host never fires unexpected requests at targets. Login passwords, Basic Auth, LLM configs, and settings migrate with the database—sign in with the original instance's password afterwards.
 - Existing same-named skills on the destination host keep their local versions (preventing older backups from overwriting newer built-in skills); all other skills are restored from the backup.
-- Restores are allowed only onto the **same or newer** Jingzhe version; backups containing unknown tables or columns are rejected. Absolute paths (such as task archive paths) are automatically rewritten to the new data directory.
+- Restores are allowed only onto the **same or newer** 惊蛰 version; backups containing unknown tables or columns are rejected. Absolute paths (such as task archive paths) are automatically rewritten to the new data directory.
 - Relies on `start.sh` / `start.bat` (or Docker `ENTRYPOINT`) for restart, same as in-app updates.
 - Reserve extra temporary disk space roughly equal to one **uncompressed backup** on the data directory's filesystem during restore. Behind Nginx, widen `client_max_body_size` and disable `proxy_request_buffering` for `/api/system/backup/` as shown in the reverse proxy example below.
 
@@ -226,7 +226,7 @@ Clicking **Update** downloads the platform package → verifies `SHA256SUMS` →
 - **Disabled on Dev Builds**: Versions like `dev` or suffixed `git describe` strings disable in-app updates to prevent overwriting local debug binaries.
 - **Docker Note**: In-app updates inside Docker replace only the `jingzhe` binary and do not update `jingzhe-gateway`, `jingzhe-sandbox`, or image toolchains; recreating containers restores the image version. Use `./update.sh` for full Docker upgrades.
 - **Update Proxy (Optional)**: Configure a dedicated proxy (`http://`, `https://`, `socks5://`, `socks5h://`, with optional credentials) solely for version checks, checksums, and release downloads. Clear and save for direct connections, unaffected by global proxy or `HTTP_PROXY`/`HTTPS_PROXY`. Updates download strictly over HTTPS from GitHub domains.
-- The proxy address is dialed by the **Jingzhe server**. Inside Docker, `127.0.0.1` refers to the container itself; if the proxy runs on the host, use a container-reachable address (e.g. `http://host.docker.internal:7897` on Docker Desktop).
+- The proxy address is dialed by the **惊蛰 server**. Inside Docker, `127.0.0.1` refers to the container itself; if the proxy runs on the host, use a container-reachable address (e.g. `http://host.docker.internal:7897` on Docker Desktop).
 
 ### Maintainers: Releasing via GitHub Actions
 
@@ -262,7 +262,7 @@ curl --fail http://127.0.0.1:8787/api/health
 docker compose logs --tail=50 jingzhe
 ```
 
-Keep the original deployment directory and Compose project name so `./data`, `./skills`, and the PostgreSQL volume remain attached. After migration, Jingzhe checks `your-org/jingzhe` for online updates.
+Keep the original deployment directory and Compose project name so `./data`, `./skills`, and the PostgreSQL volume remain attached. After migration, 惊蛰 checks `your-org/jingzhe` for online updates.
 
 For an initial binary-only migration of an existing ARM64 container (e.g. `jingzhe-jingzhe-1`), verify the downloaded zip against `SHA256SUMS`, back up `/app/jingzhe`, and replace it:
 
@@ -281,7 +281,7 @@ Replacements live in the container's writable layer and are lost when recreating
 ### Option 2: One-Click Upgrade & Rollback Script (Recommended)
 
 ```bash
-cd Jingzhe
+cd 惊蛰
 ./update.sh
 ```
 
@@ -306,7 +306,7 @@ Before every upgrade, the script automatically creates a rollback snapshot under
 ### Option 3: Docker Compose (Manual)
 
 ```bash
-cd Jingzhe
+cd 惊蛰
 git pull                       # Update compose / scripts (optional)
 docker compose pull && docker pull "${JINGZHE_SANDBOX_IMAGE:-your-org/jingzhe-sandbox:latest}"
 docker compose up -d --remove-orphans
@@ -363,13 +363,13 @@ See [HTTP_USER_AGENT.md](HTTP_USER_AGENT.md) for the full audit scope.
 
 Under **System Settings → HTTP Basic Auth**, set a dedicated username and password, toggle **Enable access protection**, and save. Disabled by default; takes effect immediately without restarting. Passwords must be 8–72 bytes; usernames cannot contain `:`.
 
-When enabled, visitors pass the browser's Basic Auth prompt before reaching the Jingzhe login screen. Web pages, static assets, and APIs are all protected (except `/mcp`, which never accepts Basic Auth and uses Bearer access tokens—see **MCP Server** below). `GET`/`HEAD` `/api/health` also requires Basic Auth (`401` when unauthenticated; returns `{"ok":true}` without exposing app name or version when authenticated, without requiring an admin JWT). External probes must send Basic Auth credentials (e.g. `curl --fail --user '<user>' http://127.0.0.1:8787/api/health`). Version info is served by `/api/version` (requires admin JWT plus Basic Auth when enabled). Realm name is generic `Restricted`. Always use HTTPS on public networks.
+When enabled, visitors pass the browser's Basic Auth prompt before reaching the 惊蛰 login screen. Web pages, static assets, and APIs are all protected (except `/mcp`, which never accepts Basic Auth and uses Bearer access tokens—see **MCP Server** below). `GET`/`HEAD` `/api/health` also requires Basic Auth (`401` when unauthenticated; returns `{"ok":true}` without exposing app name or version when authenticated, without requiring an admin JWT). External probes must send Basic Auth credentials (e.g. `curl --fail --user '<user>' http://127.0.0.1:8787/api/health`). Version info is served by `/api/version` (requires admin JWT plus Basic Auth when enabled). Realm name is generic `Restricted`. Always use HTTPS on public networks.
 
 When upgrading from older UIs that polled `/api/health` for version info, manually refresh the page after restart. Newer UIs poll `/api/version`.
 
 Settings persist in PostgreSQL as bcrypt hashes (never echoed back); leaving the password blank preserves the existing password, and disabling retains credentials for quick re-enabling. An independent HttpOnly verification cookie lasts 12 hours and is compatible with JWT and SSE. Saving invalidates other browsers' verification cookies while keeping the active admin session valid.
 
-If you forget the Basic Auth password, disable it in PostgreSQL and restart Jingzhe:
+If you forget the Basic Auth password, disable it in PostgreSQL and restart 惊蛰:
 
 ```sql
 UPDATE settings
@@ -380,9 +380,9 @@ WHERE key = 'auth.http_basic';
 
 ### MCP Server (For External Agent Orchestration)
 
-Jingzhe can run as an MCP server allowing external agents (personal assistants, bots, etc.) to inspect tasks and findings, launch tasks, and pause or resume them.
+惊蛰 can run as an MCP server allowing external agents (personal assistants, bots, etc.) to inspect tasks and findings, launch tasks, and pause or resume them.
 
-Note the distinction: **System → MCP** manages external MCP servers that Jingzhe's own agents *call*; this section describes the MCP endpoint that Jingzhe *exposes*.
+Note the distinction: **System → MCP** manages external MCP servers that 惊蛰's own agents *call*; this section describes the MCP endpoint that 惊蛰 *exposes*.
 
 #### Enabling & Connecting
 
@@ -404,7 +404,7 @@ curl -s https://jingzhe.example.com/mcp \
 
 #### Not Protected by HTTP Basic Auth
 
-`/mcp` **bypasses** HTTP Basic Auth and rejects Basic credentials, Jingzhe login passwords, and admin JWTs—it accepts MCP Bearer tokens only (an HTTP request carries a single `Authorization` header). Use **Source Allowlist** below to restrict network access to `/mcp`, and always serve over HTTPS.
+`/mcp` **bypasses** HTTP Basic Auth and rejects Basic credentials, 惊蛰 login passwords, and admin JWTs—it accepts MCP Bearer tokens only (an HTTP request carries a single `Authorization` header). Use **Source Allowlist** below to restrict network access to `/mcp`, and always serve over HTTPS.
 
 #### Source Allowlist
 
@@ -412,7 +412,7 @@ Enter allowed IPs or CIDRs (one per line, e.g. `203.0.113.7`, `10.0.0.0/8`, IPv6
 
 - Checked before token validation; disallowed sources receive `403` along with the observed client IP for troubleshooting.
 - Applies only to `/mcp`—never locks you out of the web UI or admin API.
-- **Behind a Reverse Proxy**: Add your proxy IPs/CIDRs to **Trusted Proxies** so Jingzhe extracts the first non-trusted IP from the right of `X-Forwarded-For`. Without trusted proxies configured, `X-Forwarded-For` is ignored to prevent spoofing. Configure Nginx with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
+- **Behind a Reverse Proxy**: Add your proxy IPs/CIDRs to **Trusted Proxies** so 惊蛰 extracts the first non-trusted IP from the right of `X-Forwarded-For`. Without trusted proxies configured, `X-Forwarded-For` is ignored to prevent spoofing. Configure Nginx with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
 - The card displays your current observed source IP to verify trusted proxy configuration.
 
 #### Scopes & Tools
@@ -429,7 +429,7 @@ Tokens can list and invoke only tools within their granted scopes:
 | `task:create` | `spawn_task` | Create and launch a task (supports `company_ids`, `category_id`) |
 | `task:control` | `pause_task` / `resume_task` / `add_task_hint` | Pause, resume, or inject hints into a task |
 
-Jingzhe has no separate "project" entity—what external agents call a "project" maps to a company or task category.
+惊蛰 has no separate "project" entity—what external agents call a "project" maps to a company or task category.
 
 Capabilities intentionally never exposed: creating/editing custom tools, MCP servers, or skills; reading/writing workspace files; LLM keys; system settings.
 
@@ -534,7 +534,7 @@ Once saved, the navbar egress IP display, proxy testing, proxy pool health check
 
 ## System Architecture
 
-Jingzhe is an **LLM multi-agent autonomous penetration testing system**: a Go backend (with embedded Next.js frontend) + PostgreSQL, powered by the [`norma`](https://github.com/Autumn-27/norma) agent SDK (`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`). Its core is a **Dual-Graph Architecture** paired with two autonomy mechanisms: **cross-worker process-level trace exchange** and a **shared multi-turn planner todolist** for stable multi-step exploit chains.
+惊蛰 is an **LLM multi-agent autonomous penetration testing system**: a Go backend (with embedded Next.js frontend) + PostgreSQL, powered by the [`norma`](https://github.com/Autumn-27/norma) agent SDK (`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`). Its core is a **Dual-Graph Architecture** paired with two autonomy mechanisms: **cross-worker process-level trace exchange** and a **shared multi-turn planner todolist** for stable multi-step exploit chains.
 
 ### Overall Layers
 
@@ -594,7 +594,7 @@ flowchart TB
 
 ### Dual-Graph Architecture: Exploration Graph + Asset Graph
 
-Jingzhe separates **what the targets are** from **how thoroughly they have been tested** into two independent graphs linked by anchors:
+惊蛰 separates **what the targets are** from **how thoroughly they have been tested** into two independent graphs linked by anchors:
 
 - **Asset Graph (Global Ground Truth)**: Shared across tasks. Nodes are `root_domain / subdomain / ip / service / app / endpoint` scoped to companies; parent-child hierarchy (`domain → subdomain → service → endpoint`) and deduplication keys are computed deterministically by code while agents submit raw observations.
 - **Exploration Graph (Per-Task Reasoning Chain)**: Captures one task's reasoning and progress. Nodes are `goal / intent / fact / finding / hint`, linked via `spawns / derived_from / yields / proves` lineage edges answering which facts spawned which direction and what it proved.
@@ -732,7 +732,7 @@ Anyone may freely use, modify, and distribute this project, provided that **deri
 
 > ⚠️ **Important Notice**: Open-source licenses themselves do not restrict field of use. The usage restrictions and disclaimer below represent additional terms and declarations from the authors—please abide by them strictly.
 
-**Jingzhe is strictly for personal learning, code research, and local technical verification. It must not be used to test any live online system or website.**
+**惊蛰 is strictly for personal learning, code research, and local technical verification. It must not be used to test any live online system or website.**
 
 ### Permitted Use
 
