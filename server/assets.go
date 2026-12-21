@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // companyScopeInputs accepts both the new [{kind,value}] contract and the
