@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jingzhe/jingzhe/selfupdate"
+	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
 )
 
 const updateSettingsKey = "update.network"
