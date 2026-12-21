@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/evidence"
-	"github.com/your-org/jingzhe/report"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/evidence"
+	"github.com/jingzhe/jingzhe/report"
 )
 
 type exportedScreenshot struct {
