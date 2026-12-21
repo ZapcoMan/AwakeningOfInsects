@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	pgdb "github.com/your-org/jingzhe/db"
+	pgdb "github.com/jingzhe/jingzhe/db"
 	"github.com/klauspost/compress/zstd"
 )
 
