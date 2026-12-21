@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/llmhttp"
-	"github.com/jingzhe/jingzhe/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/llmhttp"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"
@@ -141,13 +141,13 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	JINGZHE_LLM_PROVIDER = anthropic|openai|openai-responses|gemini (default: inferred from keys)
-//	JINGZHE_LLM_MODEL    = model id        (default: per provider)
-//	JINGZHE_LLM_BASE_URL = endpoint        (optional)
-//	JINGZHE_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
+//	AWAKENINGOFINSECTS_LLM_PROVIDER = anthropic|openai|openai-responses|gemini (default: inferred from keys)
+//	AWAKENINGOFINSECTS_LLM_MODEL    = model id        (default: per provider)
+//	AWAKENINGOFINSECTS_LLM_BASE_URL = endpoint        (optional)
+//	AWAKENINGOFINSECTS_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY = credentials
 func FromEnv() (Config, bool) {
-	prov := os.Getenv("JINGZHE_LLM_PROVIDER")
+	prov := os.Getenv("AWAKENINGOFINSECTS_LLM_PROVIDER")
 	anthKey := os.Getenv("ANTHROPIC_API_KEY")
 	oaiKey := os.Getenv("OPENAI_API_KEY")
 	geminiKey := os.Getenv("GEMINI_API_KEY")
@@ -169,11 +169,11 @@ func FromEnv() (Config, bool) {
 	}
 
 	c := Config{
-		BaseURL: os.Getenv("JINGZHE_LLM_BASE_URL"),
-		Model:   os.Getenv("JINGZHE_LLM_MODEL"),
-		Proxy:   strings.TrimSpace(os.Getenv("JINGZHE_LLM_PROXY")),
-		// 默认流式;JINGZHE_LLM_STREAM=false/0/off 显式关闭走非流式。
-		Stream: !isFalsy(os.Getenv("JINGZHE_LLM_STREAM")),
+		BaseURL: os.Getenv("AWAKENINGOFINSECTS_LLM_BASE_URL"),
+		Model:   os.Getenv("AWAKENINGOFINSECTS_LLM_MODEL"),
+		Proxy:   strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_LLM_PROXY")),
+		// 默认流式;AWAKENINGOFINSECTS_LLM_STREAM=false/0/off 显式关闭走非流式。
+		Stream: !isFalsy(os.Getenv("AWAKENINGOFINSECTS_LLM_STREAM")),
 	}
 	switch prov {
 	case "openai":
