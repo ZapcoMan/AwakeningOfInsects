@@ -171,7 +171,7 @@ func (m *Manager) SetProxyConfig(proxyURL, caCertPath string) {
 	}
 }
 
-// SetSystemCABundlePath sets the host path to the merged system + Jingzhe MITM CA
+// SetSystemCABundlePath sets the host path to the merged system + 惊蛰 MITM CA
 // bundle mounted read-only into sandbox containers at /etc/ssl/certs/ca-certificates.crt.
 func (m *Manager) SetSystemCABundlePath(bundlePath string) {
 	if m == nil {
