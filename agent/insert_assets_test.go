@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // testDB opens a DB connection, skipping if PG is unavailable.
