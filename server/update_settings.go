@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
+	"github.com/ZapcoMan/AwakeningOfInsects/selfupdate"
 )
 
 const updateSettingsKey = "update.network"
