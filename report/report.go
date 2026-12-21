@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // Input bundles what the report needs.
