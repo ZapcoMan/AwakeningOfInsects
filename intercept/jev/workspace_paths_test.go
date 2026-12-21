@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
 )
 
 // #294: a script captured from the sandbox /workspace mapping is complete
