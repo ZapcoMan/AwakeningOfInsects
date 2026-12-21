@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 )
 
 const (
