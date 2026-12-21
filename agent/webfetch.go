@@ -6,7 +6,7 @@ import (
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// newAgentSession installs Jingzhe's resource-guarded Bash tool and configurable
+// newAgentSession installs 惊蛰's resource-guarded Bash tool and configurable
 // WebFetch before the SDK builds the registry, so every agent role gets the
 // same memory/timeout guards and proxy/TLS settings.
 func newAgentSession(opts agentcore.Options) *agentcore.Session {
