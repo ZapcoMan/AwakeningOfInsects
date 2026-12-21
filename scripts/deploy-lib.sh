@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Jingzhe Docker 部署、平滑升级与安全回滚公共库。
+# 惊蛰 Docker 部署、平滑升级与安全回滚公共库。
 # 由 install.sh 与 update.sh 加载，兼容 macOS Bash 3.2 与 Linux Bash 4/5。
 
 DEPLOY_STATE_DIR="${JINGZHE_DEPLOY_STATE_DIR:-.jingzhe-deploy}"
@@ -408,7 +408,7 @@ prepare_env_for_docker(){
   local cur_data abs_data
   cur_data="$(env_get JINGZHE_HOST_DATA_DIR "$file")"
   abs_data="$(pwd)/data"
-  if [ -z "$cur_data" ] || [ "$cur_data" = "/path/to/Jingzhe/data" ]; then
+  if [ -z "$cur_data" ] || [ "$cur_data" = "/path/to/惊蛰/data" ]; then
     env_set JINGZHE_HOST_DATA_DIR "$abs_data" "$file"
     ok_l "已设置 JINGZHE_HOST_DATA_DIR=${abs_data}" "Set JINGZHE_HOST_DATA_DIR=${abs_data}"
   fi
@@ -520,7 +520,7 @@ validate_sandbox_compose(){
     || ! grep -Eq '^[[:space:]]*jingzhe-gateway:[[:space:]]*$' "$file" \
     || ! grep -Eq 'JINGZHE_SANDBOX_MODE' "$file"; then
     warn_l "检测到当前 ${file} 为旧版单容器编排（缺少 docker-socket-proxy / jingzhe-gateway / JINGZHE_SANDBOX_MODE），继续执行会导致升级后仍停留在本地模式。" \
-           "Detected legacy single-container ${file} (missing docker-socket-proxy / jingzhe-gateway / JINGZHE_SANDBOX_MODE); continuing would leave Jingzhe in local mode."
+           "Detected legacy single-container ${file} (missing docker-socket-proxy / jingzhe-gateway / JINGZHE_SANDBOX_MODE); continuing would leave 惊蛰 in local mode."
     warn_l "请先更新 ${file} 再重试（git 部署请先执行 git pull --ff-only；非 git 部署可执行）：" \
            "Update ${file} first and retry (run 'git pull --ff-only' for git clones, or for non-git deployments run):"
     printf '  cp %s %s.bak && curl -fsSL https://raw.githubusercontent.com/your-org/jingzhe/%s/docker-compose.yml -o %s\n' \
