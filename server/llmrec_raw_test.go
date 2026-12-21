@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 )
