@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
 )
 
 func testCaseServer(t *testing.T) (*Server, int64, []int64) {
