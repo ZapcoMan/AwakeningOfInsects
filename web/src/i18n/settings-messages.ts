@@ -940,7 +940,10 @@ export const settingsMessages = {
   ],
   "settings.twoFactorStatusOn": ["已启用", "Enabled"],
   "settings.twoFactorStatusOff": ["未启用", "Disabled"],
-  "settings.twoFactorRecoveryRemaining": ["剩余恢复码：{{count}} 个", "Recovery codes remaining: {{count}}"],
+  "settings.twoFactorRecoveryRemaining": [
+    "剩余恢复码：{{remaining}} 个",
+    "Recovery codes remaining: {{remaining}}",
+  ],
   "settings.twoFactorRecoveryNone": [
     "恢复码已用完，建议重新生成并妥善保存。",
     "All recovery codes are used. Regenerate and store a new set.",
