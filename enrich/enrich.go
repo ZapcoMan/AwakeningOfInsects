@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/internal/httpidentity"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/internal/httpidentity"
 
 	"github.com/miekg/dns"
 	"github.com/projectdiscovery/dnsx/libs/dnsx"
