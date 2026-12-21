@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 func TestRemarksRoundTripPreservesExecutionState(t *testing.T) {
