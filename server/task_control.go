@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 const maxBatchControlIDs = 100
