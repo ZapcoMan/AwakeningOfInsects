@@ -135,7 +135,7 @@ func (d *DB) DumpTables(ctx context.Context, emit func(BackupTable, func(io.Writ
 }
 
 // CheckRestoreTables reports whether every table and column of a backup exists
-// in the current schema. A backup taken by a newer Jingzhe may carry columns this
+// in the current schema. A backup taken by a newer 惊蛰 may carry columns this
 // build does not know; loading it would fail halfway, so it is refused upfront.
 func (d *DB) CheckRestoreTables(ctx context.Context, tables []BackupTable) error {
 	return d.withPgx(ctx, func(conn *pgx.Conn) error {
@@ -169,11 +169,11 @@ func checkRestoreTables(current, tables []BackupTable) error {
 		seen[table.Name] = true
 		columns, ok := known[table.Name]
 		if !ok {
-			return fmt.Errorf("备份包含当前版本不存在的表 %s（备份可能来自更新的 Jingzhe 版本）", table.Name)
+			return fmt.Errorf("备份包含当前版本不存在的表 %s（备份可能来自更新的 惊蛰 版本）", table.Name)
 		}
 		for _, column := range table.Columns {
 			if !columns[column] {
-				return fmt.Errorf("备份表 %s 含当前版本不存在的列 %s（备份可能来自更新的 Jingzhe 版本）", table.Name, column)
+				return fmt.Errorf("备份表 %s 含当前版本不存在的列 %s（备份可能来自更新的 惊蛰 版本）", table.Name, column)
 			}
 		}
 	}
