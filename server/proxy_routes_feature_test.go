@@ -15,15 +15,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 	"sync/atomic"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 )
 
 func TestContainerProxyPoolModeAndRotation(t *testing.T) {
-	t.Setenv("JINGZHE_GATEWAY_TOKEN", "gw-tok-pool-test")
+	t.Setenv("AWAKENINGOFINSECTS_GATEWAY_TOKEN", "gw-tok-pool-test")
 
 	m := &Manager{
 		tasks: map[string]*Task{},
@@ -77,7 +77,7 @@ func TestContainerProxyPoolModeAndRotation(t *testing.T) {
 
 	fetchSnap := func() traffic.GatewayPolicySnapshot {
 		polReq := httptest.NewRequest(http.MethodGet, "/api/internal/gateway/policy?gateway_id=gw-1", nil)
-		polReq.Header.Set("X-Jingzhe-Gateway-Token", "gw-tok-pool-test")
+		polReq.Header.Set("X-AwakeningOfInsects-Gateway-Token", "gw-tok-pool-test")
 		polRec := httptest.NewRecorder()
 		s.getGatewayPolicy(polRec, polReq)
 		if polRec.Code != http.StatusOK {
@@ -343,9 +343,9 @@ func TestRealHTTPProxyRoutingPerContainer(t *testing.T) {
 }
 
 func TestProxyScheduleAndTaskMentionWithPostgres(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("JINGZHE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_PG_DSN"))
 	if dsn == "" {
-		t.Skip("requires JINGZHE_PG_DSN")
+		t.Skip("requires AWAKENINGOFINSECTS_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
