@@ -51,7 +51,7 @@ type BlockDecision struct {
 
 // TransparentBackend decouples TransparentGateway from the local SQLite store so
 // the exact same protocol-sniffing / L4 TCP / DNS / UDP engine runs both inside
-// the main Jingzhe binary and inside the standalone cmd/jingzhe-gateway container.
+// the main 惊蛰 binary and inside the standalone cmd/jingzhe-gateway container.
 type TransparentBackend interface {
 	ResolveSource(srcIP string) SourceIdentity
 	CheckOutbound(rawHost, scheme string, src SourceIdentity) *BlockDecision
