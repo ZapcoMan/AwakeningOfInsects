@@ -213,7 +213,7 @@ func detectDeployDir(hostDataDir string) string {
 		return ""
 	}
 	clean := filepath.Clean(raw)
-	if !filepath.IsAbs(clean) || clean == "/path/to/Jingzhe/data" || filepath.Base(clean) != "data" {
+	if !filepath.IsAbs(clean) || clean == "/path/to/惊蛰/data" || filepath.Base(clean) != "data" {
 		return ""
 	}
 	dir := filepath.Dir(clean)
