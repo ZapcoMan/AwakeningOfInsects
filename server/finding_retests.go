@@ -12,9 +12,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/intercept"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
