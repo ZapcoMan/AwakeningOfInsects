@@ -6,7 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	pgdb "github.com/your-org/jingzhe/db"
+	pgdb "github.com/jingzhe/jingzhe/db"
 	"io"
 	"net/http/httptest"
 	"net/url"
