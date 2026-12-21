@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // --- asset intercept rule CRUD ---
