@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/llmpool"
+	"github.com/awakeningofinsects/awakeningofinsects/llmpool"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
 )
