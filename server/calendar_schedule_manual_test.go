@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 func manualScheduleTestServer(t *testing.T) (*Server, *Scheduler) {
 	t.Helper()
-	if os.Getenv("JINGZHE_PG_DSN") == "" {
-		t.Skip("requires isolated JINGZHE_PG_DSN")
+	if os.Getenv("AWAKENINGOFINSECTS_PG_DSN") == "" {
+		t.Skip("requires isolated AWAKENINGOFINSECTS_PG_DSN")
 	}
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
