@@ -237,6 +237,30 @@ export interface McpServerAuditEntry {
   created_at: string;
 }
 
+export interface TwoFAStatus {
+  enabled: boolean;
+  pending: boolean;
+  recovery_codes_remaining: number;
+}
+
+export interface TwoFASetup {
+  secret: string;
+  otpauth_url: string;
+  issuer: string;
+  account: string;
+}
+
+export interface AuthAuditItem {
+  id: number;
+  event: string;
+  username: string;
+  remote_ip: string;
+  user_agent: string;
+  success: boolean;
+  detail: string;
+  created_at: string;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -276,7 +300,9 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Keep the status-based fallback for empty or non-JSON error responses.
     }
-    if (r.status === 401 && typeof window !== "undefined") {
+    // 登录接口的 401 是凭据/验证码错误，由登录页自行展示，不能整页跳回 /login。
+    const isLoginEndpoint = path === "/auth/login" || path === "/auth/login/2fa";
+    if (r.status === 401 && !isLoginEndpoint && typeof window !== "undefined") {
       localStorage.removeItem("awakeningofinsects_token");
       document.cookie = "awakeningofinsects_token=; path=/; max-age=0";
       window.location.href = "/login";
@@ -477,10 +503,22 @@ export const api = {
 
   // ---- auth ----
   authStatus: () => get<{ initialized: boolean }>("/auth/status"),
-  login: (username: string, password: string) => post<{ token: string }>("/auth/login", { username, password }),
+  login: (username: string, password: string) =>
+    post<{ token?: string; totp_required?: boolean; challenge?: string }>("/auth/login", { username, password }),
+  login2FA: (payload: { challenge: string; code?: string; recovery_code?: string }) =>
+    post<{ token: string }>("/auth/login/2fa", payload),
   initPassword: (password: string) => post<{ token: string }>("/auth/init", { password }),
   changePassword: (oldPassword: string, newPassword: string) =>
     post<{ ok: boolean }>("/auth/change-password", { old_password: oldPassword, new_password: newPassword }),
+  twoFAStatus: () => get<TwoFAStatus>("/auth/2fa/status"),
+  twoFASetup: () => post<TwoFASetup>("/auth/2fa/setup"),
+  twoFAEnable: (code: string) => post<{ enabled: boolean; recovery_codes: string[] }>("/auth/2fa/enable", { code }),
+  twoFADisable: (password: string, code: string) =>
+    post<{ ok: boolean }>("/auth/2fa/disable", { password, code }),
+  twoFARegenerateRecoveryCodes: (password: string, code: string) =>
+    post<{ recovery_codes: string[] }>("/auth/2fa/recovery-codes", { password, code }),
+  authAudit: (limit = 50) =>
+    get<{ items: AuthAuditItem[] }>(`/auth/audit?limit=${encodeURIComponent(String(limit))}`),
 
   // ---- tasks ----
   tasks: () =>
