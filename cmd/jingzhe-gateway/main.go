@@ -1,9 +1,9 @@
-// Command artex-gateway runs the dedicated transparent proxy gateway for ARTEX
+// Command jingzhe-gateway runs the dedicated transparent proxy gateway for Jingzhe
 // sandbox containers (#218 Phase 3). Only this lightweight container holds
 // CAP_NET_ADMIN; sandbox containers remain non-root with CapDrop: ALL.
 //
-// In default TUN mode (ARTEX_GATEWAY_MODE=tun), all non-sandbox-subnet traffic
-// from artex-sandbox is policy-routed into artex-tun0 and processed by gVisor
+// In default TUN mode (JINGZHE_GATEWAY_MODE=tun), all non-sandbox-subnet traffic
+// from jingzhe-sandbox is policy-routed into jingzhe-tun0 and processed by gVisor
 // netstack with deferred TCP handshakes so nmap/nc observe accurate open,
 // closed (RST), and filtered (timeout) port states with zero false positives.
 package main
@@ -27,7 +27,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/your-org/jingzhe/traffic"
 )
 
 func envStr(key, def string) string {
@@ -107,20 +107,20 @@ func (b *eventBuffer) drain(gatewayID string) (traffic.GatewayEventBatch, bool) 
 }
 
 func main() {
-	controlURL := strings.TrimRight(envStr("ARTEX_GATEWAY_CONTROL_URL", "http://127.0.0.1:8787"), "/")
-	mitmAddr := envStr("ARTEX_GATEWAY_MITM_ADDR", "127.0.0.1:8788")
-	token := envStr("ARTEX_GATEWAY_TOKEN", "")
-	subnet := envStr("ARTEX_SANDBOX_SUBNET", "172.30.0.0/16")
-	gatewayIP := envStr("ARTEX_SANDBOX_GATEWAY", "172.30.0.1")
-	mode := strings.ToLower(envStr("ARTEX_GATEWAY_MODE", "tun"))
-	tcpPort := envInt("ARTEX_GATEWAY_TCP_PORT", 15001)
-	udpPort := envInt("ARTEX_GATEWAY_UDP_PORT", 15002)
-	dnsPort := envInt("ARTEX_GATEWAY_DNS_PORT", 15053)
-	proxyPort := envInt("ARTEX_GATEWAY_MITM_PORT", 8788)
-	adminPort := envInt("ARTEX_GATEWAY_ADMIN_PORT", 8787)
-	dialTimeoutSec := envInt("ARTEX_GATEWAY_DIAL_TIMEOUT_S", 5)
+	controlURL := strings.TrimRight(envStr("JINGZHE_GATEWAY_CONTROL_URL", "http://127.0.0.1:8787"), "/")
+	mitmAddr := envStr("JINGZHE_GATEWAY_MITM_ADDR", "127.0.0.1:8788")
+	token := envStr("JINGZHE_GATEWAY_TOKEN", "")
+	subnet := envStr("JINGZHE_SANDBOX_SUBNET", "172.30.0.0/16")
+	gatewayIP := envStr("JINGZHE_SANDBOX_GATEWAY", "172.30.0.1")
+	mode := strings.ToLower(envStr("JINGZHE_GATEWAY_MODE", "tun"))
+	tcpPort := envInt("JINGZHE_GATEWAY_TCP_PORT", 15001)
+	udpPort := envInt("JINGZHE_GATEWAY_UDP_PORT", 15002)
+	dnsPort := envInt("JINGZHE_GATEWAY_DNS_PORT", 15053)
+	proxyPort := envInt("JINGZHE_GATEWAY_MITM_PORT", 8788)
+	adminPort := envInt("JINGZHE_GATEWAY_ADMIN_PORT", 8787)
+	dialTimeoutSec := envInt("JINGZHE_GATEWAY_DIAL_TIMEOUT_S", 5)
 	var blockedCIDRsMu sync.Mutex
-	blockedCIDRs := parseBlockedCIDRList(envStr("ARTEX_INTERNAL_SUBNET", ""), subnet)
+	blockedCIDRs := parseBlockedCIDRList(envStr("JINGZHE_INTERNAL_SUBNET", ""), subnet)
 	var (
 		gw              *traffic.TransparentGateway
 		netstackGW      *traffic.NetstackGateway
@@ -128,10 +128,10 @@ func main() {
 		tunModeActive   bool
 		iptablesApplied bool
 	)
-	applyRules := envBool("ARTEX_GATEWAY_APPLY_IPTABLES", runtime.GOOS == "linux")
+	applyRules := envBool("JINGZHE_GATEWAY_APPLY_IPTABLES", runtime.GOOS == "linux")
 	gatewayID, _ := os.Hostname()
 	if gatewayID == "" {
-		gatewayID = "artex-gateway"
+		gatewayID = "jingzhe-gateway"
 	}
 
 	buf := &eventBuffer{}
@@ -144,7 +144,7 @@ func main() {
 			return
 		}
 		if token != "" {
-			req.Header.Set("X-Artex-Gateway-Token", token)
+			req.Header.Set("X-Jingzhe-Gateway-Token", token)
 		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
@@ -194,7 +194,7 @@ func main() {
 		}
 		req.Header.Set("Content-Type", "application/json")
 		if token != "" {
-			req.Header.Set("X-Artex-Gateway-Token", token)
+			req.Header.Set("X-Jingzhe-Gateway-Token", token)
 		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
@@ -271,7 +271,7 @@ func main() {
 		}
 		br, err := discoverSandboxBridge(subnet, gatewayIP, 30*time.Second)
 		if err != nil {
-			log.Printf("[gateway] warn: %v (listeners running; check ARTEX_SANDBOX_SUBNET)", err)
+			log.Printf("[gateway] warn: %v (listeners running; check JINGZHE_SANDBOX_SUBNET)", err)
 		} else {
 			iptCfg.BridgeName = br
 			if tunModeActive {
@@ -289,7 +289,7 @@ func main() {
 			}
 		}
 	}
-	// Start netstack TUN packet pumps AFTER applyTunRouting brings artex-tun0 UP.
+	// Start netstack TUN packet pumps AFTER applyTunRouting brings jingzhe-tun0 UP.
 	if netstackGW != nil {
 		netstackGW.Start()
 	}
