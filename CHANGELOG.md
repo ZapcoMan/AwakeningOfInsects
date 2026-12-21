@@ -115,13 +115,13 @@
 
 ### 安全加固
 
-- **Docker 代理认证与最小权限重构（#235）**：移除无认证的 `tecnativa/docker-socket-proxy`，改为复用控制面镜像内置 `jingzhe docker-proxy` 服务（仅加入 `jingzhe-internal` 内部网络、不向宿主机映射端口、`cap_drop: ALL`、`no-new-privileges:true`、`read_only: true`）。所有 Docker API 请求强制校验共享密钥 `X-Jingzhe-Docker-Token`，仅放行 Jingzhe 沙箱生命周期实际使用的最小接口集，对容器创建与命令执行请求体实施严格结构体验证与重序列化（强制非 root、受管命名与标签、禁止特权/宿主机命名空间/任意路径挂载），并移除未使用的镜像、重启、信息及整组 `POST`/`EXEC` 放行。
+- **Docker 代理认证与最小权限重构（#235）**：移除无认证的 `tecnativa/docker-socket-proxy`，改为复用控制面镜像内置 `jingzhe docker-proxy` 服务（仅加入 `jingzhe-internal` 内部网络、不向宿主机映射端口、`cap_drop: ALL`、`no-new-privileges:true`、`read_only: true`）。所有 Docker API 请求强制校验共享密钥 `X-Jingzhe-Docker-Token`，仅放行 惊蛰 沙箱生命周期实际使用的最小接口集，对容器创建与命令执行请求体实施严格结构体验证与重序列化（强制非 root、受管命名与标签、禁止特权/宿主机命名空间/任意路径挂载），并移除未使用的镜像、重启、信息及整组 `POST`/`EXEC` 放行。
 - **沙箱到内部网络纵深隔离与宿主机升级自动化**：主服务自动解析内部服务 IP 与 `jingzhe-internal` 网段并同步至抓包代理及 `jingzhe-gateway`（在 `JINGZHE_GW_FWD` 放行规则之前显式阻断访问内部网段）；`install.sh` 与 `update.sh` 自动生成 `JINGZHE_DOCKER_PROXY_TOKEN`、拦截旧版无认证代理编排、自动处理旧版内部网络迁移并在安装/升级/回滚后自动写入 `scripts/jingzhe-sandbox-firewall.sh` 宿主机防火墙规则。
 - **旧代理宿主机安全升级引导**：若老用户通过页面内「一键更新」升级主程序但尚未在宿主机切换至认证代理，控制台将自动弹出提示弹窗（并在「系统 → 沙箱容器」页常驻提示）提供 git / 非 git 两套一键复制升级命令；在宿主机执行 `./update.sh --upgrade` 完成后提示自动消失。
 
 ### 新增功能
 
-- **2026 Jingzhe 年度总结报告（#229）**：新增纯计数年度总结（`GET /api/reports/annual?year=2026`、`POST /api/reports/annual/seen`），由 PostgreSQL 服务端直接聚合 2026 全年漏洞战果、连续活跃天数、最高产月份、有效探索时长、资产覆盖、工具/Skill/LLM Token 与缓存命中率及可选流量记录总数，**不包含任何域名、IP、企业名、任务名或漏洞标题**。
+- **2026 惊蛰 年度总结报告（#229）**：新增纯计数年度总结（`GET /api/reports/annual?year=2026`、`POST /api/reports/annual/seen`），由 PostgreSQL 服务端直接聚合 2026 全年漏洞战果、连续活跃天数、最高产月份、有效探索时长、资产覆盖、工具/Skill/LLM Token 与缓存命中率及可选流量记录总数，**不包含任何域名、IP、企业名、任务名或漏洞标题**。
 - **8 屏撞色回顾与本地高清存图**：控制台新增 8 屏翻页式年度总结弹窗（支持中英文、键盘翻页与顶栏「2026 总结」常驻回看入口），末屏内置浏览器原生 Canvas 2D 分享卡工作室，支持 **撞色波普 / 暗夜玻璃 / 极客终端** 3 种皮肤 × **横版 16:9 / 竖版 9:16** 2 种比例一键保存 2x 高清 PNG 与纯计数 Markdown 摘要至本地。有 2026 数据的实例在完成升级后自动弹出一次（服务端持久化已阅状态，且自动礼让宿主机代理安全升级弹窗不叠层），空数据实例静默不打扰。
 
 ### 升级说明（Docker 沙箱部署用户必读）
@@ -144,7 +144,7 @@
 - **Shell 脚本按系统时区自动切换中英文**：`install.sh`、`update.sh`、`scripts/deploy-lib.sh`、`start.sh`、`build.sh`、`dev.sh`、`reset-password.sh` 按宿主机时区自动选择中文或英文输出（大中华区时区输出中文，其余时区输出英文，并支持 `JINGZHE_LANG=zh|en` 显式覆盖）。
 - **更新弹窗与发布说明优化**：系统设置「版本与更新」弹窗中的「单容器版 → 沙箱隔离版」不可回滚提示改为仅在 Docker 非沙箱模式下显示，避免已是沙箱隔离版的用户在后续常规升级时看到误导提示；GitHub Release 工作流自动提取 `CHANGELOG.md` 对应版本说明并附带 `jingzhe` / `jingzhe-gateway` / `jingzhe-sandbox` 三套多架构镜像信息。
 - **沙箱镜像瘦身（`jingzhe-sandbox`）**：改为从官方 `node:22-bookworm-slim` 复制 Node.js 运行时（不再引入 NodeSource 头文件与 gnupg），以 Chromium 最小运行库 + 中文字体替代 `playwright install --with-deps` 拉入的 Xvfb / Mesa / LLVM / 多语种字体，跳过未使用的 `chromium-headless-shell`，裁剪 WidevineCdm 与非中英文语言包并清理 npm 缓存；未压缩体积约 2.38 GB → 1.29 GB（-46%），压缩体积约 614 MB → 339 MB（-45%），Playwright MCP / CLI 截图（含中文页面）验证正常。
-- **修复部署目录名为 `Jingzhe` 时外部无法访问、升级健康检查返回 403 并自动回滚**：主服务同时连接内部网络和沙箱网络，Docker 按网络名字母顺序选择默认网络与端口发布目标；compose 自动生成的 `jingzhe_jingzhe-internal` 排在 `jingzhe-sandbox` 之后，导致 `8787/8788` 被转发到沙箱网桥——从其他机器访问超时，宿主机本机访问（`update.sh` 健康检查、`jingzhe-gateway` 策略同步）被误判为沙箱来源而返回 403。现将内部网络固定命名为 `jingzhe-internal`（始终排在沙箱网络之前），并在自定义 `JINGZHE_SANDBOX_NETWORK` 排序靠前时给出警告；作为兜底，主服务启动时自动读取沙箱网络的全部网关地址（IPv4 / IPv6）并不再将其视为沙箱来源。无需用户修改任何配置。
+- **修复部署目录名为 `惊蛰` 时外部无法访问、升级健康检查返回 403 并自动回滚**：主服务同时连接内部网络和沙箱网络，Docker 按网络名字母顺序选择默认网络与端口发布目标；compose 自动生成的 `jingzhe_jingzhe-internal` 排在 `jingzhe-sandbox` 之后，导致 `8787/8788` 被转发到沙箱网桥——从其他机器访问超时，宿主机本机访问（`update.sh` 健康检查、`jingzhe-gateway` 策略同步）被误判为沙箱来源而返回 403。现将内部网络固定命名为 `jingzhe-internal`（始终排在沙箱网络之前），并在自定义 `JINGZHE_SANDBOX_NETWORK` 排序靠前时给出警告；作为兜底，主服务启动时自动读取沙箱网络的全部网关地址（IPv4 / IPv6）并不再将其视为沙箱来源。无需用户修改任何配置。
 - **沙箱网段冲突自动检测**：`install.sh` / `update.sh` 在创建沙箱网络前检查默认网段 `172.30.0.0/16` 是否与本机网卡、路由（含 VPN）或其他 Docker 网络重叠，冲突时自动改用空闲的备选网段（`10.230.0.0/16` 起）并写入 `.env`；已存在的沙箱网络沿用原网段，用户手动指定的网段保持不变；`jingzhe-sandbox-firewall.sh` 未设置网段变量时直接从 Docker 读取实际网段。
 - **修复从无网关旧版本升级失败后回滚报错**：快照中没有网关镜像时，回滚依次改用本机已有的目标版本、`latest` 或任意本地 `jingzhe-gateway` 镜像，回滚启动加 `--no-build`，不再因找不到快照标签而去构建 `Dockerfile.gateway`。
 - **`update.sh` 拉取新代码后自动换用新脚本**：脚本与 `scripts/deploy-lib.sh` 在 `git pull` 前已读入内存，过去拉到新版后本次升级仍按旧逻辑执行；现在若拉取后这两个文件有变化，会用新版脚本自动重新执行一次（带原参数、跳过二次拉取，不会循环）。v0.3.32 及更早版本自带的旧 `update.sh` 无法回溯修改，拉取新代码后会在 compose 校验处停下并提示「请再运行一次 `./update.sh --upgrade`」，第二次运行即使用新脚本完成升级。
@@ -180,7 +180,7 @@
 
 ### 修复
 
-- 限制 Jingzhe 容器与工具内存使用（#194）：Compose 默认配置 4 GiB 内存、禁用容器 swap、512 进程/线程（支持 `.env` 覆盖）；前台/后台 Bash、自定义命令与 Python 脚本统一接入工具资源保护（默认 2048 MiB / 120s），Linux 可委托 cgroup v2 下走内核限制、常规容器下回退进程树采样；`/api/system/metrics` 补充容器和工具限制信息。
+- 限制 惊蛰 容器与工具内存使用（#194）：Compose 默认配置 4 GiB 内存、禁用容器 swap、512 进程/线程（支持 `.env` 覆盖）；前台/后台 Bash、自定义命令与 Python 脚本统一接入工具资源保护（默认 2048 MiB / 120s），Linux 可委托 cgroup v2 下走内核限制、常规容器下回退进程树采样；`/api/system/metrics` 补充容器和工具限制信息。
 - 修复拦截审批列表全量历史轮询与全表 `COUNT(*)` 性能问题（#186）：新增部分覆盖索引与轻量接口 `GET /api/intercept/pending/summary`，大表分页采用目录近似估计或有界计数，前端统一改为轻量轮询并支持隐藏页签暂停与防重入。
 - 修复 OpenCode Go 用量窗口耗尽未触发多账户轮换的问题（#184）：在配额耗尽识别中补充 `GoUsageLimitError`、`usage limit reached`、`usage_limit_reached` 标记。
 - 修复任务归档打包遇到 Unix Domain Socket 等非普通文件时报错中断的问题（#199）：打包阶段跳过非目录且非普通文件的特殊条目并记录路径日志。
@@ -194,7 +194,7 @@
 - 新增发现页历史漏洞一键清理功能（#157）：支持按「全部 / 当前筛选 / 已勾选」范围通过 `DELETE /api/exploration/findings` 原子删除漏洞记录及其来源探索节点、复测记录和归并关系，命中归档或软删中任务时自动拦截返回 409。
 - 支持热更新运行中任务的 Worker 并发（#171）：任务详情可设置 0（跟随全局）或 1–50；全局工作并发与 Worker 池变更会同步至跟随全局的任务。增容立即补起 Worker，缩容等待当前意图完成后退出，不中断正在执行的工作；详情展示实际存活 Worker 数与目标数。配置持久化，重启恢复时沿用。
 - `PATCH /api/tasks/{id}` 新增 `worker_count`；任务接口返回 `worker_actual_count`（存活池循环，含缩容等待中的 Worker）与 `worker_target_count`（有效目标数），与 `in_flight`（执行中意图数）区分。
-- 更新 README，补充 ChainReactors 品牌标识、上游 ` UPSTREAM_AUTUMN27_Jingzhe ` 分支说明及商业授权与贡献协议提示。
+- 更新 README，补充 ChainReactors 品牌标识、上游 ` UPSTREAM_AUTUMN27_惊蛰 ` 分支说明及商业授权与贡献协议提示。
 
 ### 修复
 
@@ -914,7 +914,7 @@
 
 #### 新增的功能
 
-- 新增 `reset-password.sh` 重置管理员（用户名固定 `Jingzhe`）密码：支持 local / docker 两种部署，连接信息可显式指定或自动从 `--dsn`/`$JINGZHE_PG_DSN`/`config.json` 读取；在库内用 `pgcrypto` 生成与后端登录兼容的 bcrypt 哈希并写回 `settings.auth.password_hash`，重置后无需重启服务。密码经环境变量传入、不进入进程 argv，并做转义防注入。
+- 新增 `reset-password.sh` 重置管理员（用户名固定 `惊蛰`）密码：支持 local / docker 两种部署，连接信息可显式指定或自动从 `--dsn`/`$JINGZHE_PG_DSN`/`config.json` 读取；在库内用 `pgcrypto` 生成与后端登录兼容的 bcrypt 哈希并写回 `settings.auth.password_hash`，重置后无需重启服务。密码经环境变量传入、不进入进程 argv，并做转义防注入。
 
 ### 贡献者
 
@@ -1160,13 +1160,13 @@
 - [@Autumn-27](https://github.com/Autumn-27)
 - [@neouks](https://github.com/neouks)
 
-[Unreleased]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.10...HEAD
-[0.3.10]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.9...v0.3.10
-[0.3.9]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.8...v0.3.9
-[0.3.8]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.7...v0.3.8
-[0.3.7]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.6...v0.3.7
-[0.3.6]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.5...v0.3.6
-[0.3.5]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.4...v0.3.5
-[0.3.4]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.2...v0.3.3
-[0.3.2]: https://github.com/ UPSTREAM_AUTUMN27_Jingzhe /compare/v0.3.1...v0.3.2
+[Unreleased]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.10...HEAD
+[0.3.10]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.9...v0.3.10
+[0.3.9]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.8...v0.3.9
+[0.3.8]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.7...v0.3.8
+[0.3.7]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/ UPSTREAM_AUTUMN27_惊蛰 /compare/v0.3.1...v0.3.2
