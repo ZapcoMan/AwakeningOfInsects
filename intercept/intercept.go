@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // ctxKey is the unexported context key type to avoid collisions.
