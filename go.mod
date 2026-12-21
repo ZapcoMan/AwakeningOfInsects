@@ -1,4 +1,4 @@
-module github.com/your-org/jingzhe
+module github.com/jingzhe/jingzhe
 
 go 1.26.10
 
