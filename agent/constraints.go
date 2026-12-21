@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // constraintBlock renders this task's operation constraints (task_constraints) as a
