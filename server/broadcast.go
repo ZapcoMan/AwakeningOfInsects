@@ -3,7 +3,7 @@ package server
 import (
 	"sync"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // Broadcaster is a per-task in-process pub/sub for live activity events. The
