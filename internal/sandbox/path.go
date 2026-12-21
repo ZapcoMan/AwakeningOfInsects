@@ -96,7 +96,7 @@ func HostToContainerPath(targetRoot, hostPath string) string {
 	return ContainerWorkDir + "/" + filepath.ToSlash(rel)
 }
 
-// MapDataPathToHost translates a path inside jingzhe's local DataDir to the
+// MapDataPathToHost translates a path inside awakeningofinsects's local DataDir to the
 // corresponding host filesystem path for Docker bind mounts.
 func (c Config) MapDataPathToHost(localPath string) string {
 	localClean := filepath.Clean(localPath)
