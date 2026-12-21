@@ -12,13 +12,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { localizedError } from "@/i18n/errors";
+import { ApiError, api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [step, setStep] = useState<"password" | "totp">("password");
+  const [challenge, setChallenge] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -70,14 +76,73 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      const { token } = await api.login("惊蛰", password);
-      auth.setToken(token);
+      const result = await api.login("惊蛰", password);
+      if (result.totp_required && result.challenge) {
+        // 密码已通过，进入第二步验证；不落 token，先拿短期挑战令牌。
+        setChallenge(result.challenge);
+        setStep("totp");
+        setTotpCode("");
+        setRecoveryCode("");
+        setUseRecovery(false);
+        return;
+      }
+      if (!result.token) throw new Error("missing token");
+      auth.setToken(result.token);
       window.location.replace("/function/tasks");
-    } catch {
-      setError("auth.invalidCredentials");
+    } catch (err) {
+      setError(localizedError(err, t));
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const result = useRecovery
+        ? await api.login2FA({ challenge, recovery_code: recoveryCode })
+        : await api.login2FA({ challenge, code: totpCode });
+      if (!result.token) throw new Error("missing token");
+      auth.setToken(result.token);
+      window.location.replace("/function/tasks");
+    } catch (err) {
+      setError(localizedError(err, t));
+      if (err instanceof ApiError && err.code === "invalid_challenge") {
+        // 挑战令牌已过期：退回密码步骤重新开始。
+        setStep("password");
+        setChallenge("");
+        setPassword("");
+        setTotpCode("");
+        setRecoveryCode("");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function backToPassword() {
+    setStep("password");
+    setChallenge("");
+    setTotpCode("");
+    setRecoveryCode("");
+    setUseRecovery(false);
+    setError("");
+  }
+
+  function canSubmit(): boolean {
+    if (step === "totp") {
+      return useRecovery ? recoveryCode.trim().length > 0 : totpCode.length === 6;
+    }
+    return !!password && agreed;
+  }
+
+  function submitLabel(): string {
+    if (loading) {
+      return step === "totp" ? t("auth.verifying") : t("auth.signingIn");
+    }
+    return step === "totp" ? t("auth.verify") : t("auth.login");
   }
 
   if (checking) {
@@ -105,47 +170,106 @@ export default function LoginPage() {
       <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{t("auth.login")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">{t("auth.welcome")}</p>
+            <h2 className="text-2xl font-medium tracking-tight">
+              {step === "totp" ? t("auth.totpTitle") : t("auth.login")}
+            </h2>
+            <p className="mx-auto max-w-xl text-muted-foreground">
+              {step === "totp" ? t("auth.totpPrompt") : t("auth.welcome")}
+            </p>
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="username">{t("auth.username")}</Label>
-              <Input id="username" value="惊蛰" readOnly className="bg-muted text-muted-foreground" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("auth.password")}</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("auth.enterPassword")}
-                autoFocus
-                autoComplete="current-password"
-              />
-            </div>
-            <div className="flex items-start gap-2">
-              <Checkbox
-                id="agree-terms"
-                checked={agreed}
-                onCheckedChange={(v) => setAgreed(v === true)}
-                className="mt-0.5"
-              />
-              <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-muted-foreground">
-                {t("auth.agreePrefix")}
-                <button
-                  type="button"
-                  onClick={() => setTermsOpen(true)}
-                  className="mx-0.5 font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t("auth.termsLink")}
-                </button>
-              </Label>
-            </div>
+          <form onSubmit={step === "totp" ? handleVerify : handleSubmit} className="flex flex-col gap-4">
+            {step === "totp" ? (
+              <>
+                {useRecovery ? (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="recovery-code">{t("auth.recoveryCode")}</Label>
+                    <Input
+                      id="recovery-code"
+                      value={recoveryCode}
+                      onChange={(e) => setRecoveryCode(e.target.value)}
+                      placeholder={t("auth.recoveryPlaceholder")}
+                      autoComplete="off"
+                      autoFocus
+                      className="font-mono"
+                    />
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="totp-code">{t("auth.totpCode")}</Label>
+                    <Input
+                      id="totp-code"
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder={t("auth.totpPlaceholder")}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      autoFocus
+                      className="text-center font-mono text-lg tracking-[0.4em]"
+                    />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUseRecovery((v) => !v);
+                      setError("");
+                    }}
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {useRecovery ? t("auth.useAuthenticator") : t("auth.useRecoveryCode")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={backToPassword}
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {t("auth.backToPassword")}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="username">{t("auth.username")}</Label>
+                  <Input id="username" value="惊蛰" readOnly className="bg-muted text-muted-foreground" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password">{t("auth.password")}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t("auth.enterPassword")}
+                    autoFocus
+                    autoComplete="current-password"
+                  />
+                </div>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="agree-terms"
+                    checked={agreed}
+                    onCheckedChange={(v) => setAgreed(v === true)}
+                    className="mt-0.5"
+                  />
+                  <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-muted-foreground">
+                    {t("auth.agreePrefix")}
+                    <button
+                      type="button"
+                      onClick={() => setTermsOpen(true)}
+                      className="mx-0.5 font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      {t("auth.termsLink")}
+                    </button>
+                  </Label>
+                </div>
+              </>
+            )}
             {error && <p className="text-sm text-destructive">{t(error, { defaultValue: error })}</p>}
-            <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
-              {loading ? t("auth.signingIn") : t("auth.login")}
+            <Button type="submit" className="w-full" disabled={loading || !canSubmit()}>
+              {submitLabel()}
             </Button>
           </form>
         </div>
