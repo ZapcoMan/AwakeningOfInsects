@@ -106,11 +106,11 @@ func EnsureTempEnv(workDir string, extra []string) []string {
 // servers, custom command tools) ever needs. Leaking them hands an agent the
 // database, the Docker API proxy or the gateway API.
 var controlPlaneSecretEnv = map[string]bool{
-	"JINGZHE_PG_DSN":             true,
-	"JINGZHE_DOCKER_PROXY_TOKEN": true,
-	"JINGZHE_GATEWAY_TOKEN":      true,
+	"AWAKENINGOFINSECTS_PG_DSN":             true,
+	"AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN": true,
+	"AWAKENINGOFINSECTS_GATEWAY_TOKEN":      true,
 	"POSTGRES_PASSWORD":        true,
-	"JINGZHE_PG_APP_PASSWORD":    true,
+	"AWAKENINGOFINSECTS_PG_APP_PASSWORD":    true,
 }
 
 // ScrubSecrets returns env without control-plane infrastructure credentials.
