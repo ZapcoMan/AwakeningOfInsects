@@ -13,11 +13,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
-	"github.com/awakeningofinsects/awakeningofinsects/sidequestion"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/sidequestion"
 	"github.com/Autumn-27/norma/llm"
 )
 
