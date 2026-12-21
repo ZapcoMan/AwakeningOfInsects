@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jingzhe/jingzhe/sidequestion"
+	"github.com/awakeningofinsects/awakeningofinsects/sidequestion"
 	"github.com/Autumn-27/norma/agentcore"
 )
 
