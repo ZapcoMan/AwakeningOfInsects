@@ -10,7 +10,7 @@ import (
 )
 
 // SSRFGuardConfig controls which destinations the recording proxy refuses to dial.
-// Loopback, link-local / cloud metadata, and Jingzhe's own internal services are
+// Loopback, link-local / cloud metadata, and 惊蛰's own internal services are
 // always blocked when the guard is enabled. Private RFC1918 networks are allowed
 // by default so authorized internal pentests keep working, and can be blocked by
 // setting BlockPrivate=true.
@@ -20,7 +20,7 @@ type SSRFGuardConfig struct {
 	BlockedHosts []string
 	BlockedCIDRs []*net.IPNet
 	// InfraIPs are machines that also host ordinary scan targets (for example the
-	// Jingzhe host LAN address, where :18080 may be in scope). Every port on those
+	// 惊蛰 host LAN address, where :18080 may be in scope). Every port on those
 	// addresses stays reachable except AdminPorts, which would reach this process.
 	InfraIPs   []net.IP
 	AdminPorts []int
@@ -116,10 +116,10 @@ func newSSRFGuard(cfg SSRFGuardConfig) *ssrfGuard {
 	for _, ip := range g.infraIPs {
 		infraSet[ip.String()] = struct{}{}
 	}
-	// Protect local interface IPs. Inside the Jingzhe container, block all ports on
+	// Protect local interface IPs. Inside the 惊蛰 container, block all ports on
 	// container IPs (unless explicitly listed in InfraIPs). In host network mode
 	// (jingzhe-gateway), protect all host interface IPs on AdminPorts via infraIPs
-	// so Jingzhe :8787/:8788 stay unreachable while other host LAN ports remain scannable.
+	// so 惊蛰 :8787/:8788 stay unreachable while other host LAN ports remain scannable.
 	if addrs, err := net.InterfaceAddrs(); err == nil {
 		for _, a := range addrs {
 			ipnet, ok := a.(*net.IPNet)
@@ -251,7 +251,7 @@ func (g *ssrfGuard) checkInfraPort(ip net.IP, port string) string {
 	ip = normalizeIP(ip)
 	for _, infra := range g.infraIPs {
 		if infra.Equal(ip) {
-			return fmt.Sprintf("Jingzhe admin port %s on %s is blocked", port, ip.String())
+			return fmt.Sprintf("惊蛰 admin port %s on %s is blocked", port, ip.String())
 		}
 	}
 	return ""
