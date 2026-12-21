@@ -791,7 +791,7 @@ func TestClientSpoofedMetadataHeaderCannotOverrideOrigDst(t *testing.T) {
 		t.Fatalf("inside-TLS spoof altered authenticated conn context: %+v", inside)
 	}
 	if innerSpoof.Get("Proxy-Authorization") != "" {
-		t.Fatal("inside-TLS jingzhectx Proxy-Authorization was not stripped")
+		t.Fatal("inside-TLS awakeningofinsectsctx Proxy-Authorization was not stripped")
 	}
 
 	// 4. SSRF guard still blocks loopback origDst even when Host header is an external domain!
