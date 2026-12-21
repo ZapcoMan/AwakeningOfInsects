@@ -10,7 +10,7 @@
 | 英文短名 | `Jingzhe`（展示）/ `jingzhe`（代码、命令、路径、环境变量） |
 | 上游来源 | 基于 <https://github.com/RuoJi6/ARTEX.git> 二次开发；上游 `RuoJi6/ARTEX` 源自 `Autumn-27/ARTEX`（ChainReactors 维护） |
 | 许可 | **AGPL-3.0**（见 `LICENSE`）。不得删除 `LICENSE` 及上游归属；对网络提供服务须提供修改后的完整对应源码；修改记录见 `NOTICE.md` |
-| 当前根目录 | `E:\Goland\GolandProjects\ARTEX`（**尚未改名**，计划改为 `Jingzhe`，见 §4） |
+| 当前根目录 | `E:\Goland\GolandProjects\AwakeningOfInsects`（2026-12-21 10:00 由 `ARTEX` 改名完成，见 §4；旧路径 `ARTEX` 仅剩空目录待删） |
 | Git | 已删除上游历史，独立仓库；本机 `main/master` 共 692 个提交，均自 2026-12-21 起 |
 
 ### 必须保留、不得再改的上游归属
@@ -102,11 +102,15 @@
 - 若曾部署过旧版本：默认登录用户名已由 `Jingzhe` 变为 `惊蛰`，旧用户名不再可用，可用 `reset-password.sh` 重置。
 - 根目录仍未改名，详见下节。
 
-## 4. 根目录重命名 `ARTEX` → `Jingzhe`：全部尝试与结果
+## 4. 根目录重命名 `ARTEX` → `AwakeningOfInsects`：结果与全部尝试
 
-目标：`E:\Goland\GolandProjects\ARTEX` → `E:\Goland\GolandProjects\Jingzhe`（惊蛰的英文）。代码内所有路径引用均已按 `Jingzhe`/`jingzhe` 对齐，只差目录本身。
+**最终结果：2026-12-21 10:00 用户已在外部把目录成功改名为 `E:\Goland\GolandProjects\AwakeningOfInsects`**（惊蛰的英文全称，并非此前草拟的 `Jingzhe`）。改名后核验：`go build ./...` 通过、git 正常（693 个提交）、工作区仅 2 个未跟踪 `.miora` 文件。旧路径 `E:\Goland\GolandProjects\ARTEX` 被工作区恢复创建为空目录，可直接删除。
 
-**结果：全部失败，目录仍为 `ARTEX`，`Jingzhe` 目录尚未创建。**
+**遗留不一致**：代码内短名仍为 `jingzhe`（Go 模块 `github.com/jingzhe/jingzhe`、命令 `jingzhe` / `jingzhe-gateway`、环境变量 `JINGZHE_`、镜像与自更新仓库 `jingzhe/*`，342 个文件），与目录名 `AwakeningOfInsects` 不同。是否将代码短名同步改为 `awakeningofinsects`（或缩写）待用户决定。
+
+以下为改名完成前本轮的尝试记录（供参考）：
+
+此前目标为 `E:\Goland\GolandProjects\ARTEX` → `E:\Goland\GolandProjects\Jingzhe`；代码内路径引用已按 `Jingzhe`/`jingzhe` 对齐。**当时全部失败，目录仍为 `ARTEX`，`Jingzhe` 未创建。**
 
 ### 4.1 尝试记录
 
@@ -144,7 +148,9 @@
 
 ## 6. 后续待办清单
 
-- [ ] 根目录 `ARTEX` → `Jingzhe`（§4）
+- [x] 根目录 `ARTEX` → `AwakeningOfInsects`（§4，2026-12-21 10:00 已完成）
+- [ ] 决定代码内短名是否从 `jingzhe` 同步改为 `awakeningofinsects`（模块路径、命令、环境变量前缀、镜像/仓库路径），若改则逐文件提交
+- [ ] 删除遗留的空目录 `E:\Goland\GolandProjects\ARTEX`
 - [ ] 确认 GitHub 组织/仓库名是否为 `jingzhe/jingzhe`，不是则全局替换（逐文件提交）
 - [ ] GitHub Actions 仓库变量配置 `JINGZHE_DOCKER_IMAGE`
 - [ ] 安装 `web/node_modules` 后跑 `next build`，更新 `screenshots/` 中的界面截图
