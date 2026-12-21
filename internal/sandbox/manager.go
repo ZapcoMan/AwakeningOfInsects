@@ -21,10 +21,10 @@ import (
 )
 
 const (
-	labelManaged  = "jingzhe.managed"
-	labelInstance = "jingzhe.instance"
-	labelScope    = "jingzhe.scope"
-	labelOwnerID  = "jingzhe.owner_id"
+	labelManaged  = "awakeningofinsects.managed"
+	labelInstance = "awakeningofinsects.instance"
+	labelScope    = "awakeningofinsects.scope"
+	labelOwnerID  = "awakeningofinsects.owner_id"
 
 	defaultMaxExecOutput = 1 << 20 // 1 MiB
 	statsCacheTTL        = 10 * time.Second
@@ -277,9 +277,9 @@ func (m *Manager) IsSandboxSourceIP(remoteAddr string) bool {
 	m.netCIDRMu.RLock()
 	defer m.netCIDRMu.RUnlock()
 	// The bridge gateway address belongs to the host, never to a sandbox container.
-	// Some Docker versions (e.g. 28.x) route a published port to the jingzhe endpoint on
+	// Some Docker versions (e.g. 28.x) route a published port to the awakeningofinsects endpoint on
 	// the sandbox bridge, so host-local requests to 127.0.0.1:8787 (update.sh health
-	// check, jingzhe-gateway policy sync) arrive with this source address.
+	// check, awakeningofinsects-gateway policy sync) arrive with this source address.
 	for _, gw := range m.gatewayIPs {
 		if gw.Equal(ip) {
 			return false
@@ -476,7 +476,7 @@ func (m *Manager) ReconcileOnStartup(ctx context.Context, validTaskIDs, validSes
 	}
 	cfg := m.Config()
 	if cfg.DockerProxyNeedsUpgrade() {
-		log.Printf("[sandbox] warning: JINGZHE_DOCKER_PROXY_TOKEN is not set; run ./update.sh --upgrade on the host to switch to the hardened authenticating docker-socket-proxy")
+		log.Printf("[sandbox] warning: AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN is not set; run ./update.sh --upgrade on the host to switch to the hardened authenticating docker-socket-proxy")
 	}
 	if err := m.docker.Ping(ctx); err != nil {
 		return fmt.Errorf("docker ping failed (%s): %w", cfg.DockerHost, err)
@@ -581,7 +581,7 @@ func (m *Manager) recordNetworkCIDRs(netInfo *dockerNetworkInspect) {
 		m.gatewayIP = gateway
 	}
 	m.netCIDRMu.Unlock()
-	// attached directly to jingzhe-sandbox (eliminates bridge SNAT so the proxy
+	// attached directly to awakeningofinsects-sandbox (eliminates bridge SNAT so the proxy
 	// observes each sandbox container's real source IP). Fall back to the
 	// bridge gateway on single-network setups.
 	proxyHost := detectLocalIPInSubnets(cidrs)
@@ -738,8 +738,8 @@ func (m *Manager) Ensure(ctx context.Context, t Target) (string, error) {
 		"TEMP=/tmp",
 		"TMP=/tmp",
 		"TERM=dumb",
-		"JINGZHE_SANDBOX=1",
-		"JINGZHE_WORKSPACE=" + ContainerWorkDir,
+		"AWAKENINGOFINSECTS_SANDBOX=1",
+		"AWAKENINGOFINSECTS_WORKSPACE=" + ContainerWorkDir,
 	}
 	if cfg.AllowNetRaw {
 		baseEnv = append(baseEnv, "NMAP_PRIVILEGED=1")
@@ -1225,7 +1225,7 @@ func (m *Manager) Exec(ctx context.Context, t Target, spec ExecSpec) ExecResult 
 	cmd := spec.Cmd
 	var pgidFile string
 	if spec.KillOnAbort && len(cmd) > 0 {
-		pgidFile = "/tmp/.jingzhe-pgid-" + randomToken(8)
+		pgidFile = "/tmp/.awakeningofinsects-pgid-" + randomToken(8)
 		cmd = wrapPGIDCommand(pgidFile, spec.Cmd)
 	}
 
@@ -1343,7 +1343,7 @@ func (m *Manager) ExecStream(ctx context.Context, t Target, spec ExecSpec) (*Str
 		}
 	}
 
-	pgidFile := "/tmp/.jingzhe-stream-" + randomToken(8)
+	pgidFile := "/tmp/.awakeningofinsects-stream-" + randomToken(8)
 	cmd := wrapPGIDCommand(pgidFile, spec.Cmd)
 
 	execID, err := m.docker.ExecCreate(ctx, containerID, dockerExecCreateReq{
