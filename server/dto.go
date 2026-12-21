@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 // DTO/serialization layer: each handler emits EXACTLY the frontend's spec shapes
