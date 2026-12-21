@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 func TestGatewaySyncAndNonHTTPTrafficAPIs(t *testing.T) {
