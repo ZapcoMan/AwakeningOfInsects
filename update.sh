@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# ARTEX 升级与回滚脚本：
+# Jingzhe 升级与回滚脚本：
 #   - 升级 Docker 部署（保留 pgdata / ./data / ./skills，兼容旧版自动校准目录权限）
 #   - 回滚到任意历史部署快照（本地固定镜像 ID，离线/覆盖 latest 也可 100% 精准回滚；健康检查失败自动回滚）
-#   - 本地 Go 编译更新（自动备份 ./artex -> ./artex.old 支持回滚）
+#   - 本地 Go 编译更新（自动备份 ./jingzhe -> ./jingzhe.old 支持回滚）
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
-ARTEX_ORIG_ARGS=("$@")
+JINGZHE_ORIG_ARGS=("$@")
 # 若调用方通过大写 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY 传入代理（如控制台复制的升级命令），
 # 同步到对应小写变量，确保 curl / git 等优先读取小写变量的工具一致生效。
 [ -n "${HTTP_PROXY:-}" ] && export http_proxy="$HTTP_PROXY"
@@ -28,7 +28,7 @@ is_managed_deploy_file(){
 }
 
 # 当 git pull --ff-only 仅因本地旧版部署脚本/配置文件（改动或未跟踪）受阻且分支未分叉时，
-# 先把冲突文件备份到 .artex-deploy/pull-backups/<ts>/，再覆盖为远端最新文件并完成快进合并。
+# 先把冲突文件备份到 .jingzhe-deploy/pull-backups/<ts>/，再覆盖为远端最新文件并完成快进合并。
 # 若分支已分叉或存在非部署类源码文件冲突，则绝不覆盖，返回非 0 交由调用方提示手动处理。
 recover_git_pull_conflicts(){
   local upstream head_rev up_rev p
@@ -131,7 +131,7 @@ recover_git_pull_conflicts(){
 }
 
 sync_repo(){
-  [ "${ARTEX_SKIP_GIT_PULL:-0}" = "1" ] && return 0
+  [ "${JINGZHE_SKIP_GIT_PULL:-0}" = "1" ] && return 0
   [ -d .git ] && command -v git >/dev/null 2>&1 || { warn_l "非 git 工作副本，跳过 git pull" "Not a git working tree; skipping git pull"; return 0; }
   is_yes "$(ask_l '拉取最新代码 (git pull --ff-only)? (y/n)' 'Pull latest code (git pull --ff-only)? (y/n)' y)" || return 0
   local before after recovered=0
@@ -148,10 +148,10 @@ sync_repo(){
   after="$(git rev-parse HEAD 2>/dev/null || true)"
   # 本脚本与 scripts/deploy-lib.sh 已在拉取前读入内存；若拉取后它们有变化，
   # 用新脚本重新执行一次，确保本次升级用的就是新版逻辑（仅重启一次，避免循环）。
-  if [ -n "$before" ] && [ "$before" != "$after" ] && [ "${ARTEX_UPDATE_REEXEC:-0}" != "1" ] \
+  if [ -n "$before" ] && [ "$before" != "$after" ] && [ "${JINGZHE_UPDATE_REEXEC:-0}" != "1" ] \
      && { [ "$recovered" -eq 1 ] || ! git diff --quiet "$before" "$after" -- update.sh scripts/deploy-lib.sh 2>/dev/null; }; then
     info_l "升级脚本已更新，使用新版脚本重新执行…" "Upgrade scripts changed; re-running with the updated version..."
-    local reexec_args=("${ARTEX_ORIG_ARGS[@]+"${ARTEX_ORIG_ARGS[@]}"}")
+    local reexec_args=("${JINGZHE_ORIG_ARGS[@]+"${JINGZHE_ORIG_ARGS[@]}"}")
     # 交互菜单进入时没有动作参数，补上对应动作，避免重新执行后再次弹出菜单。
     if [ -n "${1:-}" ]; then
       case " ${reexec_args[*]+"${reexec_args[*]}"} " in
@@ -159,7 +159,7 @@ sync_repo(){
         *) reexec_args+=("$1") ;;
       esac
     fi
-    ARTEX_UPDATE_REEXEC=1 ARTEX_SKIP_GIT_PULL=1 exec bash ./update.sh "${reexec_args[@]+"${reexec_args[@]}"}"
+    JINGZHE_UPDATE_REEXEC=1 JINGZHE_SKIP_GIT_PULL=1 exec bash ./update.sh "${reexec_args[@]+"${reexec_args[@]}"}"
   fi
 }
 
@@ -177,7 +177,7 @@ update_docker(){
   require_docker_env
   preflight_docker
 
-  if [ -z "$tag" ] && [ "${ARTEX_NONINTERACTIVE:-0}" != "1" ]; then
+  if [ -z "$tag" ] && [ "${JINGZHE_NONINTERACTIVE:-0}" != "1" ]; then
     tag="$(ask_l '目标镜像 tag（回车沿用 .env / latest；如 v0.3.35）' 'Target image tag (Enter to keep .env / latest; e.g. v0.3.35)' '')"
   fi
 
@@ -196,8 +196,8 @@ update_docker(){
   ok_l "升级完成 → http://localhost:8787" "Upgrade complete -> http://localhost:8787"
   info_l "如需回滚到升级前状态：./update.sh --rollback ${snap_id}" \
          "To roll back to the previous state: ./update.sh --rollback ${snap_id}"
-  info_l "查看日志：docker compose -f ${COMPOSE_FILE} logs -f artex" \
-         "View logs: docker compose -f ${COMPOSE_FILE} logs -f artex"
+  info_l "查看日志：docker compose -f ${COMPOSE_FILE} logs -f jingzhe" \
+         "View logs: docker compose -f ${COMPOSE_FILE} logs -f jingzhe"
 }
 
 # ── ④ 回滚到历史部署快照 ────────────────────────────────────────────────
@@ -217,7 +217,7 @@ interactive_rollback(){
   local snap_dir="${DEPLOY_SNAP_DIR}/${snap_id}"
   [ -f "${snap_dir}/meta.env" ] || die_l "快照不存在：${snap_id}" "Snapshot not found: ${snap_id}"
 
-  if [ "$restore_db" != "1" ] && [ "$(env_get HAS_PG_DUMP "${snap_dir}/meta.env")" = "1" ] && [ "${ARTEX_NONINTERACTIVE:-0}" != "1" ]; then
+  if [ "$restore_db" != "1" ] && [ "$(env_get HAS_PG_DUMP "${snap_dir}/meta.env")" = "1" ] && [ "${JINGZHE_NONINTERACTIVE:-0}" != "1" ]; then
     warn_l "当前版本与上一版本数据库结构前向/后向兼容，通常无需覆盖数据库。" \
            "The database schema is forward/backward compatible; restoring the DB dump is usually unnecessary."
     if is_yes "$(ask_l '是否同时用快照中的 postgres.sql.gz 覆盖恢复数据库? (y/n)' 'Also overwrite and restore the database from snapshot postgres.sql.gz? (y/n)' n)"; then
@@ -236,10 +236,10 @@ update_local(){
                                "config.json not found -- run ./install.sh for initial setup"
   ok "Go: $(go version)"
 
-  if [ -x ./artex ]; then
-    cp ./artex ./artex.old
-    ok_l "已备份当前二进制 → ./artex.old（如需回滚可执行 mv ./artex.old ./artex 后重启）" \
-         "Backed up current binary -> ./artex.old (to roll back: mv ./artex.old ./artex and restart)"
+  if [ -x ./jingzhe ]; then
+    cp ./jingzhe ./jingzhe.old
+    ok_l "已备份当前二进制 → ./jingzhe.old（如需回滚可执行 mv ./jingzhe.old ./jingzhe 后重启）" \
+         "Backed up current binary -> ./jingzhe.old (to roll back: mv ./jingzhe.old ./jingzhe and restart)"
   fi
 
   if command -v npm >/dev/null 2>&1; then
@@ -247,19 +247,19 @@ update_local(){
     ( cd web && npm ci && npm run build:static )
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info_l "重新编译内嵌单二进制…" "Rebuilding embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o jingzhe ./cmd/jingzhe
   else
     warn_l "未检测到 npm：编译**不内嵌前端**的后端（前端需另跑 npm run dev）" \
            "npm not found: building backend WITHOUT embedded frontend (run npm run dev separately)"
-    CGO_ENABLED=0 go build -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -o jingzhe ./cmd/jingzhe
   fi
-  ok_l "编译完成 → ./artex" "Build complete -> ./artex"
-  warn_l "请重启正在运行的 artex 进程以生效（重启时会自动迁移 schema）" \
-         "Please restart the running artex process to take effect (schema migrates automatically on startup)"
+  ok_l "编译完成 → ./jingzhe" "Build complete -> ./jingzhe"
+  warn_l "请重启正在运行的 jingzhe 进程以生效（重启时会自动迁移 schema）" \
+         "Please restart the running jingzhe process to take effect (schema migrates automatically on startup)"
 }
 
 usage(){
-  if [ "$ARTEX_SCRIPT_LANG" = "zh" ]; then
+  if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
     cat <<'USAGE'
 用法: ./update.sh [动作] [选项]
 
@@ -321,9 +321,9 @@ while [ "$#" -gt 0 ]; do
     --tag)            shift; [ "$#" -gt 0 ] || die_l "--tag 需要参数" "--tag requires a value"; OPT_TAG="$1" ;;
     --restore-db)     OPT_RESTORE_DB=1 ;;
     --no-db-backup)   OPT_SKIP_DB=1 ;;
-    --skip-pull)      export ARTEX_SKIP_PULL=1 ;;
-    --skip-git-pull)  export ARTEX_SKIP_GIT_PULL=1 ;;
-    -y|--yes)         export ARTEX_NONINTERACTIVE=1 ;;
+    --skip-pull)      export JINGZHE_SKIP_PULL=1 ;;
+    --skip-git-pull)  export JINGZHE_SKIP_GIT_PULL=1 ;;
+    -y|--yes)         export JINGZHE_NONINTERACTIVE=1 ;;
     -h|--help)        usage; exit 0 ;;
     *)                die_l "未知参数：$1（使用 --help 查看帮助）" "Unknown option: $1 (use --help for usage)" ;;
   esac
@@ -352,7 +352,7 @@ case "$ACTION" in
 esac
 
 echo "=========================================="
-echo "$(msg '  ARTEX 升级与回滚' '  ARTEX Upgrade & Rollback')"
+echo "$(msg '  Jingzhe 升级与回滚' '  Jingzhe Upgrade & Rollback')"
 echo "$(msg '  1) Docker 升级（自动创建回滚快照）' '  1) Docker upgrade (auto-creates rollback snapshot)')"
 echo "$(msg '  2) 回滚到历史部署快照' '  2) Roll back to a previous snapshot')"
 echo "$(msg '  3) 本地更新（Go 重新编译）' '  3) Local update (rebuild with Go)')"
