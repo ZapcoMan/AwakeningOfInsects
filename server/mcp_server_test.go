@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/mcphttp"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/mcphttp"
 	"golang.org/x/crypto/bcrypt"
 )
 
