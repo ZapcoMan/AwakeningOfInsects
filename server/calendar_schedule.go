@@ -7,8 +7,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/your-org/jingzhe/agent"
+	"github.com/your-org/jingzhe/db"
 )
 
 type scheduleWindow struct {
