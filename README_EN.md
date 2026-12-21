@@ -114,7 +114,7 @@ The release workflow directly calls `demo.yml` because releases created with `GI
 ### Option 1: One-Click Install Script (Recommended)
 
 ```bash
-git clone https://github.com/awakeningofinsects/awakeningofinsects.git
+git clone https://github.com/ZapcoMan/AwakeningOfInsects.git
 cd 惊蛰
 ./install.sh
 ```
@@ -134,14 +134,14 @@ Once started, open **http://localhost:8787** (first visit redirects to `/setup` 
 ### Option 2: Docker Compose (Manual)
 
 ```bash
-git clone https://github.com/awakeningofinsects/awakeningofinsects.git
+git clone https://github.com/ZapcoMan/AwakeningOfInsects.git
 cd 惊蛰
 cp .env.example .env          # Set POSTGRES_PASSWORD, AWAKENINGOFINSECTS_HOST_DATA_DIR, AWAKENINGOFINSECTS_GATEWAY_TOKEN
 docker compose up -d          # Starts postgres + docker-socket-proxy + awakeningofinsects + awakeningofinsects-gateway
 # → http://localhost:8787
 ```
 
-All images support `linux/amd64` and `linux/arm64`: `awakeningofinsects/awakeningofinsects:<tag>` + `awakeningofinsects/awakeningofinsects-gateway:<tag>` + `awakeningofinsects/awakeningofinsects-sandbox:<tag>` (default `latest`).
+All images support `linux/amd64` and `linux/arm64`: `zapcoman/awakeningofinsects:<tag>` + `zapcoman/awakeningofinsects-gateway:<tag>` + `zapcoman/awakeningofinsects-sandbox:<tag>` (default `latest`).
 
 #### Memory & Process Protection
 
@@ -154,7 +154,7 @@ Remote MCP servers can use `http` (Streamable HTTP) or `sse` (legacy SSE) in Sys
 
 ### Option 3: Prebuilt Binaries (Releases)
 
-Download the archive for your platform from [Releases](https://github.com/awakeningofinsects/awakeningofinsects/releases). Extracting gives `awakeningofinsects` + `start.sh` (`start.bat` on Windows) + `skills/` + `config.example.json`. Choose `linux-arm64` for Linux ARM64 (including ARM64 Kali) or `linux-amd64` for x86_64:
+Download the archive for your platform from [Releases](https://github.com/ZapcoMan/AwakeningOfInsects/releases). Extracting gives `awakeningofinsects` + `start.sh` (`start.bat` on Windows) + `skills/` + `config.example.json`. Choose `linux-arm64` for Linux ARM64 (including ARM64 Kali) or `linux-amd64` for x86_64:
 
 ```bash
 cp config.example.json config.json   # Configure database connection
@@ -216,7 +216,7 @@ Under **System Settings → System & Account → Backup & Migration**:
 
 Open **System Settings** (`/system/settings`) and use the **Version and Updates** card to check and install updates without logging into the server.
 
-Builds from this repository check the latest stable GitHub Release on `awakeningofinsects/awakeningofinsects`, skipping drafts and pre-releases. Legacy upstream builds point to the original repository, so the first switch requires manually installing a build from this repository; subsequent higher semver releases can be upgraded directly in the UI. Pushing to `main` or pushing a tag without publishing a GitHub Release does not produce an installable update.
+Builds from this repository check the latest stable GitHub Release on `ZapcoMan/AwakeningOfInsects`, skipping drafts and pre-releases. Legacy upstream builds point to the original repository, so the first switch requires manually installing a build from this repository; subsequent higher semver releases can be upgraded directly in the UI. Pushing to `main` or pushing a tag without publishing a GitHub Release does not produce an installable update.
 
 Clicking **Update** downloads the platform package → verifies `SHA256SUMS` → smoke-tests the new binary with `-h` → stages `awakeningofinsects.new` → exits so `start.sh` / `start.bat` restarts and swaps the binary. The UI automatically waits for the new version and refreshes.
 
@@ -262,7 +262,7 @@ curl --fail http://127.0.0.1:8787/api/health
 docker compose logs --tail=50 awakeningofinsects
 ```
 
-Keep the original deployment directory and Compose project name so `./data`, `./skills`, and the PostgreSQL volume remain attached. After migration, 惊蛰 checks `awakeningofinsects/awakeningofinsects` for online updates.
+Keep the original deployment directory and Compose project name so `./data`, `./skills`, and the PostgreSQL volume remain attached. After migration, 惊蛰 checks `ZapcoMan/AwakeningOfInsects` for online updates.
 
 For an initial binary-only migration of an existing ARM64 container (e.g. `awakeningofinsects-awakeningofinsects-1`), verify the downloaded zip against `SHA256SUMS`, back up `/app/awakeningofinsects`, and replace it:
 
@@ -308,13 +308,13 @@ Before every upgrade, the script automatically creates a rollback snapshot under
 ```bash
 cd 惊蛰
 git pull                       # Update compose / scripts (optional)
-docker compose pull && docker pull "${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-awakeningofinsects/awakeningofinsects-sandbox:latest}"
+docker compose pull && docker pull "${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-zapcoman/awakeningofinsects-sandbox:latest}"
 docker compose up -d --remove-orphans
 ```
 
 ### Option 4: Prebuilt Binaries (Releases)
 
-Download the new zip from [Releases](https://github.com/awakeningofinsects/awakeningofinsects/releases), stop the running process, overwrite `awakeningofinsects` and `skills/` (keeping `config.json` and `data/`), and restart:
+Download the new zip from [Releases](https://github.com/ZapcoMan/AwakeningOfInsects/releases), stop the running process, overwrite `awakeningofinsects` and `skills/` (keeping `config.json` and `data/`), and restart:
 
 ```bash
 cp -r <extracted-dir>/skills ./ && cp <extracted-dir>/awakeningofinsects ./
