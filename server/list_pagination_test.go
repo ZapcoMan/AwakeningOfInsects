@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 func TestParseListPageParams(t *testing.T) {
