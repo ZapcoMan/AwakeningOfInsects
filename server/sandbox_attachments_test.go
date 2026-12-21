@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/sandbox"
+	"github.com/your-org/jingzhe/internal/sandbox"
 )
 
 func TestTransferDraftAndSessionAttachmentsToTask(t *testing.T) {
