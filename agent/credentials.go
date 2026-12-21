@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/your-org/jingzhe/db"
 	"github.com/Autumn-27/norma/llm"
 )
 
