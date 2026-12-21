@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // ---------- P3 agent triggers (仅自定义 agent) ----------
