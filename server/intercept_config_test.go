@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
 	"modernc.org/sqlite"
 )
 
