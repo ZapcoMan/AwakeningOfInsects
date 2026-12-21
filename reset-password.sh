@@ -8,15 +8,15 @@
 #
 # 两种部署：
 #   local （默认）—— 宿主机直接用 psql 连数据库。连接信息按以下优先级获取：
-#                    命令行参数 > --dsn/$JINGZHE_PG_DSN > config.json 的 database.*
+#                    命令行参数 > --dsn/$AWAKENINGOFINSECTS_PG_DSN > config.json 的 database.*
 #   docker        —— 通过 `docker compose exec`（或 `docker exec`）在 postgres
 #                    容器内执行 psql（compose 默认不对宿主暴露 5432，故走容器内）。
 #
 # 用法示例：
 #   ./reset-password.sh                          # 本地，自动读 config.json/环境，交互输入新密码
 #   ./reset-password.sh -p 'NewPass!'            # 本地，直接给定新密码
-#   ./reset-password.sh --dsn postgres://u:p@h:5432/jingzhe
-#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d jingzhe
+#   ./reset-password.sh --dsn postgres://u:p@h:5432/awakeningofinsects
+#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d awakeningofinsects
 #   ./reset-password.sh -m docker                # docker 部署（读 .env 的 POSTGRES_*）
 #   ./reset-password.sh -m docker -c pg容器名 --exec docker
 #
@@ -42,11 +42,11 @@ if [ -f "${SCRIPT_DIR}/scripts/deploy-lib.sh" ]; then
   # shellcheck source=scripts/deploy-lib.sh
   . "${SCRIPT_DIR}/scripts/deploy-lib.sh"
 else
-  JINGZHE_SCRIPT_LANG="en"
-  case "$(printf '%s' "${JINGZHE_LANG:-${TZ:-}}" | tr '[:upper:]' '[:lower:]')" in
-    zh*|*shanghai*|*chongqing*|*urumqi*|*hong_kong*|*macau*|*taipei*|prc|roc|cst-8*) JINGZHE_SCRIPT_LANG="zh" ;;
+  AWAKENINGOFINSECTS_SCRIPT_LANG="en"
+  case "$(printf '%s' "${AWAKENINGOFINSECTS_LANG:-${TZ:-}}" | tr '[:upper:]' '[:lower:]')" in
+    zh*|*shanghai*|*chongqing*|*urumqi*|*hong_kong*|*macau*|*taipei*|prc|roc|cst-8*) AWAKENINGOFINSECTS_SCRIPT_LANG="zh" ;;
   esac
-  msg() { if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+  msg() { if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 fi
 
 die() { echo "$(msg "错误：$*" "Error: $*")" >&2; exit 1; }
@@ -55,7 +55,7 @@ die_l() { die "$(msg "$1" "$2")"; }
 info_l() { info "$(msg "$1" "$2")"; }
 
 usage() {
-  if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
+  if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then
     sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
   else
     cat <<'USAGE'
@@ -67,14 +67,14 @@ under settings key auth.password_hash. This script uses PostgreSQL pgcrypto
 to generate a bcrypt hash compatible with golang.org/x/crypto/bcrypt.
 
 Modes:
-  local (default) -- Connect via local psql (CLI args > --dsn/$JINGZHE_PG_DSN > config.json)
+  local (default) -- Connect via local psql (CLI args > --dsn/$AWAKENINGOFINSECTS_PG_DSN > config.json)
   docker          -- Run psql inside the postgres container via docker compose exec / docker exec
 
 Examples:
   ./reset-password.sh
   ./reset-password.sh -p 'NewPass!'
-  ./reset-password.sh --dsn postgres://u:p@h:5432/jingzhe
-  ./reset-password.sh -H 127.0.0.1 -P 5433 -U jingzhe -W pass -d jingzhe
+  ./reset-password.sh --dsn postgres://u:p@h:5432/awakeningofinsects
+  ./reset-password.sh -H 127.0.0.1 -P 5433 -U awakeningofinsects -W pass -d awakeningofinsects
   ./reset-password.sh -m docker
   ./reset-password.sh -m docker -c pg-container --exec docker
 =============================================================================
@@ -152,7 +152,7 @@ apply_config_fields() {
 
 # ---- 自动判定模式 ---------------------------------------------------------
 if [[ -z "$MODE" ]]; then
-  if [[ -n "$DSN$HOST$USER$DBNAME" || -n "${JINGZHE_PG_DSN:-}" || -f "${CONFIG:-config.json}" ]]; then
+  if [[ -n "$DSN$HOST$USER$DBNAME" || -n "${AWAKENINGOFINSECTS_PG_DSN:-}" || -f "${CONFIG:-config.json}" ]]; then
     MODE="local"
   elif command -v docker >/dev/null 2>&1 && [[ -f docker-compose.yml ]]; then
     MODE="docker"
@@ -172,13 +172,13 @@ fi
 [[ -n "$NEWPASS" ]] || die_l "密码不能为空" "Password cannot be empty"
 
 # 通过环境变量把密码交给 psql（\getenv 读取，不进入 argv/ps）
-export JINGZHE_RESET_NEWPASS="$NEWPASS"
+export AWAKENINGOFINSECTS_RESET_NEWPASS="$NEWPASS"
 
 # 库内生成 bcrypt 并 upsert；密码用 :'newpw' 自动转义。CREATE EXTENSION 幂等，
 # 若数据库角色无建扩展权限会在此报错（提示见下方 run 的失败分支）。
 SQL=$(cat <<SQL
 \\set ON_ERROR_STOP on
-\\getenv newpw JINGZHE_RESET_NEWPASS
+\\getenv newpw AWAKENINGOFINSECTS_RESET_NEWPASS
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 INSERT INTO settings(key, value)
 VALUES ('$PASS_KEY', crypt(:'newpw', gen_salt('bf', $BCRYPT_COST)))
@@ -188,9 +188,9 @@ SQL
 
 # ---- 执行 -----------------------------------------------------------------
 if [[ "$MODE" == "local" ]]; then
-  # 连接信息优先级：命令行 > --dsn/$JINGZHE_PG_DSN > config.json
+  # 连接信息优先级：命令行 > --dsn/$AWAKENINGOFINSECTS_PG_DSN > config.json
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
-    [[ -n "${JINGZHE_PG_DSN:-}" ]] && DSN="$JINGZHE_PG_DSN"
+    [[ -n "${AWAKENINGOFINSECTS_PG_DSN:-}" ]] && DSN="$AWAKENINGOFINSECTS_PG_DSN"
   fi
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
     cfg="${CONFIG:-config.json}"
@@ -241,13 +241,13 @@ else
     fi
   fi
 
-  # 容器内的 psql 凭据：优先命令行，其次 .env 的 POSTGRES_*，再退回 compose 默认(jingzhe)
+  # 容器内的 psql 凭据：优先命令行，其次 .env 的 POSTGRES_*，再退回 compose 默认(awakeningofinsects)
   if [[ -f .env ]]; then
     # shellcheck disable=SC1091
     set -a; . ./.env; set +a
   fi
-  DUSER="${USER:-${POSTGRES_USER:-jingzhe}}"
-  DNAME="${DBNAME:-${POSTGRES_DB:-jingzhe}}"
+  DUSER="${USER:-${POSTGRES_USER:-awakeningofinsects}}"
+  DNAME="${DBNAME:-${POSTGRES_DB:-awakeningofinsects}}"
   [[ -n "$DBPASS" ]] && export PGPASSWORD="$DBPASS"
   [[ -z "${PGPASSWORD:-}" && -n "${POSTGRES_PASSWORD:-}" ]] && export PGPASSWORD="$POSTGRES_PASSWORD"
 
@@ -260,10 +260,10 @@ else
   # -e 只带名字不带值 → 从当前环境继承，密码不出现在 docker 命令 argv 里。
   declare -a EXEC_CMD
   if [[ "$EXEC_KIND" == "compose" ]]; then
-    EXEC_CMD=(docker compose exec -T -e JINGZHE_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
+    EXEC_CMD=(docker compose exec -T -e AWAKENINGOFINSECTS_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
               psql -U "$DUSER" -d "$DNAME" -v ON_ERROR_STOP=1 -q)
   else
-    EXEC_CMD=(docker exec -i -e JINGZHE_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
+    EXEC_CMD=(docker exec -i -e AWAKENINGOFINSECTS_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
               psql -U "$DUSER" -d "$DNAME" -v ON_ERROR_STOP=1 -q)
   fi
 
@@ -273,5 +273,5 @@ else
   fi
 fi
 
-unset JINGZHE_RESET_NEWPASS
+unset AWAKENINGOFINSECTS_RESET_NEWPASS
 echo "$(msg '✓ 已重置 惊蛰 管理员密码。请用用户名 惊蛰 + 新密码登录（无需重启服务）。' '✓ 惊蛰 admin password reset. Log in with username 惊蛰 and the new password (no restart needed).')"
