@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/intercept"
 )
 
 // #294: a script captured from the sandbox /workspace mapping is complete
