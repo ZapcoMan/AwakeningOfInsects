@@ -441,8 +441,8 @@ export default function SandboxPage() {
             </CardTitle>
             <CardDescription>
               {L(
-                "页面内「一键更新」仅替换容器内的 jingzhe 主控程序，不会自动拉起 docker-socket-proxy、jingzhe-gateway 透明网关与独立沙箱容器。请在宿主机原部署目录执行以下命令完成切换：",
-                "In-app updates only replace the jingzhe binary inside the container and cannot start docker-socket-proxy, jingzhe-gateway, or isolated sandbox containers. Run the following commands on the host in your deployment directory to switch:",
+                "页面内「一键更新」仅替换容器内的 awakeningofinsects 主控程序，不会自动拉起 docker-socket-proxy、awakeningofinsects-gateway 透明网关与独立沙箱容器。请在宿主机原部署目录执行以下命令完成切换：",
+                "In-app updates only replace the awakeningofinsects binary inside the container and cannot start docker-socket-proxy, awakeningofinsects-gateway, or isolated sandbox containers. Run the following commands on the host in your deployment directory to switch:",
               )}
             </CardDescription>
           </CardHeader>
@@ -506,8 +506,8 @@ export default function SandboxPage() {
 
             <p className="text-muted-foreground text-xs leading-relaxed">
               {L(
-                "升级会保留原有 PostgreSQL 数据、./data 与 ./skills，并启动 4 个服务容器（postgres、docker-socket-proxy、jingzhe、jingzhe-gateway）。切换后无法回滚但会显著提高运行安全性；完成后刷新本页即可进入 Docker 沙箱模式。",
-                "Preserves PostgreSQL data, ./data, and ./skills, and starts 4 services (postgres, docker-socket-proxy, jingzhe, jingzhe-gateway). This switch is irreversible but significantly improves isolation security; refresh this page after upgrading.",
+                "升级会保留原有 PostgreSQL 数据、./data 与 ./skills，并启动 4 个服务容器（postgres、docker-socket-proxy、awakeningofinsects、awakeningofinsects-gateway）。切换后无法回滚但会显著提高运行安全性；完成后刷新本页即可进入 Docker 沙箱模式。",
+                "Preserves PostgreSQL data, ./data, and ./skills, and starts 4 services (postgres, docker-socket-proxy, awakeningofinsects, awakeningofinsects-gateway). This switch is irreversible but significantly improves isolation security; refresh this page after upgrading.",
               )}
             </p>
           </CardContent>
@@ -913,7 +913,7 @@ export default function SandboxPage() {
                         formDirtyRef.current = true;
                         setImage(e.target.value);
                       }}
-                      placeholder="jingzhe/jingzhe-sandbox:latest"
+                      placeholder="awakeningofinsects/awakeningofinsects-sandbox:latest"
                     />
                   </div>
                   <div className="space-y-1">
