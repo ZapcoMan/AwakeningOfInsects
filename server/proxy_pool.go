@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 const (
