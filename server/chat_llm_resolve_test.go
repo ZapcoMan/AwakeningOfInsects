@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // TestChatUnavailableReasonDistinguishesStates pins the operator-facing message
