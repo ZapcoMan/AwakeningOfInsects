@@ -37,7 +37,7 @@ export function buildHostUpgradeCommands(tag: string) {
     "  mkdir -p scripts",
     "  if [ -f docker-compose.yml ]; then cp docker-compose.yml docker-compose.yml.bak; fi",
     "  for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh; do",
-    `    curl -fsSL "https://raw.githubusercontent.com/your-org/jingzhe/${rawRef}/$f" -o "$f"`,
+    `    curl -fsSL "https://raw.githubusercontent.com/jingzhe/jingzhe/${rawRef}/$f" -o "$f"`,
     "  done",
     "  chmod +x update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh",
     `) && ./update.sh --upgrade --tag ${imageTag} --skip-git-pull`,
