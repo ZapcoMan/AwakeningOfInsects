@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Jingzhe 管理员密码重置脚本
+# 惊蛰 管理员密码重置脚本
 #
-# 登录用户名固定为 Jingzhe；密码以 bcrypt 哈希存放在数据库 settings 表的
+# 登录用户名固定为 惊蛰；密码以 bcrypt 哈希存放在数据库 settings 表的
 # auth.password_hash 键。本脚本连上数据库后，用 pgcrypto 在库内生成 bcrypt 哈希
 # 并写回该键——与后端登录校验（golang.org/x/crypto/bcrypt）完全兼容。
 #
@@ -60,9 +60,9 @@ usage() {
   else
     cat <<'USAGE'
 =============================================================================
-Jingzhe Admin Password Reset Script
+惊蛰 Admin Password Reset Script
 
-The login username is always Jingzhe; the password is stored as a bcrypt hash
+The login username is always 惊蛰; the password is stored as a bcrypt hash
 under settings key auth.password_hash. This script uses PostgreSQL pgcrypto
 to generate a bcrypt hash compatible with golang.org/x/crypto/bcrypt.
 
@@ -164,7 +164,7 @@ info_l "部署模式：$MODE" "Deployment mode: $MODE"
 
 # ---- 采集新密码 -----------------------------------------------------------
 if [[ -z "$NEWPASS" ]]; then
-  read -r -s -p "$(msg '输入新密码（用户名固定为 Jingzhe）：' 'Enter new password (username is Jingzhe): ')" NEWPASS; echo >&2
+  read -r -s -p "$(msg '输入新密码（用户名固定为 惊蛰）：' 'Enter new password (username is 惊蛰): ')" NEWPASS; echo >&2
   [[ -n "$NEWPASS" ]] || die_l "密码不能为空" "Password cannot be empty"
   read -r -s -p "$(msg '再次输入以确认：' 'Confirm new password: ')" NEWPASS2; echo >&2
   [[ "$NEWPASS" == "$NEWPASS2" ]] || die_l "两次输入不一致" "Passwords do not match"
@@ -218,7 +218,7 @@ if [[ "$MODE" == "local" ]]; then
 
   info_l "目标数据库：$target" "Target database: $target"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "$(msg '确认在该库重置 Jingzhe 密码？[y/N] ' 'Reset Jingzhe password in this database? [y/N] ')" ans
+    read -r -p "$(msg '确认在该库重置 惊蛰 密码？[y/N] ' 'Reset 惊蛰 password in this database? [y/N] ')" ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die_l "已取消" "Cancelled"
   fi
 
@@ -253,7 +253,7 @@ else
 
   info_l "目标：容器 $CONTAINER 内 psql -U $DUSER -d $DNAME（exec=$EXEC_KIND）" "Target: psql -U $DUSER -d $DNAME inside container $CONTAINER (exec=$EXEC_KIND)"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "$(msg '确认在该容器数据库重置 Jingzhe 密码？[y/N] ' 'Reset Jingzhe password in this container database? [y/N] ')" ans
+    read -r -p "$(msg '确认在该容器数据库重置 惊蛰 密码？[y/N] ' 'Reset 惊蛰 password in this container database? [y/N] ')" ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die_l "已取消" "Cancelled"
   fi
 
@@ -274,4 +274,4 @@ else
 fi
 
 unset JINGZHE_RESET_NEWPASS
-echo "$(msg '✓ 已重置 Jingzhe 管理员密码。请用用户名 Jingzhe + 新密码登录（无需重启服务）。' '✓ Jingzhe admin password reset. Log in with username Jingzhe and the new password (no restart needed).')"
+echo "$(msg '✓ 已重置 惊蛰 管理员密码。请用用户名 惊蛰 + 新密码登录（无需重启服务）。' '✓ 惊蛰 admin password reset. Log in with username 惊蛰 and the new password (no restart needed).')"
