@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/httpidentity"
+	"github.com/jingzhe/jingzhe/internal/httpidentity"
 )
 
 const (
