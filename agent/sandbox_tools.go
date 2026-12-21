@@ -160,7 +160,7 @@ func (s *sandboxFileTool) rewriteResult(res actool.Result) actool.Result {
 	return res
 }
 
-// sandboxDisallowedTools lists SDK-injected tools that execute in the Jingzhe
+// sandboxDisallowedTools lists SDK-injected tools that execute in the 惊蛰
 // control-plane process instead of the per-task sandbox container. With Docker
 // sandboxing on they would hand the agent a shell next to jwt.key, the PG DSN
 // and the docker-proxy token, so they are denied by policy (the deny stage runs
