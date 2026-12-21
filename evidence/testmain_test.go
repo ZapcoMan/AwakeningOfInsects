@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // Initialize an explicitly configured fresh database before taking the same
