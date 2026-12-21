@@ -92,15 +92,20 @@ func signJWT(key []byte) (string, error) {
 	}).SignedString(key)
 }
 
-// verifyJWT returns true when tokenStr is a valid, non-expired HS256 token.
+// verifyJWT returns true when tokenStr is a valid, non-expired HS256 session token.
+// 两步验证挑战令牌带有 audience，不能被当成正式会话令牌使用（反之亦然）。
 func verifyJWT(tokenStr string, key []byte) bool {
-	t, err := jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) {
+	if strings.TrimSpace(tokenStr) == "" {
+		return false
+	}
+	claims := &jwt.RegisteredClaims{}
+	t, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (any, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method")
 		}
 		return key, nil
 	})
-	return err == nil && t.Valid
+	return err == nil && t.Valid && len(claims.Audience) == 0
 }
 
 // extractToken reads the JWT from Authorization: Bearer header,
@@ -198,6 +203,7 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 		writeProductError(w, 403, "password_already_set", "密码已设置", nil)
 		return
 	}
+	s.recordAuthAudit(r, "password_init", "惊蛰", true, "")
 	tok, err := signJWT(s.jwtKey)
 	if err != nil {
 		writeProductError(w, 500, "token_failed", "token 生成失败", nil)
@@ -245,6 +251,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.OldPassword)); err != nil {
+		s.recordAuthAudit(r, "password_change", "惊蛰", false, "invalid_password")
 		writeProductError(w, 401, "current_password_incorrect", "当前密码错误", nil)
 		return
 	}
@@ -257,10 +264,13 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		writeProductError(w, 500, "save_failed", "保存失败: "+err.Error(), nil)
 		return
 	}
+	s.recordAuthAudit(r, "password_change", "惊蛰", true, "")
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 
 // POST /api/auth/login — validates username/password and returns a JWT.
+// 连续失败会按客户端限速锁定；启用两步验证时先返回 5 分钟有效的挑战令牌，
+// 由 /api/auth/login/2fa 校验动态码/恢复码后再签发正式会话 token。
 func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 	pg := s.pg(w)
 	if pg == nil {
@@ -274,8 +284,24 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		writeProductError(w, 400, "invalid_request", "请求格式错误", nil)
 		return
 	}
-	if req.Username != "惊蛰" {
+	ip := loginClientIP(r)
+	limiter := s.loginLimiter()
+	if ok, retry := limiter.allowed(ip, time.Now()); !ok {
+		s.recordAuthAudit(r, "login", req.Username, false, "rate_limited")
+		writeLoginLocked(w, retry)
+		return
+	}
+	fail := func(detail string) {
+		locked, retry := limiter.recordFailure(ip, time.Now())
+		s.recordAuthAudit(r, "login", req.Username, false, detail)
+		if locked {
+			writeLoginLocked(w, retry)
+			return
+		}
 		writeProductError(w, 401, "invalid_credentials", "用户名或密码错误", nil)
+	}
+	if req.Username != "惊蛰" {
+		fail("invalid_credentials")
 		return
 	}
 	hash, ok, err := pg.GetSetting(authPassKey)
@@ -288,7 +314,27 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password)); err != nil {
-		writeProductError(w, 401, "invalid_credentials", "用户名或密码错误", nil)
+		fail("invalid_credentials")
+		return
+	}
+	totpEnabled, _, err := pg.GetSetting(authTOTPEnabledKey)
+	if err != nil {
+		writeProductError(w, 503, "data_unavailable", errDataSourceUnavailable, nil)
+		return
+	}
+	totpSecret, _, err := pg.GetSetting(authTOTPSecretKey)
+	if err != nil {
+		writeProductError(w, 503, "data_unavailable", errDataSourceUnavailable, nil)
+		return
+	}
+	if totpEnabled == "1" && totpSecret != "" {
+		challenge, err := signTwoFAChallenge(s.jwtKey)
+		if err != nil {
+			writeProductError(w, 500, "token_failed", "token 生成失败", nil)
+			return
+		}
+		s.recordAuthAudit(r, "login", "惊蛰", true, "totp_required")
+		writeJSON(w, 200, map[string]any{"totp_required": true, "challenge": challenge})
 		return
 	}
 	tok, err := signJWT(s.jwtKey)
@@ -296,6 +342,8 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		writeProductError(w, 500, "token_failed", "token 生成失败", nil)
 		return
 	}
+	limiter.reset(ip)
+	s.recordAuthAudit(r, "login", "惊蛰", true, "")
 	writeJSON(w, 200, map[string]any{"token": tok})
 }
 
