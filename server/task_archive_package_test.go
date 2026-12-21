@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	pgdb "github.com/jingzhe/jingzhe/db"
+	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
 	"github.com/klauspost/compress/zstd"
 )
 
@@ -137,7 +137,7 @@ func TestTaskArchivePackageSkipsUnixSocket(t *testing.T) {
 	if info, err := os.Stat("/tmp"); err == nil && info.IsDir() {
 		tempBase = "/tmp"
 	}
-	dataDir, err := os.MkdirTemp(tempBase, "jingzhe-sock-")
+	dataDir, err := os.MkdirTemp(tempBase, "awakeningofinsects-sock-")
 	if err != nil {
 		t.Fatal(err)
 	}
