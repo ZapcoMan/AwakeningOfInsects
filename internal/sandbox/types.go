@@ -34,7 +34,7 @@ const (
 const ContainerWorkDir = "/workspace"
 
 // ContainerCACertPath is where the recording MITM proxy CA cert is mounted read-only.
-const ContainerCACertPath = "/etc/jingzhe/ca.crt"
+const ContainerCACertPath = "/etc/awakeningofinsects/ca.crt"
 
 // ContainerSystemCABundlePath is where the merged system + 惊蛰 MITM CA bundle
 // is mounted read-only so static Go binaries and system TLS libraries trust the
@@ -97,34 +97,34 @@ type RuntimeOverrides struct {
 
 // ConfigFromEnv builds a Config from environment variables with safe defaults.
 func ConfigFromEnv(dataDir, caCertPath string) Config {
-	mode := Mode(strings.ToLower(strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_MODE"))))
+	mode := Mode(strings.ToLower(strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_MODE"))))
 	if mode != ModeDocker {
 		mode = ModeLocal
 	}
-	dockerHost := strings.TrimSpace(os.Getenv("JINGZHE_DOCKER_HOST"))
+	dockerHost := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_DOCKER_HOST"))
 	if dockerHost == "" {
 		dockerHost = strings.TrimSpace(os.Getenv("DOCKER_HOST"))
 	}
 	if dockerHost == "" {
 		dockerHost = "unix:///var/run/docker.sock"
 	}
-	hostDataDir := strings.TrimSpace(os.Getenv("JINGZHE_HOST_DATA_DIR"))
+	hostDataDir := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_HOST_DATA_DIR"))
 	if hostDataDir == "" {
 		hostDataDir = dataDir
 	}
-	image := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_IMAGE"))
+	image := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_IMAGE"))
 	if image == "" {
-		image = "jingzhe/jingzhe-sandbox:latest"
+		image = "awakeningofinsects/awakeningofinsects-sandbox:latest"
 	}
-	network := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_NETWORK"))
+	network := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_NETWORK"))
 	if network == "" {
-		network = "jingzhe-sandbox"
+		network = "awakeningofinsects-sandbox"
 	}
-	user := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_USER"))
+	user := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_USER"))
 	if user == "" {
 		user = "1000:1000"
 	}
-	instanceID := strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_INSTANCE"))
+	instanceID := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_INSTANCE"))
 	if instanceID == "" {
 		sum := sha256.Sum256([]byte(filepath.Clean(hostDataDir)))
 		instanceID = hex.EncodeToString(sum[:4])
@@ -132,25 +132,25 @@ func ConfigFromEnv(dataDir, caCertPath string) Config {
 	return Config{
 		Mode:               mode,
 		DockerHost:         dockerHost,
-		DockerToken:        strings.TrimSpace(os.Getenv("JINGZHE_DOCKER_PROXY_TOKEN")),
+		DockerToken:        strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN")),
 		Image:              image,
 		Network:            network,
-		Runtime:            strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_RUNTIME")),
+		Runtime:            strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_RUNTIME")),
 		DataDir:            filepath.Clean(dataDir),
 		HostDataDir:        filepath.Clean(hostDataDir),
-		ProxyURL:           strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_PROXY_URL")),
+		ProxyURL:           strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_PROXY_URL")),
 		CACertPath:         strings.TrimSpace(caCertPath),
-		TransparentGateway: envBool("JINGZHE_SANDBOX_TRANSPARENT", true),
-		GatewayDNSIP:       strings.TrimSpace(os.Getenv("JINGZHE_SANDBOX_DNS")),
-		MemoryMB:           envInt("JINGZHE_SANDBOX_MEMORY_MB", 2048, 256),
-		CPUs:               envFloat("JINGZHE_SANDBOX_CPUS", 2.0, 0.25),
-		PidsLimit:          envInt("JINGZHE_SANDBOX_PIDS_LIMIT", 256, 32),
-		ShmSizeMB:          envInt("JINGZHE_SANDBOX_SHM_MB", 512, 64),
-		TmpSizeMB:          envInt("JINGZHE_SANDBOX_TMP_MB", 512, 64),
+		TransparentGateway: envBool("AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT", true),
+		GatewayDNSIP:       strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_SANDBOX_DNS")),
+		MemoryMB:           envInt("AWAKENINGOFINSECTS_SANDBOX_MEMORY_MB", 2048, 256),
+		CPUs:               envFloat("AWAKENINGOFINSECTS_SANDBOX_CPUS", 2.0, 0.25),
+		PidsLimit:          envInt("AWAKENINGOFINSECTS_SANDBOX_PIDS_LIMIT", 256, 32),
+		ShmSizeMB:          envInt("AWAKENINGOFINSECTS_SANDBOX_SHM_MB", 512, 64),
+		TmpSizeMB:          envInt("AWAKENINGOFINSECTS_SANDBOX_TMP_MB", 512, 64),
 		User:               user,
-		AllowNetRaw:        envBool("JINGZHE_SANDBOX_ALLOW_NET_RAW", true),
-		AutoStopOnComplete: envBool("JINGZHE_SANDBOX_AUTO_STOP", true),
-		SessionIdleMinutes: envInt("JINGZHE_SANDBOX_SESSION_IDLE_MIN", 20, 1),
+		AllowNetRaw:        envBool("AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW", true),
+		AutoStopOnComplete: envBool("AWAKENINGOFINSECTS_SANDBOX_AUTO_STOP", true),
+		SessionIdleMinutes: envInt("AWAKENINGOFINSECTS_SANDBOX_SESSION_IDLE_MIN", 20, 1),
 		InstanceID:         instanceID,
 	}
 }
@@ -314,13 +314,13 @@ func TargetFrom(ctx context.Context) (Target, bool) {
 // ContainerName returns a deterministic, Docker-safe container name for target.
 func (c Config) ContainerName(t Target) string {
 	cleanID := sanitizeToken(t.OwnerID)
-	return fmt.Sprintf("jingzhe-sbx-%s-%s-%s", c.InstanceID, string(t.Scope), cleanID)
+	return fmt.Sprintf("awakeningofinsects-sbx-%s-%s-%s", c.InstanceID, string(t.Scope), cleanID)
 }
 
 // DockerProxyNeedsUpgrade reports whether 惊蛰 is running in Docker sandbox mode
 // against a remote/TCP Docker proxy (e.g. legacy unauthenticated docker-socket-proxy)
-// without JINGZHE_DOCKER_PROXY_TOKEN configured. Once the operator runs host upgrade
-// (./update.sh --upgrade), JINGZHE_DOCKER_PROXY_TOKEN is populated and this returns false.
+// without AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN configured. Once the operator runs host upgrade
+// (./update.sh --upgrade), AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN is populated and this returns false.
 func (c Config) DockerProxyNeedsUpgrade() bool {
 	if c.Mode != ModeDocker || strings.TrimSpace(c.DockerToken) != "" {
 		return false
