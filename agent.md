@@ -42,8 +42,8 @@
 | --- | --- | --- |
 | 展示名（界面、登录页、浏览器标题/描述、版权、提示词、报错与日志、文档） | `ARTEX` / `Artex` | **惊蛰** |
 | 默认登录用户名（前后端、JWT `sub`、登录页预填） | `Jingzhe`（更早为 `artex`） | **惊蛰** |
-| Go 模块路径（全部 import） | `github.com/Autumn-27/artex`（中间占位 `github.com/your-org/jingzhe`） | `github.com/awakeningofinsects/awakeningofinsects` |
-| 仓库 / 镜像 / 自更新仓库 | `Autumn-27/artex` / `ruoji6/artex*` | `awakeningofinsects/awakeningofinsects`、`awakeningofinsects/awakeningofinsects-gateway`、`awakeningofinsects/awakeningofinsects-sandbox`；`selfupdate` 的 `Repo = "awakeningofinsects/awakeningofinsects"` |
+| Go 模块路径（全部 import） | `github.com/Autumn-27/artex`（中间占位 `github.com/your-org/jingzhe`） | `github.com/awakeningofinsects/awakeningofinsects`（后按真实仓库改为 `github.com/ZapcoMan/AwakeningOfInsects`，见 §8） |
+| 仓库 / 镜像 / 自更新仓库 | `Autumn-27/artex` / `ruoji6/artex*` | `awakeningofinsects/awakeningofinsects`、`awakeningofinsects/awakeningofinsects-gateway`、`awakeningofinsects/awakeningofinsects-sandbox`；`selfupdate` 的 `Repo = "awakeningofinsects/awakeningofinsects"`（后按真实仓库对齐为 `ZapcoMan/AwakeningOfInsects` 与 `zapcoman/awakeningofinsects*`，见 §8） |
 | 环境变量前缀 | `ARTEX_` | `AWAKENINGOFINSECTS_` |
 | Cookie / 本地存储键 / 路径 | `artex_*` | `awakeningofinsects_*` |
 | 可执行名与目录 | `cmd/artex`、`cmd/artex-gateway`、`scripts/artex-sandbox-firewall.sh` | `cmd/awakeningofinsects`、`cmd/awakeningofinsects-gateway`、`scripts/awakeningofinsects-sandbox-firewall.sh` |
@@ -96,14 +96,15 @@
   - `traffic` 的 netstack RST 相关用例在当前环境不稳定（重跑仍偶发失败）；
   - `internal/toolguard/kill_tree_test.go` 使用 `syscall.Kill`，在 Windows 下 `go vet` / 测试编译失败（既有问题）。
 - 前端 `web/node_modules` 未安装，未执行 `next build` / 前端测试；`screenshots/` 中旧品牌截图未更新。
-- 残留检查：`grep -ri jingzhe`（排除 `.git`、`.workbuddy`、`node_modules`、`*.miora`）只命中本文件的历史记录；`go.mod` 为 `module github.com/awakeningofinsects/awakeningofinsects`。
+- 残留检查：`grep -ri jingzhe`（排除 `.git`、`.workbuddy`、`node_modules`、`*.miora`）只命中本文件的历史记录；`go.mod` 为 `module github.com/ZapcoMan/AwakeningOfInsects`（§8 起）。
 
 ## 3. 当前工作区状态
 
-- 工作区 1040 个提交均在 HEAD，`git status` 仅 2 个**未跟踪**文件（不是本轮改动产生的，未处理）：
+- 工作区 1277 个提交均在 HEAD（含 §8 的 236 个逐文件提交与本文件更新），`git status` 仅 2 个**未跟踪**文件（不是本轮改动产生的，未处理）：
   - `web/public/logo.miora`
   - `扫描当前项目.miora`
 - 代码短名已全部对齐为 `awakeningofinsects`/`AwakeningOfInsects`，工作区无遗留旧名（除本文件历史记录）。
+- 远程仓库为 `https://github.com/ZapcoMan/AwakeningOfInsects.git`（远程名 `github`，分支 `master`），仓库路径、Go 模块、镜像、自更新源均已按此对齐（§8）。
 - 若曾部署过旧版本：默认登录用户名已由 `Jingzhe` 变为 `惊蛰`；cookie/请求头/env 前缀已从 `jingzhe_*`/`X-Jingzhe-*`/`JINGZHE_*` 变为 `awakeningofinsects_*`/`X-AwakeningOfInsects-*`/`AWAKENINGOFINSECTS_*`，旧部署需重新登录并更新环境变量（可用 `reset-password.sh` 重置密码）。
 - 根目录已改名为 `AwakeningOfInsects`，详见下节。
 
@@ -156,7 +157,7 @@
 - [x] 根目录 `ARTEX` → `AwakeningOfInsects`（§4，2026-12-21 10:00 已完成）
 - [x] 代码内短名从 `jingzhe` 对齐为 `awakeningofinsects`（§7，2026-12-21 10:43 已完成）
 - [ ] 删除遗留的空目录 `E:\Goland\GolandProjects\ARTEX`
-- [ ] 若真实 GitHub 组织/仓库名不是 `awakeningofinsects/awakeningofinsects`，全局替换（逐文件提交）
+- [x] 若真实 GitHub 组织/仓库名不是 `awakeningofinsects/awakeningofinsects`，全局替换（逐文件提交）——实际为 `ZapcoMan/AwakeningOfInsects`，见 §8，已完成
 - [ ] GitHub Actions 仓库变量配置 `AWAKENINGOFINSECTS_DOCKER_IMAGE`
 - [ ] 安装 `web/node_modules` 后跑 `next build`，更新 `screenshots/` 中的界面截图
 - [ ] 修复既有测试问题：`internal/toolguard/kill_tree_test.go` 加 `//go:build unix`；`intercept` 2 个 Windows 路径用例；`traffic` netstack RST 偶发失败；`server/browser_mcp_test.go` 的 `.sh` 在 Windows 无法执行；`internal/dockerproxy` 的 `valid spec should succeed: got 403`（均在短名对齐前的提交上可复现）
@@ -175,3 +176,21 @@
 - 文档同步被替换：`NOTICE.md` 修改记录、`README.md`、`README_EN.md`、`CHANGELOG.md`、`HTTP_USER_AGENT.md` 等中的模块/命令/镜像/环境变量/请求头。上游归属链接（`RuoJi6/ARTEX`、`Autumn-27/ARTEX`）未改动。
 - 对齐后核验：`go build ./...` 通过；`go test ./server -run 'BasicAuth|Gateway|MCP|Backup'` 除 Windows `.sh` 既有失败外通过；`internal/dockerproxy` 的 2 个失败在旧提交 `1867b25` 上同样复现（既有问题）；全仓库除本文件历史记录外无 `jingzhe` 残留。
 - 注意：HTTP 头源码字面为 `X-AwakeningOfInsects-*`，Go 规范化后线上实际传输为 `X-Awakeningofinsects-*`（HTTP 头大小写不敏感，`.Get`/`.Set`/前端 `headers.get` 均按不敏感匹配）；Basic Auth cookie 变为 `awakeningofinsects_basic_auth`，旧 cookie 需重新登录。
+
+## 8. 仓库路径对齐真实远程：`awakeningofinsects/awakeningofinsects` → `ZapcoMan/AwakeningOfInsects`（2026-12-21 11:36–11:50）
+
+用户告知远程仓库为 `https://github.com/ZapcoMan/AwakeningOfInsects.git`（远程名 `github`，分支 `master`），此前代码内统一写作 `awakeningofinsects/awakeningofinsects`（占位属主）。用户确认「统一改成 ZapcoMan/AwakeningOfInsects」后执行：
+
+| 类别 | 旧值 | 新值 | 说明 |
+| --- | --- | --- | --- |
+| Go 模块路径与全部 import | `github.com/awakeningofinsects/awakeningofinsects` | `github.com/ZapcoMan/AwakeningOfInsects` | `go.mod` 同步 |
+| GitHub 链接（clone / Releases / Raw / API） | `github.com/awakeningofinsects/awakeningofinsects` 等 | `github.com/ZapcoMan/AwakeningOfInsects` 等 | 含 `raw.githubusercontent.com`、`api.github.com/repos`、部署脚本中的同步地址与测试断言 |
+| 自更新发布源 | `selfupdate.Repo = "awakeningofinsects/awakeningofinsects"` | `selfupdate.Repo = "ZapcoMan/AwakeningOfInsects"` | 含 `selfupdate/github_test.go` 对 API URL 与错误文案的断言 |
+| Docker 镜像（控制面 / 网关 / 沙箱） | `awakeningofinsects/awakeningofinsects*` | `zapcoman/awakeningofinsects*` | **Docker 仓库名强制小写**，不能使用含大写的 `ZapcoMan/AwakeningOfInsects`；含 `.env.example`、`docker-compose.yml`、`Dockerfile.sandbox`、`scripts/deploy-lib.sh`、`scripts/deploy_test.sh`、`internal/sandbox/types.go`、`internal/dockerproxy/proxy_test.go`、前端镜像占位符 |
+| 其余短名标识 | `awakeningofinsects` / `AWAKENINGOFINSECTS` | 不变 | 命令 `awakeningofinsects` / `awakeningofinsects-gateway`、环境变量前缀 `AWAKENINGOFINSECTS_`、cookie/存储键、请求头、容器/网络/TUN 名保持原样 |
+
+- 范围：236 个文件、482 处命中（GitHub 路径 405 处、Docker 镜像 77 处）；上游归属链接（`RuoJi6/ARTEX`、`Autumn-27/ARTEX`）未动。
+- 提交：236 个文件分别 `git add` + `git commit`（`refactor(repo): <path> 仓库与镜像路径对齐为 ZapcoMan/AwakeningOfInsects`），本 `agent.md` 更新单独提交；总提交数 1277。
+- 旧名残留：排除本文件历史记录后，`grep -rI "awakeningofinsects/awakeningofinsects"` 为 0。
+- 验证：`go build ./...` 通过（exit 0）；`go test ./selfupdate -count=1` 通过（2.343s）。
+- 注意：Docker Hub 命名空间按 GitHub 用户名小写取为 `zapcoman`；若实际 Docker Hub 用户名不同，需再改该命名空间。GitHub Actions 变量 `AWAKENINGOFINSECTS_DOCKER_IMAGE` 应配置为 `zapcoman/awakeningofinsects`。本轮提交尚未 `git push`，远程 `github/master` 仍停在 `9c50d80`。
