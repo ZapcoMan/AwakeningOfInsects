@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // pgListCommands returns tool executions (any tool) from the activity table.
