@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 )
 
 func evidenceFixture(t *testing.T) (*Store, db.RecordFindingInput, string) {
 	t.Helper()
-	dsn := os.Getenv("JINGZHE_PG_DSN")
+	dsn := os.Getenv("AWAKENINGOFINSECTS_PG_DSN")
 	if dsn == "" {
-		t.Skip("JINGZHE_PG_DSN is required for evidence integration tests")
+		t.Skip("AWAKENINGOFINSECTS_PG_DSN is required for evidence integration tests")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
