@@ -1,4 +1,4 @@
-// Command jingzhe-gateway runs the dedicated transparent proxy gateway for Jingzhe
+// Command jingzhe-gateway runs the dedicated transparent proxy gateway for 惊蛰
 // sandbox containers (#218 Phase 3). Only this lightweight container holds
 // CAP_NET_ADMIN; sandbox containers remain non-root with CapDrop: ALL.
 //
