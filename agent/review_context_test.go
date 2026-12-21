@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/guard"
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/guard"
+	"github.com/jingzhe/jingzhe/intercept"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/tool"
 )
