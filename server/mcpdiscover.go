@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/mcphttp"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/mcphttp"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
