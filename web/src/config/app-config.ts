@@ -3,11 +3,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ARTEX",
+  name: "惊蛰",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ARTEX.`,
+  copyright: `© ${currentYear}, 惊蛰 (Jingzhe).`,
   meta: {
-    title: "ARTEX — 自主渗透测试控制台",
-    description: "LLM 驱动的自主渗透测试系统控制台",
+    title: "惊蛰 Jingzhe — 自主渗透测试控制台",
+    description: "惊蛰无声，于无声处听惊雷 —— LLM 驱动的自主渗透测试系统控制台",
   },
 };
