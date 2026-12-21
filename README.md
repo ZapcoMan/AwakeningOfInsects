@@ -40,7 +40,7 @@
 - 🕸️ **流量录制与透明网关**：MITM 记录代理（`go-mitmproxy`）+ SQLite FTS5 全文索引，`awakeningofinsects-gateway` 通过 TUN + gVisor netstack 接管沙箱 TCP/UDP/DNS 流量，内置 SSRF guard 与流量归因
 - 📦 **Docker 沙箱隔离**：非 root 沙箱容器、`docker-socket-proxy` 过滤危险 Docker API、cgroup v2 / 进程树资源保护，支持 Linux / macOS / Windows 多平台实现
 - 🧾 **漏洞归并、报告与复测**：Reporter 依据根因与证据自动归并同一漏洞并生成统一报告，支持历史整理、手动复测、复测结论回写状态、证据与归档包
-- 🔐 **安全与访问控制**：JWT 登录与 bcrypt 密码、独立 HTTP Basic Auth 访问验证、MCP 服务端令牌 / 来源白名单 / 调用审计、SSRF 防护、HTTP User-Agent 随机化
+- 🔐 **安全与访问控制**：JWT 登录与 bcrypt 密码、**TOTP 两步验证（含一次性恢复码）**、登录失败限速锁定与登录审计、独立 HTTP Basic Auth 访问验证、MCP 服务端令牌 / 来源白名单 / 调用审计、SSRF 防护、HTTP User-Agent 随机化
 - 🔄 **在线更新与回滚**：从 GitHub Release 校验 `SHA256SUMS`、冒烟测试后暂存换装；启动失败自动回滚；`update.sh` 提供镜像级快照与回滚
 - 💾 **一键备份与迁移**：数据库 + 数据目录 + skills 打包为 `.tar.zst`，恢复时事务替换并校验版本向前兼容
 - 🔌 **开放集成**：对外提供 `/mcp` MCP 服务端，内置 MCP 客户端、skills（`api-recon` / `playwright-cli` / `scopesentry`），支持钉钉 / 飞书 / 企微 / Telegram / 邮件 / Webhook 通知，支持 ScopeSentry 资产同步
@@ -199,7 +199,7 @@ cd web && npm run test:i18n           # 前端 Node 测试
 | 🤖 模型接入 | `llmpool/`、`llmrec/`、`llmhttp/`、`mcphttp/` | 多 LLM profile 熔断轮询、请求录制、MCP 客户端 |
 | 🔔 通知与集成 | `notify/`、`server/notify*.go`、`skills/` | 多渠道通知、SSRF 连接层拦截、技能脚本、ScopeSentry 同步 |
 | 🔄 自更新与备份 | `selfupdate/`、`server/system_backup.go`、`update.sh` | Release 校验更新、失败回滚、`.tar.zst` 备份与恢复 |
-| 🔐 认证与访问控制 | `server/auth.go`、`server/basic_auth.go`、`server/mcp_server*.go` | JWT + bcrypt、HTTP Basic Auth、MCP 令牌 / 白名单 / 审计 |
+| 🔐 认证与访问控制 | `server/auth.go`、`server/auth_2fa.go`、`server/basic_auth.go`、`server/mcp_server*.go` | JWT + bcrypt、TOTP 两步验证与恢复码、登录失败限速锁定、登录审计、HTTP Basic Auth、MCP 令牌 / 白名单 / 审计 |
 | 🖥️ 前端控制台 | `web/src/app/`、`web/src/components/`、`web/src/lib/` | 32 个页面：仪表盘、任务、资产、发现、流量、重放器、日程、对话、系统配置等 |
 
 ---
@@ -233,6 +233,8 @@ cd web && npm run test:i18n           # 前端 Node 测试
 ## 🔐 安全机制
 
 - **JWT 身份认证**：登录签发 JWT，密钥文件保存在工作区外并限制权限；密码使用 **bcrypt** 哈希，校验 8~72 字节。
+- **两步验证（TOTP）**：可在「系统设置 → 安全 → 两步验证」绑定身份验证器（扫码或手动密钥）；启用后登录需要密码 + 6 位动态码，并提供 10 个一次性恢复码（仅显示一次，库中只存 SHA-256 摘要），支持重新生成与关闭。
+- **登录失败限速与审计**：同一来源 15 分钟内连续失败 5 次锁定 15 分钟（HTTP 429 并返回剩余时间），成功登录后清零；登录、两步验证与密码操作写入 `auth_audit_log`（保留最新 5000 条），可在「系统设置 → 安全 → 登录审计」查看。
 - **HTTP Basic Auth 访问验证（可选）**：在入口增加一层独立账号密码验证；密码仅保存 bcrypt 哈希，验证 Cookie HttpOnly 且有效期 12 小时。
 - **MCP 服务端安全**：`/mcp` 仅接受访问令牌，不经过 Basic Auth；支持来源白名单与可信代理、权限范围、企业与任务限额、每小时配额、吊销与调用审计。
 - **SSRF 防护**：默认拦截 loopback、云元数据、链路本地地址等敏感目标；通知投递在连接层拦截内网地址；WebFetch / 代理出口经过统一校验。
