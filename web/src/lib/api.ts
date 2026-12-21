@@ -305,7 +305,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
 // Token is appended as ?token= because SSE can't carry cookies cross-origin.
 // mockReport returns a canned Markdown report for the demo.
 function mockReport(_task?: string): string {
-  return `# Jingzhe 渗透测试报告 — Acme Corp
+  return `# 惊蛰 渗透测试报告 — Acme Corp
 
 ## 概览
 - 范围：acme.com（含 www / admin / api / shop / vpn 子域）
@@ -1366,7 +1366,7 @@ export const api = {
     put<{ enabled: boolean; username: string; password_set: boolean }>("/settings/basic-auth", settings),
   setSettings: (patch: Partial<Settings>) => put<Settings>(`/settings`, patch),
 
-  // ---- MCP 服务端（Jingzhe 对外暴露的 /mcp）：开关、访问令牌、调用审计 ----
+  // ---- MCP 服务端（惊蛰 对外暴露的 /mcp）：开关、访问令牌、调用审计 ----
   mcpServerSettings: () => get<McpServerSettings>("/mcp-server/settings"),
   setMcpServerEnabled: (enabled: boolean) => put<McpServerSettings>("/mcp-server/settings", { enabled }),
   setMcpServerAccess: (access: { allowed_ips: string[]; trusted_proxies: string[] }) =>
