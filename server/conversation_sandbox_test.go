@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
 )
 
 func TestSandboxTargetForTrigger(t *testing.T) {
