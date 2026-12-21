@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/internal/sandbox"
+	"github.com/your-org/jingzhe/db"
+	"github.com/your-org/jingzhe/internal/sandbox"
 )
 
 func TestSandboxTargetForTrigger(t *testing.T) {
