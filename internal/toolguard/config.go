@@ -12,10 +12,10 @@ import (
 )
 
 const (
-	EnvToolMemoryLimitMB = "JINGZHE_TOOL_MEMORY_LIMIT_MB"
-	EnvToolTimeoutS      = "JINGZHE_TOOL_TIMEOUT_S"
-	EnvToolPidsLimit     = "JINGZHE_TOOL_PIDS_LIMIT"
-	EnvToolCgroupParent  = "JINGZHE_TOOL_CGROUP_PARENT"
+	EnvToolMemoryLimitMB = "AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB"
+	EnvToolTimeoutS      = "AWAKENINGOFINSECTS_TOOL_TIMEOUT_S"
+	EnvToolPidsLimit     = "AWAKENINGOFINSECTS_TOOL_PIDS_LIMIT"
+	EnvToolCgroupParent  = "AWAKENINGOFINSECTS_TOOL_CGROUP_PARENT"
 
 	DefaultToolMemoryLimitMB = 2048
 	DefaultToolTimeoutS      = 120
