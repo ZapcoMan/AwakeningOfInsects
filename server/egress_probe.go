@@ -23,8 +23,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/httpidentity"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/internal/httpidentity"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 const settingEgressProbeURL = "egress_probe_url"
