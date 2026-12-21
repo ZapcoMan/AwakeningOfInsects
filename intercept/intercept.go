@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // ctxKey is the unexported context key type to avoid collisions.
