@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // companyScopeInputs accepts both the new [{kind,value}] contract and the
