@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/netguard"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/netguard"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 const settingSandboxOverrides = "sandbox_settings_json"
