@@ -47,7 +47,7 @@ install_docker(){
 
   prepare_env_for_docker "$tag" .env
 
-  if [ "$is_fresh" -eq 1 ] && [ "${JINGZHE_NONINTERACTIVE:-0}" != "1" ]; then
+  if [ "$is_fresh" -eq 1 ] && [ "${AWAKENINGOFINSECTS_NONINTERACTIVE:-0}" != "1" ]; then
     local key
     key="$(ask_l 'ANTHROPIC_API_KEY（可留空，后续在 UI 配）' 'ANTHROPIC_API_KEY (optional, can be set later in UI)' '')"
     [ -n "$key" ] && env_set ANTHROPIC_API_KEY "$key" .env
@@ -56,11 +56,11 @@ install_docker(){
   pull_docker_images
   info_l "启动服务（${COMPOSE_FILE}）…" "Starting services (${COMPOSE_FILE})..."
   docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
-  wait_for_health "$COMPOSE_FILE" || warn_l "服务仍在启动中，请执行 docker compose -f ${COMPOSE_FILE} logs -f jingzhe 观察" \
-                                            "Service is still starting; watch logs with: docker compose -f ${COMPOSE_FILE} logs -f jingzhe"
+  wait_for_health "$COMPOSE_FILE" || warn_l "服务仍在启动中，请执行 docker compose -f ${COMPOSE_FILE} logs -f awakeningofinsects 观察" \
+                                            "Service is still starting; watch logs with: docker compose -f ${COMPOSE_FILE} logs -f awakeningofinsects"
   apply_sandbox_firewall .env
   ok_l "启动完成 → http://localhost:8787" "Started -> http://localhost:8787"
-  info_l "查看日志：docker compose -f ${COMPOSE_FILE} logs -f jingzhe" "View logs: docker compose -f ${COMPOSE_FILE} logs -f jingzhe"
+  info_l "查看日志：docker compose -f ${COMPOSE_FILE} logs -f awakeningofinsects" "View logs: docker compose -f ${COMPOSE_FILE} logs -f awakeningofinsects"
   info_l "后续升级 / 回滚：./update.sh" "Future upgrades / rollbacks: ./update.sh"
 }
 
@@ -73,16 +73,16 @@ install_local(){
     2)
       ensure_docker
       local pw; pw="$(ask_l 'Postgres 密码（回车随机）' 'Postgres password (Enter to auto-generate)' "$(rand)")"
-      docker run -d --name jingzhe-pg -p 5432:5432 \
-        -e POSTGRES_USER=jingzhe -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=jingzhe \
-        -v jingzhe-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=jingzhe DB_PASS="$pw" DB_NAME=jingzhe DB_SSL=disable ;;
+      docker run -d --name awakeningofinsects-pg -p 5432:5432 \
+        -e POSTGRES_USER=awakeningofinsects -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=awakeningofinsects \
+        -v awakeningofinsects-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=awakeningofinsects DB_PASS="$pw" DB_NAME=awakeningofinsects DB_SSL=disable ;;
     *)
       DB_HOST="$(ask_l '数据库地址' 'Database host' 127.0.0.1)"
       DB_PORT="$(ask_l '端口' 'Port' 5432)"
-      DB_USER="$(ask_l '账号' 'Username' jingzhe)"
+      DB_USER="$(ask_l '账号' 'Username' awakeningofinsects)"
       DB_PASS="$(ask_l '密码' 'Password' '')"
-      DB_NAME="$(ask_l '数据库名' 'Database name' jingzhe)"
+      DB_NAME="$(ask_l '数据库名' 'Database name' awakeningofinsects)"
       DB_SSL="$(ask_l 'sslmode (disable/require)' 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -110,20 +110,20 @@ JSON
     mkdir -p server/webui
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info_l "编译内嵌单二进制…" "Building embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o jingzhe ./cmd/jingzhe
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o awakeningofinsects ./cmd/awakeningofinsects
   else
     warn_l "未检测到 npm：将编译**不内嵌前端**的后端（前端需另跑 npm run dev）" \
            "npm not found: building backend WITHOUT embedded frontend (run npm run dev separately)"
-    CGO_ENABLED=0 go build -o jingzhe ./cmd/jingzhe
+    CGO_ENABLED=0 go build -o awakeningofinsects ./cmd/awakeningofinsects
   fi
-  ok_l "编译完成 → ./jingzhe" "Build complete -> ./jingzhe"
+  ok_l "编译完成 → ./awakeningofinsects" "Build complete -> ./awakeningofinsects"
 
   info_l "启动…（Ctrl-C 退出）" "Starting... (Ctrl-C to exit)"
   ./start.sh
 }
 
 usage(){
-  if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
+  if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then
     cat <<'USAGE'
 用法: ./install.sh [选项]
 
@@ -159,8 +159,8 @@ while [ "$#" -gt 0 ]; do
     --docker)    OPT_DOCKER=1 ;;
     --tag)       shift; [ "$#" -gt 0 ] || die_l "--tag 需要参数" "--tag requires a value"; OPT_TAG="$1" ;;
     --local)     OPT_LOCAL=1 ;;
-    --skip-pull) export JINGZHE_SKIP_PULL=1 ;;
-    -y|--yes)    export JINGZHE_NONINTERACTIVE=1 ;;
+    --skip-pull) export AWAKENINGOFINSECTS_SKIP_PULL=1 ;;
+    -y|--yes)    export AWAKENINGOFINSECTS_NONINTERACTIVE=1 ;;
     -h|--help)   usage; exit 0 ;;
     *)           die_l "未知参数：$1（使用 --help 查看帮助）" "Unknown option: $1 (use --help for usage)" ;;
   esac
