@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
+	pgdb "github.com/ZapcoMan/AwakeningOfInsects/db"
 	"github.com/klauspost/compress/zstd"
 )
 
