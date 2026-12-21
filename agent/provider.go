@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/llmhttp"
-	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
+	"github.com/ZapcoMan/AwakeningOfInsects/llmhttp"
+	"github.com/ZapcoMan/AwakeningOfInsects/llmrec"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"
