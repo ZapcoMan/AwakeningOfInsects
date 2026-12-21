@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 const maxWorkerMessageBytes = 64 << 10
