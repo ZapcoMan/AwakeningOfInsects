@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 	"github.com/google/uuid"
@@ -83,9 +83,9 @@ func (meteredStreamProvider) Stream(context.Context, llm.CompletionRequest) iter
 }
 
 func TestSideUsageRecordedOnceOnConsumerCancellation(t *testing.T) {
-	dsn := os.Getenv("JINGZHE_PG_DSN")
+	dsn := os.Getenv("AWAKENINGOFINSECTS_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated JINGZHE_PG_DSN")
+		t.Skip("requires isolated AWAKENINGOFINSECTS_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
