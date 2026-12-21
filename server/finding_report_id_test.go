@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // The reporter is told to write the report for a finding id. The panel shows the
