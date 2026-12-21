@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/your-org/jingzhe/internal/toolguard"
+	"github.com/jingzhe/jingzhe/internal/toolguard"
 )
 
 type metricValue struct {
