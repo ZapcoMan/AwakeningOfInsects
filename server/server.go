@@ -39,7 +39,7 @@ import (
 // Defaults to "dev" for local builds. Exposed via the authenticated GET /api/version.
 var BuildVersion = "dev"
 
-// Server exposes the Jingzhe backend over a JSON HTTP API for the shadcn/ui
+// Server exposes the 惊蛰 backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
 	scheduleMu sync.Mutex
@@ -1139,7 +1139,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/mcp", s.pgSaveMCP)
 	mux.HandleFunc("DELETE /api/mcp/{id}", s.pgDeleteMCP)
 	mux.HandleFunc("GET /api/mcp/{id}/tools", s.pgMCPTools)
-	// MCP 服务端(Jingzhe 对外暴露的 /mcp)：开关、访问令牌、调用审计
+	// MCP 服务端(惊蛰 对外暴露的 /mcp)：开关、访问令牌、调用审计
 	mux.HandleFunc("GET /api/mcp-server/settings", s.getMCPServerSettings)
 	mux.HandleFunc("PUT /api/mcp-server/settings", s.putMCPServerSettings)
 	mux.HandleFunc("GET /api/mcp-server/tokens", s.listMCPServerTokens)
