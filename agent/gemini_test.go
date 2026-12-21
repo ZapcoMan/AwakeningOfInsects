@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
+	"github.com/ZapcoMan/AwakeningOfInsects/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 
