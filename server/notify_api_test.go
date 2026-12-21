@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/notify"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/notify"
 )
 
 // 本文件覆盖推送功能的端到端行为：漏洞落库 → 事件 → 分派 → 真发 HTTP。
