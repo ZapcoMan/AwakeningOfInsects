@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/notify"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/notify"
 )
 
 // 本文件是推送功能的 HTTP 接口。全部路由挂在 requireAuth 之后（见 Handler()），
@@ -449,7 +449,7 @@ func notifyTestMessage(baseURL string) notify.Message {
 			VulnClass: "连通性测试",
 			Severity:  "low",
 			Summary:   "这是 惊蛰 推送渠道的测试消息，收到即表示该渠道配置可用。",
-			Assets:    []string{"jingzhe.example.com"},
+			Assets:    []string{"awakeningofinsects.example.com"},
 			DetailURL: baseURL,
 		}},
 		HomeURL: baseURL,
