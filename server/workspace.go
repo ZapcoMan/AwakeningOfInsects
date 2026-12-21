@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/sandbox"
+	"github.com/your-org/jingzhe/internal/sandbox"
 )
 
 // Workspace file manager — browse / view / edit / download / upload / delete the
