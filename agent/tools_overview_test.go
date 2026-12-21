@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 func TestOverviewTextBudgetIsFairAndUTF8Safe(t *testing.T) {
