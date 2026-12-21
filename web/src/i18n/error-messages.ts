@@ -43,6 +43,22 @@ export const errorMessages = {
   "error.password_not_initialized": ["密码未初始化，请先设置密码", "Set up a password first"],
   "error.current_password_incorrect": ["当前密码错误", "The current password is incorrect"],
   "error.invalid_credentials": ["用户名或密码错误", "Incorrect username or password"],
+  "error.too_many_attempts": [
+    "登录失败次数过多，请在 {{minutes}} 分钟后重试",
+    "Too many failed attempts. Try again in {{minutes}} minute(s).",
+  ],
+  "error.invalid_password": ["密码错误", "Incorrect password"],
+  "error.invalid_totp_code": ["验证码错误或已过期", "Invalid or expired verification code"],
+  "error.invalid_recovery_code": ["恢复码无效或已使用", "Invalid or already used recovery code"],
+  "error.invalid_challenge": ["登录验证已过期，请重新输入密码", "Verification expired. Enter your password again."],
+  "error.totp_not_enabled": ["两步验证未启用", "Two-factor authentication is not enabled"],
+  "error.totp_already_enabled": [
+    "两步验证已启用，如需更换请先关闭",
+    "Two-factor authentication is already enabled; disable it before changing it",
+  ],
+  "error.totp_not_setup": ["请先生成两步验证密钥", "Generate a two-factor secret first"],
+  "error.totp_generate_failed": ["生成两步验证密钥失败", "Could not generate a two-factor secret"],
+  "error.recovery_generate_failed": ["生成恢复码失败", "Could not generate recovery codes"],
   "error.proxy_pool_no_available_nodes": [
     "代理池暂无可用节点，请先在代理设置中添加并启用节点",
     "No available nodes in the proxy pool. Add and enable a node in Proxy Settings first.",
