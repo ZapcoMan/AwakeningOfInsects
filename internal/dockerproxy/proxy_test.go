@@ -33,7 +33,7 @@ type fakeDockerDaemon struct {
 
 func startFakeDockerDaemon(t *testing.T) *fakeDockerDaemon {
 	t.Helper()
-	dir, err := os.MkdirTemp("/tmp", "jingzhe-dp-*")
+	dir, err := os.MkdirTemp("/tmp", "awakeningofinsects-dp-*")
 	if err != nil {
 		t.Fatalf("mkdirtemp: %v", err)
 	}
@@ -49,9 +49,9 @@ func startFakeDockerDaemon(t *testing.T) *fakeDockerDaemon {
 		containers: map[string]map[string]any{
 			"other-host-ct": {
 				"Id":   "other-host-ct",
-				"Name": "/jingzhe-deploy-jingzhe-1",
+				"Name": "/awakeningofinsects-deploy-awakeningofinsects-1",
 				"Config": map[string]any{
-					"Image":  "jingzhe/jingzhe:latest",
+					"Image":  "awakeningofinsects/awakeningofinsects:latest",
 					"Labels": map[string]string{},
 				},
 			},
@@ -77,16 +77,16 @@ func startFakeDockerDaemon(t *testing.T) *fakeDockerDaemon {
 			},
 		},
 		networks: map[string]map[string]any{
-			"jingzhe-sandbox": {
+			"awakeningofinsects-sandbox": {
 				"Id":   "net-sbx-1",
-				"Name": "jingzhe-sandbox",
+				"Name": "awakeningofinsects-sandbox",
 				"IPAM": map[string]any{
 					"Config": []map[string]string{{"Subnet": "172.30.0.0/16", "Gateway": "172.30.0.1"}},
 				},
 			},
-			"jingzhe-internal": {
+			"awakeningofinsects-internal": {
 				"Id":   "net-int-1",
-				"Name": "jingzhe-internal",
+				"Name": "awakeningofinsects-internal",
 			},
 		},
 	}
@@ -283,10 +283,10 @@ func validCreateSpec(hostDataDir string, allowNetRaw bool) map[string]any {
 	hc := map[string]any{
 		"Binds": []string{
 			hostDataDir + "/tasks/42:/workspace:rw",
-			hostDataDir + "/traffic/_ca/mitmproxy-ca-cert.pem:/etc/jingzhe/ca.crt:ro",
+			hostDataDir + "/traffic/_ca/mitmproxy-ca-cert.pem:/etc/awakeningofinsects/ca.crt:ro",
 			hostDataDir + "/traffic/_ca/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro",
 		},
-		"NetworkMode":   "jingzhe-sandbox",
+		"NetworkMode":   "awakeningofinsects-sandbox",
 		"Memory":        int64(2048 << 20),
 		"MemorySwap":    int64(2048 << 20),
 		"NanoCpus":      int64(2_000_000_000),
@@ -305,7 +305,7 @@ func validCreateSpec(hostDataDir string, allowNetRaw bool) map[string]any {
 		hc["SecurityOpt"] = []string{"no-new-privileges:true"}
 	}
 	return map[string]any{
-		"Image":        "jingzhe/jingzhe-sandbox:latest",
+		"Image":        "awakeningofinsects/awakeningofinsects-sandbox:latest",
 		"Hostname":     "task-42",
 		"User":         "1000:1000",
 		"WorkingDir":   "/workspace",
@@ -314,12 +314,12 @@ func validCreateSpec(hostDataDir string, allowNetRaw bool) map[string]any {
 		"AttachStdout": false,
 		"AttachStderr": false,
 		"Tty":          false,
-		"Env":          []string{"JINGZHE_SANDBOX=1"},
+		"Env":          []string{"AWAKENINGOFINSECTS_SANDBOX=1"},
 		"Labels": map[string]string{
-			"jingzhe.managed":  "true",
-			"jingzhe.instance": "abcd1234",
-			"jingzhe.scope":    "task",
-			"jingzhe.owner_id": "42",
+			"awakeningofinsects.managed":  "true",
+			"awakeningofinsects.instance": "abcd1234",
+			"awakeningofinsects.scope":    "task",
+			"awakeningofinsects.owner_id": "42",
 		},
 		"HostConfig": hc,
 	}
@@ -357,7 +357,7 @@ func doProxyReq(t *testing.T, srvURL, token, method, path string, body any) *htt
 	return resp
 }
 
-// newHostDataDir builds a real JINGZHE_HOST_DATA_DIR layout so bind validation
+// newHostDataDir builds a real AWAKENINGOFINSECTS_HOST_DATA_DIR layout so bind validation
 // (which Lstat-walks every component) sees legitimate paths plus the symlink
 // traps used in the task #13 escape.
 func newHostDataDir(t *testing.T) string {
@@ -383,13 +383,13 @@ func newHostDataDir(t *testing.T) string {
 }
 
 func TestProxyFailsClosedOnBadConfig(t *testing.T) {
-	if _, err := New(Config{Token: "tok", HostDataDir: "/srv/jingzhe/data", SandboxUser: "0:0"}); err == nil {
+	if _, err := New(Config{Token: "tok", HostDataDir: "/srv/awakeningofinsects/data", SandboxUser: "0:0"}); err == nil {
 		t.Fatal("expected error when SandboxUser is root")
 	}
-	if _, err := New(Config{Token: "tok", HostDataDir: "/srv/jingzhe/data", SandboxUser: "1000"}); err == nil {
+	if _, err := New(Config{Token: "tok", HostDataDir: "/srv/awakeningofinsects/data", SandboxUser: "1000"}); err == nil {
 		t.Fatal("expected error when SandboxUser has no gid")
 	}
-	if _, err := New(Config{HostDataDir: "/srv/jingzhe/data"}); err == nil {
+	if _, err := New(Config{HostDataDir: "/srv/awakeningofinsects/data"}); err == nil {
 		t.Fatal("expected error when Token is empty")
 	}
 	if _, err := New(Config{Token: "tok", HostDataDir: ""}); err == nil {
@@ -411,7 +411,7 @@ func TestProxyAuthAndEndpointAllowlist(t *testing.T) {
 		SocketPath:     daemon.socketPath,
 		Token:          tok,
 		HostDataDir:    hostData,
-		SandboxNetwork: "jingzhe-sandbox",
+		SandboxNetwork: "awakeningofinsects-sandbox",
 		AllowNetRaw:    true,
 	})
 	if err != nil {
@@ -426,8 +426,8 @@ func TestProxyAuthAndEndpointAllowlist(t *testing.T) {
 		path   string
 	}{
 		{http.MethodGet, "/v1.43/_ping"},
-		{http.MethodGet, "/v1.43/networks/jingzhe-sandbox"},
-		{http.MethodPost, "/v1.43/containers/create?name=jingzhe-sbx-1"},
+		{http.MethodGet, "/v1.43/networks/awakeningofinsects-sandbox"},
+		{http.MethodPost, "/v1.43/containers/create?name=awakeningofinsects-sbx-1"},
 		{http.MethodPost, "/v1.43/exec/exec-sbx-1/start"},
 	} {
 		resp := doProxyReq(t, ts.URL, "", tc.method, tc.path, nil)
@@ -454,10 +454,10 @@ func TestProxyAuthAndEndpointAllowlist(t *testing.T) {
 		{http.MethodGet, "/v1.43/volumes"},
 		{http.MethodGet, "/v1.43/events"},
 		{http.MethodGet, "/v1.43/networks"},
-		{http.MethodGet, "/v1.43/networks/jingzhe-internal"},
-		{http.MethodDelete, "/v1.43/networks/jingzhe-sandbox"},
-		{http.MethodPost, "/v1.43/networks/jingzhe-internal/connect"},
-		{http.MethodGet, "/v1.43/containers/json?all=true"}, // missing jingzhe.managed=true filter
+		{http.MethodGet, "/v1.43/networks/awakeningofinsects-internal"},
+		{http.MethodDelete, "/v1.43/networks/awakeningofinsects-sandbox"},
+		{http.MethodPost, "/v1.43/networks/awakeningofinsects-internal/connect"},
+		{http.MethodGet, "/v1.43/containers/json?all=true"}, // missing awakeningofinsects.managed=true filter
 		{http.MethodGet, "/v1.43/containers/other-host-ct/json"},
 		{http.MethodPost, "/v1.43/containers/other-host-ct/start"},
 		{http.MethodPost, "/v1.43/containers/other-host-ct/stop"},
@@ -489,7 +489,7 @@ func TestProxyBlocksDangerousContainerCreatePayloads(t *testing.T) {
 		SocketPath:     daemon.socketPath,
 		Token:          tok,
 		HostDataDir:    hostData,
-		SandboxNetwork: "jingzhe-sandbox",
+		SandboxNetwork: "awakeningofinsects-sandbox",
 		AllowNetRaw:    true,
 	})
 	if err != nil {
@@ -510,53 +510,53 @@ func TestProxyBlocksDangerousContainerCreatePayloads(t *testing.T) {
 		body any
 	}{
 		{"bad name prefix", "evil-ct", validCreateSpec(hostData, true)},
-		{"Privileged true", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Privileged"] = true })},
-		{"lowercase privileged", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["privileged"] = true })},
-		{"PidMode host", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["PidMode"] = "host" })},
-		{"IpcMode host", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["IpcMode"] = "host" })},
-		{"NetworkMode host", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["NetworkMode"] = "host" })},
-		{"NetworkMode internal", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["NetworkMode"] = "jingzhe-internal" })},
-		{"bind host root", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Binds"] = []string{"/:/host:rw"} })},
-		{"bind docker sock", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"Privileged true", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Privileged"] = true })},
+		{"lowercase privileged", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["privileged"] = true })},
+		{"PidMode host", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["PidMode"] = "host" })},
+		{"IpcMode host", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["IpcMode"] = "host" })},
+		{"NetworkMode host", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["NetworkMode"] = "host" })},
+		{"NetworkMode internal", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["NetworkMode"] = "awakeningofinsects-internal" })},
+		{"bind host root", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Binds"] = []string{"/:/host:rw"} })},
+		{"bind docker sock", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{"/var/run/docker.sock:/workspace:rw"}
 		})},
-		{"bind data dir root", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Binds"] = []string{hostData + ":/workspace:rw"} })},
-		{"bind jwt.key via traversal", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"bind data dir root", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Binds"] = []string{hostData + ":/workspace:rw"} })},
+		{"bind jwt.key via traversal", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{hostData + "/tasks/../jwt.key:/workspace:rw"}
 		})},
-		{"bind propagation rshared", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"bind propagation rshared", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{hostData + "/tasks/1:/workspace:rw,rshared"}
 		})},
-		{"Mounts array smuggling", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"Mounts array smuggling", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Mounts"] = []map[string]any{{"Type": "bind", "Source": "/", "Target": "/host"}}
 		})},
-		{"Devices", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"Devices", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Devices"] = []map[string]any{{"PathOnHost": "/dev/sda"}}
 		})},
-		{"PortBindings", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["PortBindings"] = map[string]any{} })},
-		{"User root string", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "root" })},
-		{"User 0:0", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "0:0" })},
-		{"User 1000:0", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1000:0" })},
-		{"User empty", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "" })},
-		{"CapAdd SYS_ADMIN", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["CapAdd"] = []string{"SYS_ADMIN"} })},
-		{"CapDrop missing ALL", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["CapDrop"] = []string{"NET_ADMIN"} })},
-		{"SecurityOpt unconfined", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["SecurityOpt"] = []string{"seccomp=unconfined"} })},
-		{"Sysctls arbitrary", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Sysctls"] = map[string]string{"kernel.shmmax": "1"} })},
-		{"Tmpfs suid", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Tmpfs"] = map[string]string{"/tmp": "rw,suid,nodev"} })},
-		{"missing managed label", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { delete(s["Labels"].(map[string]string), "jingzhe.managed") })},
-		{"bad runtime", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Runtime"] = "evil-runtime" })},
+		{"PortBindings", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["PortBindings"] = map[string]any{} })},
+		{"User root string", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "root" })},
+		{"User 0:0", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "0:0" })},
+		{"User 1000:0", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1000:0" })},
+		{"User empty", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "" })},
+		{"CapAdd SYS_ADMIN", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["CapAdd"] = []string{"SYS_ADMIN"} })},
+		{"CapDrop missing ALL", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["CapDrop"] = []string{"NET_ADMIN"} })},
+		{"SecurityOpt unconfined", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["SecurityOpt"] = []string{"seccomp=unconfined"} })},
+		{"Sysctls arbitrary", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Sysctls"] = map[string]string{"kernel.shmmax": "1"} })},
+		{"Tmpfs suid", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Tmpfs"] = map[string]string{"/tmp": "rw,suid,nodev"} })},
+		{"missing managed label", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { delete(s["Labels"].(map[string]string), "awakeningofinsects.managed") })},
+		{"bad runtime", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) { hc["Runtime"] = "evil-runtime" })},
 		// Regression (task #13 escape): lexically-valid binds that resolve outside the data dir.
-		{"bind symlinked workspace to host root", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"bind symlinked workspace to host root", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{hostData + "/tasks/pwnroot:/workspace:rw"}
 		})},
-		{"bind workspace under symlinked scope dir", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"bind workspace under symlinked scope dir", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{hostData + "/ephemeral/42:/workspace:rw"}
 		})},
-		{"bind missing workspace", "jingzhe-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
+		{"bind missing workspace", "awakeningofinsects-sbx-1", mutate(func(_ map[string]any, hc map[string]any) {
 			hc["Binds"] = []string{hostData + "/tasks/does-not-exist:/workspace:rw"}
 		})},
-		{"User docker group gid", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1000:988" })},
-		{"User other uid", "jingzhe-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1001:1000" })},
+		{"User docker group gid", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1000:988" })},
+		{"User other uid", "awakeningofinsects-sbx-1", mutate(func(s map[string]any, _ map[string]any) { s["User"] = "1001:1000" })},
 	}
 
 	for _, tc := range badCases {
@@ -573,7 +573,7 @@ func TestProxyBlocksDangerousContainerCreatePayloads(t *testing.T) {
 		SocketPath:     daemon.socketPath,
 		Token:          tok,
 		HostDataDir:    hostData,
-		SandboxNetwork: "jingzhe-sandbox",
+		SandboxNetwork: "awakeningofinsects-sandbox",
 		AllowNetRaw:    false,
 	})
 	if err != nil {
@@ -582,12 +582,12 @@ func TestProxyBlocksDangerousContainerCreatePayloads(t *testing.T) {
 	tsStrict := httptest.NewServer(pStrict)
 	defer tsStrict.Close()
 
-	resp := doProxyReq(t, tsStrict.URL, tok, http.MethodPost, "/v1.43/containers/create?name=jingzhe-sbx-1", validCreateSpec(hostData, true))
+	resp := doProxyReq(t, tsStrict.URL, tok, http.MethodPost, "/v1.43/containers/create?name=awakeningofinsects-sbx-1", validCreateSpec(hostData, true))
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusForbidden {
 		t.Fatalf("AllowNetRaw=false should reject CapAdd NET_RAW: got %d", resp.StatusCode)
 	}
-	resp2 := doProxyReq(t, tsStrict.URL, tok, http.MethodPost, "/v1.43/containers/create?name=jingzhe-sbx-1", validCreateSpec(hostData, false))
+	resp2 := doProxyReq(t, tsStrict.URL, tok, http.MethodPost, "/v1.43/containers/create?name=awakeningofinsects-sbx-1", validCreateSpec(hostData, false))
 	resp2.Body.Close()
 	if resp2.StatusCode != http.StatusCreated {
 		t.Fatalf("AllowNetRaw=false valid spec should succeed: got %d", resp2.StatusCode)
@@ -603,7 +603,7 @@ func TestProxyLegitimateLifecycleAndHijackedExec(t *testing.T) {
 		SocketPath:     daemon.socketPath,
 		Token:          tok,
 		HostDataDir:    hostData,
-		SandboxNetwork: "jingzhe-sandbox",
+		SandboxNetwork: "awakeningofinsects-sandbox",
 		AllowNetRaw:    true,
 	})
 	if err != nil {
@@ -620,21 +620,21 @@ func TestProxyLegitimateLifecycleAndHijackedExec(t *testing.T) {
 	}
 
 	// Inspect sandbox network
-	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, "/v1.43/networks/jingzhe-sandbox", nil)
+	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, "/v1.43/networks/awakeningofinsects-sandbox", nil)
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("inspect sandbox network got %d", resp.StatusCode)
 	}
 
 	// Inspect missing sandbox container returns 404 (so Ensure knows to create)
-	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, "/v1.43/containers/jingzhe-sbx-inst-task-42/json", nil)
+	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, "/v1.43/containers/awakeningofinsects-sbx-inst-task-42/json", nil)
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("missing sandbox inspect got %d, want 404", resp.StatusCode)
 	}
 
 	// Create sandbox container
-	resp = doProxyReq(t, ts.URL, tok, http.MethodPost, "/v1.43/containers/create?name=jingzhe-sbx-inst-task-42", validCreateSpec(hostData, true))
+	resp = doProxyReq(t, ts.URL, tok, http.MethodPost, "/v1.43/containers/create?name=awakeningofinsects-sbx-inst-task-42", validCreateSpec(hostData, true))
 	var created struct {
 		ID string `json:"Id"`
 	}
@@ -655,7 +655,7 @@ func TestProxyLegitimateLifecycleAndHijackedExec(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("stats got %d", resp.StatusCode)
 	}
-	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, `/v1.43/containers/json?all=true&filters=%7B%22label%22%3A%5B%22jingzhe.managed%3Dtrue%22%5D%7D`, nil)
+	resp = doProxyReq(t, ts.URL, tok, http.MethodGet, `/v1.43/containers/json?all=true&filters=%7B%22label%22%3A%5B%22awakeningofinsects.managed%3Dtrue%22%5D%7D`, nil)
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("list got %d", resp.StatusCode)
@@ -777,11 +777,11 @@ func TestProxyLegitimateLifecycleAndHijackedExec(t *testing.T) {
 
 	// Network create policy
 	resp = doProxyReq(t, ts.URL, tok, http.MethodPost, "/v1.43/networks/create", map[string]any{
-		"Name":           "jingzhe-sandbox",
+		"Name":           "awakeningofinsects-sandbox",
 		"CheckDuplicate": true,
 		"Driver":         "bridge",
 		"Options":        map[string]string{"com.docker.network.bridge.enable_icc": "false"},
-		"Labels":         map[string]string{"jingzhe.managed": "true"},
+		"Labels":         map[string]string{"awakeningofinsects.managed": "true"},
 	})
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusCreated {
@@ -791,7 +791,7 @@ func TestProxyLegitimateLifecycleAndHijackedExec(t *testing.T) {
 		"Name":    "evil-net",
 		"Driver":  "bridge",
 		"Options": map[string]string{"com.docker.network.bridge.enable_icc": "false"},
-		"Labels":  map[string]string{"jingzhe.managed": "true"},
+		"Labels":  map[string]string{"awakeningofinsects.managed": "true"},
 	})
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusForbidden {
