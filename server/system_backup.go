@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	pgdb "github.com/Autumn-27/artex/db"
+	pgdb "github.com/your-org/jingzhe/db"
 	"github.com/klauspost/compress/zstd"
 )
 
@@ -126,7 +126,7 @@ func (s *Server) backupExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !backupMu.TryLock() {
-		w.Header().Set("X-Artex-Error-Code", "backup_busy")
+		w.Header().Set("X-Jingzhe-Error-Code", "backup_busy")
 		writeProductError(w, 409, "backup_busy", "已有备份或恢复正在进行", nil)
 		return
 	}
@@ -138,11 +138,11 @@ func (s *Server) backupExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if active > 0 {
-		w.Header().Set("X-Artex-Error-Code", "backup_active_tasks")
+		w.Header().Set("X-Jingzhe-Error-Code", "backup_active_tasks")
 		writeProductError(w, 409, "backup_active_tasks", "存在未暂停的运行中或排队中任务，请先暂停或等待任务完成后再下载备份", map[string]any{"count": active})
 		return
 	}
-	name := "artex-backup-" + time.Now().Format("20060102-150405") + ".tar.zst"
+	name := "jingzhe-backup-" + time.Now().Format("20060102-150405") + ".tar.zst"
 	w.Header().Set("Content-Type", "application/zstd")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "no-store")
@@ -520,7 +520,7 @@ func (s *Server) stageBackupUpload(ctx context.Context, body io.Reader) (*backup
 func readBackupManifest(root string) (*backupManifest, error) {
 	raw, err := os.ReadFile(filepath.Join(root, backupManifestName))
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, errors.New("缺少 manifest.json（不是 ARTEX 备份包，或文件不完整）")
+		return nil, errors.New("缺少 manifest.json（不是 Jingzhe 备份包，或文件不完整）")
 	}
 	if err != nil {
 		return nil, err
@@ -530,7 +530,7 @@ func readBackupManifest(root string) (*backupManifest, error) {
 		return nil, fmt.Errorf("manifest.json 格式错误: %w", err)
 	}
 	if manifest.Format < 1 || manifest.Format > backupFormat {
-		return nil, fmt.Errorf("不支持的备份格式版本 %d（备份可能来自更新的 ARTEX 版本）", manifest.Format)
+		return nil, fmt.Errorf("不支持的备份格式版本 %d（备份可能来自更新的 Jingzhe 版本）", manifest.Format)
 	}
 	if len(manifest.Tables) == 0 {
 		return nil, errors.New("备份中没有数据库表")
