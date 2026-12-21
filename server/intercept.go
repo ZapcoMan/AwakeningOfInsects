@@ -14,11 +14,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/guard"
-	"github.com/jingzhe/jingzhe/intercept"
-	"github.com/jingzhe/jingzhe/intercept/jev"
-	"github.com/jingzhe/jingzhe/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/guard"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept/jev"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 
