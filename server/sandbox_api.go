@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	"github.com/your-org/jingzhe/internal/netguard"
-	"github.com/your-org/jingzhe/internal/sandbox"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/internal/netguard"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 const settingSandboxOverrides = "sandbox_settings_json"
