@@ -133,7 +133,7 @@ func applyIPTables(cfg iptablesConfig) error {
 	if err := ensureChain("nat", chainNAT); err != nil {
 		return err
 	}
-	// Allow explicit HTTP MITM proxy traffic straight to Jingzhe (:8788) inside the sandbox subnet
+	// Allow explicit HTTP MITM proxy traffic straight to 惊蛰 (:8788) inside the sandbox subnet
 	// so Phase 2 Proxy-Authorization tags and SNAT-free attribution keep working.
 	if cfg.ProxyPort > 0 {
 		if err := runCmd("iptables", "-t", "nat", "-A", chainNAT,
