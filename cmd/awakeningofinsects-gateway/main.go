@@ -27,7 +27,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 func envStr(key, def string) string {
