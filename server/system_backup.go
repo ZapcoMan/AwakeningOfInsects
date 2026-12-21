@@ -520,7 +520,7 @@ func (s *Server) stageBackupUpload(ctx context.Context, body io.Reader) (*backup
 func readBackupManifest(root string) (*backupManifest, error) {
 	raw, err := os.ReadFile(filepath.Join(root, backupManifestName))
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, errors.New("缺少 manifest.json（不是 Jingzhe 备份包，或文件不完整）")
+		return nil, errors.New("缺少 manifest.json（不是 惊蛰 备份包，或文件不完整）")
 	}
 	if err != nil {
 		return nil, err
@@ -530,7 +530,7 @@ func readBackupManifest(root string) (*backupManifest, error) {
 		return nil, fmt.Errorf("manifest.json 格式错误: %w", err)
 	}
 	if manifest.Format < 1 || manifest.Format > backupFormat {
-		return nil, fmt.Errorf("不支持的备份格式版本 %d（备份可能来自更新的 Jingzhe 版本）", manifest.Format)
+		return nil, fmt.Errorf("不支持的备份格式版本 %d（备份可能来自更新的 惊蛰 版本）", manifest.Format)
 	}
 	if len(manifest.Tables) == 0 {
 		return nil, errors.New("备份中没有数据库表")
