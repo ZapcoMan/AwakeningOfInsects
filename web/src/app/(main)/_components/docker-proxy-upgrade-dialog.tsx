@@ -19,7 +19,7 @@ import {
 import { useLiveTranslation } from "@/i18n/use-live-translation";
 import { api } from "@/lib/api";
 
-const DISMISS_KEY = "jingzhe.dismiss_docker_proxy_upgrade";
+const DISMISS_KEY = "awakeningofinsects.dismiss_docker_proxy_upgrade";
 
 export function resolveUpgradeTag(version?: string | null): string {
   const raw = (version ?? "").trim().replace(/^v(?=\d)/, "");
@@ -36,10 +36,10 @@ export function buildHostUpgradeCommands(tag: string) {
     "  set -e",
     "  mkdir -p scripts",
     "  if [ -f docker-compose.yml ]; then cp docker-compose.yml docker-compose.yml.bak; fi",
-    "  for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh; do",
-    `    curl -fsSL "https://raw.githubusercontent.com/jingzhe/jingzhe/${rawRef}/$f" -o "$f"`,
+    "  for f in docker-compose.yml update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh; do",
+    `    curl -fsSL "https://raw.githubusercontent.com/awakeningofinsects/awakeningofinsects/${rawRef}/$f" -o "$f"`,
     "  done",
-    "  chmod +x update.sh scripts/deploy-lib.sh scripts/jingzhe-sandbox-firewall.sh",
+    "  chmod +x update.sh scripts/deploy-lib.sh scripts/awakeningofinsects-sandbox-firewall.sh",
     `) && ./update.sh --upgrade --tag ${imageTag} --skip-git-pull`,
   ].join("\n");
   return { gitCommand, syncCommand };
@@ -67,9 +67,9 @@ function writeDismissed(dismissed: boolean) {
 }
 
 /**
- * 仅当处于 Docker 沙箱模式且仍在使用旧版无认证 docker-socket-proxy（未配置 JINGZHE_DOCKER_PROXY_TOKEN）时弹出。
+ * 仅当处于 Docker 沙箱模式且仍在使用旧版无认证 docker-socket-proxy（未配置 AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN）时弹出。
  * 例如老用户通过页面内「一键更新」热升级主程序后，引导其在宿主机执行一次升级命令以切换至认证代理并安装防火墙规则；
- * 宿主机升级完成后 JINGZHE_DOCKER_PROXY_TOKEN 自动就位，后端返回 docker_proxy_needs_upgrade=false，本弹窗不再出现。
+ * 宿主机升级完成后 AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN 自动就位，后端返回 docker_proxy_needs_upgrade=false，本弹窗不再出现。
  */
 export function DockerProxyUpgradeDialog() {
   const { isEn } = useLiveTranslation();
@@ -138,8 +138,8 @@ export function DockerProxyUpgradeDialog() {
           </DialogTitle>
           <DialogDescription className="text-left leading-relaxed">
             {L(
-              "检测到当前仍在使用旧版无认证的 docker-socket-proxy。页面内「一键更新」只能替换容器内的 jingzhe 主控程序，无法切换代理容器或写入宿主机防火墙规则。请在宿主机部署目录执行下方任一条命令完成整套升级，完成后本弹窗将自动消失：",
-              "Your deployment is still running the legacy unauthenticated docker-socket-proxy. In-app updates only replace the jingzhe control-plane binary and cannot switch the proxy container or apply host firewall rules. Run one of the commands below on your Docker host to finish hardening — this notice will disappear automatically once completed:",
+              "检测到当前仍在使用旧版无认证的 docker-socket-proxy。页面内「一键更新」只能替换容器内的 awakeningofinsects 主控程序，无法切换代理容器或写入宿主机防火墙规则。请在宿主机部署目录执行下方任一条命令完成整套升级，完成后本弹窗将自动消失：",
+              "Your deployment is still running the legacy unauthenticated docker-socket-proxy. In-app updates only replace the awakeningofinsects control-plane binary and cannot switch the proxy container or apply host firewall rules. Run one of the commands below on your Docker host to finish hardening — this notice will disappear automatically once completed:",
             )}
           </DialogDescription>
         </DialogHeader>
