@@ -1,4 +1,4 @@
-module github.com/awakeningofinsects/awakeningofinsects
+module github.com/ZapcoMan/AwakeningOfInsects
 
 go 1.26.10
 
