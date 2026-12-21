@@ -20,21 +20,21 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/jingzhe/jingzhe/agent"
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/intercept"
-	"github.com/jingzhe/jingzhe/intercept/jev"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/llmpool"
-	"github.com/jingzhe/jingzhe/llmrec"
-	"github.com/jingzhe/jingzhe/report"
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/agent"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept"
+	"github.com/awakeningofinsects/awakeningofinsects/intercept/jev"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/llmpool"
+	"github.com/awakeningofinsects/awakeningofinsects/llmrec"
+	"github.com/awakeningofinsects/awakeningofinsects/report"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
 )
 
-// BuildVersion is the backend application version, injected from cmd/jingzhe at
+// BuildVersion is the backend application version, injected from cmd/awakeningofinsects at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed via the authenticated GET /api/version.
 var BuildVersion = "dev"
@@ -2900,7 +2900,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	stage, err := os.MkdirTemp("", "jingzhe-finding-export-")
+	stage, err := os.MkdirTemp("", "awakeningofinsects-finding-export-")
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
