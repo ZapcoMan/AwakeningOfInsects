@@ -1,14 +1,14 @@
 #!/bin/sh
-# Close the host paths a sandbox container can use to reach Jingzhe itself.
+# Close the host paths a sandbox container can use to reach 惊蛰 itself.
 # The recording proxy already refuses loopback, metadata, postgres and the
 # admin port. This script covers traffic that never enters the proxy:
 #   - packets from the sandbox bridge to the host's published :8787
 #   - packets routed from the sandbox bridge into the compose internal network
-#     (postgres, docker-socket-proxy, the Jingzhe container)
+#     (postgres, docker-socket-proxy, the 惊蛰 container)
 #   - packets toward the cloud metadata address
 #
 # Run on the Docker host after the networks exist. Safe to repeat.
-# Pass --cleanup to remove Jingzhe sandbox firewall and residual gateway rules
+# Pass --cleanup to remove 惊蛰 sandbox firewall and residual gateway rules
 # (used on teardown or rollback).
 set -eu
 
@@ -117,8 +117,8 @@ if [ "${JINGZHE_SANDBOX_TRANSPARENT:-false}" = "true" ] || [ "${JINGZHE_SANDBOX_
   ensure DOCKER-USER -i "$tun_dev" -o "$sandbox_br" -j ACCEPT
 fi
 
-# If the Jingzhe control-plane container is directly attached to jingzhe-sandbox
-# (SNAT-free source IP attribution, #218), allow ONLY sandbox -> Jingzhe :8788
+# If the 惊蛰 control-plane container is directly attached to jingzhe-sandbox
+# (SNAT-free source IP attribution, #218), allow ONLY sandbox -> 惊蛰 :8788
 # (plus established return packets) while keeping enable_icc=false between
 # sandbox containers and explicitly rejecting :8787.
 jingzhe_sbx_ip=""
@@ -142,7 +142,7 @@ for internal_net in $internal_nets; do
   for internal_cidr in $(docker network inspect "$internal_net" --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null || true); do
     case "$internal_cidr" in *:*|"") continue ;; esac
     ensure_top DOCKER-USER -i "$sandbox_br" -d "$internal_cidr" -j REJECT
-    # Only allow :8788 via internal_cidr when Jingzhe is not directly attached to
+    # Only allow :8788 via internal_cidr when 惊蛰 is not directly attached to
     # jingzhe-sandbox (legacy published-port DNAT mode). Never allow :2375/:5432/:8787.
     if [ -z "$jingzhe_sbx_ip" ]; then
       ensure_top DOCKER-USER -i "$sandbox_br" -d "$internal_cidr" -p tcp --dport 8788 -j RETURN
