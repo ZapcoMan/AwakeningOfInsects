@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 // GET /api/traffic/flows
