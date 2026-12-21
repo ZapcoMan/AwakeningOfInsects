@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 var goalAddedRe = regexp.MustCompile(`goal added: (\d+)`)
