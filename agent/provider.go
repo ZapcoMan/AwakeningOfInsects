@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/your-org/jingzhe/llmhttp"
-	"github.com/your-org/jingzhe/llmrec"
+	"github.com/jingzhe/jingzhe/llmhttp"
+	"github.com/jingzhe/jingzhe/llmrec"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"
