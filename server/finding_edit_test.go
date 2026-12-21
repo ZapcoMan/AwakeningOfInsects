@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/report"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/report"
 )
 
 func TestReportExportsIncludeFindingRemark(t *testing.T) {
