@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 func TestFindingStatsFiltersHTTP(t *testing.T) {
