@@ -20,7 +20,7 @@ services:
   # 强制非 root、无特权、禁用宿主机命名空间、受限数据目录挂载，且仅允许操作 jingzhe-sbx-* 沙箱容器。
   # 本服务仅挂载 jingzhe-internal 网络，不接入 jingzhe-sandbox，也不对宿主机公布 2375 端口。
   docker-socket-proxy:
-    image: ${JINGZHE_IMAGE:-your-org/jingzhe}:${JINGZHE_TAG:-latest}
+    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
     entrypoint: ["/app/jingzhe"]
     command: ["docker-proxy"]
     environment:
@@ -101,7 +101,7 @@ services:
   # GNU chown -R 默认不跟随符号链接、基于 fd 遍历，沙箱预置的符号链接无法把 chown 引到数据目录之外。
   # 数据目录只在属主变化时整体迁移一次（.jingzhe-owner 记录），skills 很小每次都校正。
   jingzhe-perms:
-    image: ${JINGZHE_IMAGE:-your-org/jingzhe}:${JINGZHE_TAG:-latest}
+    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
     command:
@@ -131,7 +131,7 @@ services:
     restart: "no"
 
   jingzhe:
-    image: ${JINGZHE_IMAGE:-your-org/jingzhe}:${JINGZHE_TAG:-latest}
+    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
     # 控制面不以 root 运行（必须与 JINGZHE_SANDBOX_USER 一致，才能读写沙箱产生的工作区文件）。
     user: ${JINGZHE_RUN_AS:-1000:1000}
     depends_on:
@@ -166,7 +166,7 @@ services:
       JINGZHE_DOCKER_PROXY_TOKEN: ${JINGZHE_DOCKER_PROXY_TOKEN:-}
       # 宿主机 Docker 早于 25 时设为 1.43；留空使用默认 1.44
       JINGZHE_DOCKER_API_VERSION: ${JINGZHE_DOCKER_API_VERSION:-}
-      JINGZHE_SANDBOX_IMAGE: ${JINGZHE_SANDBOX_IMAGE:-your-org/jingzhe-sandbox:latest}
+      JINGZHE_SANDBOX_IMAGE: ${JINGZHE_SANDBOX_IMAGE:-jingzhe/jingzhe-sandbox:latest}
       JINGZHE_SANDBOX_NETWORK: ${JINGZHE_SANDBOX_NETWORK:-jingzhe-sandbox}
       JINGZHE_SANDBOX_RUNTIME: ${JINGZHE_SANDBOX_RUNTIME:-}
       JINGZHE_SANDBOX_USER: ${JINGZHE_SANDBOX_USER:-1000:1000}
@@ -217,7 +217,7 @@ services:
   # 独立透明代理网关（#218 Phase 3）：仅本容器持有 CAP_NET_ADMIN，接管 jingzhe-sandbox 网桥的
   # 全部 TCP / DNS / UDP 流量并阻断直连外网 NAT，沙箱容器继续保持非 root + CapDrop: ALL。
   jingzhe-gateway:
-    image: ${JINGZHE_GATEWAY_IMAGE:-your-org/jingzhe-gateway}:${JINGZHE_TAG:-latest}
+    image: ${JINGZHE_GATEWAY_IMAGE:-jingzhe/jingzhe-gateway}:${JINGZHE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile.gateway
