@@ -1798,13 +1798,13 @@ export interface UpdateCheck {
   /** 运行形态。docker 下换装只作用于容器可写层，重建容器会退回镜像版本。 */
   mode: "docker" | "binary";
   os: string;
-  /** Docker 部署时从 .env 传入的 JINGZHE_TAG（可能为空、latest 或固定版本号）。 */
+  /** Docker 部署时从 .env 传入的 AWAKENINGOFINSECTS_TAG（可能为空、latest 或固定版本号）。 */
   deploy_tag?: string;
   /** Docker 部署时推导出的宿主机部署目录（包含 update.sh 与 docker-compose.yml）。 */
   deploy_dir?: string;
   arch: string;
   repo: string;
-  /** 是否存在可回滚的上一版本（jingzhe.old）。 */
+  /** 是否存在可回滚的上一版本（awakeningofinsects.old）。 */
   has_backup: boolean;
   /** 本次启动时自更新自举的结论（换装失败 / 已回滚等），无事发生时为空。 */
   boot_notice?: string;
