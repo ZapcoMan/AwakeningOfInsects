@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // FindingRecorder is injected by the host; agents never synthesize or copy
