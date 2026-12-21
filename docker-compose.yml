@@ -2,48 +2,48 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-jingzhe}
+      POSTGRES_USER: ${POSTGRES_USER:-awakeningofinsects}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-jingzhe}
+      POSTGRES_DB: ${POSTGRES_DB:-awakeningofinsects}
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - jingzhe-internal
+      - awakeningofinsects-internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jingzhe} -d ${POSTGRES_DB:-jingzhe}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-awakeningofinsects} -d ${POSTGRES_DB:-awakeningofinsects}"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
 
   # 收敛宿主机 Docker API 权限：使用内置认证与策略校验代理，仅放行沙箱容器管理所需的最少接口，
-  # 强制非 root、无特权、禁用宿主机命名空间、受限数据目录挂载，且仅允许操作 jingzhe-sbx-* 沙箱容器。
-  # 本服务仅挂载 jingzhe-internal 网络，不接入 jingzhe-sandbox，也不对宿主机公布 2375 端口。
+  # 强制非 root、无特权、禁用宿主机命名空间、受限数据目录挂载，且仅允许操作 awakeningofinsects-sbx-* 沙箱容器。
+  # 本服务仅挂载 awakeningofinsects-internal 网络，不接入 awakeningofinsects-sandbox，也不对宿主机公布 2375 端口。
   docker-socket-proxy:
-    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
-    entrypoint: ["/app/jingzhe"]
+    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
+    entrypoint: ["/app/awakeningofinsects"]
     command: ["docker-proxy"]
     environment:
       TZ: Asia/Shanghai
-      JINGZHE_DOCKER_PROXY_LISTEN: ":2375"
-      JINGZHE_DOCKER_PROXY_SOCKET: "/var/run/docker.sock"
-      JINGZHE_DOCKER_PROXY_TOKEN: ${JINGZHE_DOCKER_PROXY_TOKEN:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
-      JINGZHE_HOST_DATA_DIR: ${JINGZHE_HOST_DATA_DIR:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
-      JINGZHE_SANDBOX_NETWORK: ${JINGZHE_SANDBOX_NETWORK:-jingzhe-sandbox}
-      JINGZHE_SANDBOX_ALLOW_NET_RAW: ${JINGZHE_SANDBOX_ALLOW_NET_RAW:-true}
-      JINGZHE_SANDBOX_RUNTIME: ${JINGZHE_SANDBOX_RUNTIME:-}
-      # 必须与 jingzhe 服务的 JINGZHE_SANDBOX_USER 一致；proxy 只放行这一个 uid:gid。
-      JINGZHE_SANDBOX_USER: ${JINGZHE_SANDBOX_USER:-1000:1000}
+      AWAKENINGOFINSECTS_DOCKER_PROXY_LISTEN: ":2375"
+      AWAKENINGOFINSECTS_DOCKER_PROXY_SOCKET: "/var/run/docker.sock"
+      AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN: ${AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
+      AWAKENINGOFINSECTS_HOST_DATA_DIR: ${AWAKENINGOFINSECTS_HOST_DATA_DIR:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
+      AWAKENINGOFINSECTS_SANDBOX_NETWORK: ${AWAKENINGOFINSECTS_SANDBOX_NETWORK:-awakeningofinsects-sandbox}
+      AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW: ${AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW:-true}
+      AWAKENINGOFINSECTS_SANDBOX_RUNTIME: ${AWAKENINGOFINSECTS_SANDBOX_RUNTIME:-}
+      # 必须与 awakeningofinsects 服务的 AWAKENINGOFINSECTS_SANDBOX_USER 一致；proxy 只放行这一个 uid:gid。
+      AWAKENINGOFINSECTS_SANDBOX_USER: ${AWAKENINGOFINSECTS_SANDBOX_USER:-1000:1000}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       # 只读挂入宿主机数据目录（同路径），供 proxy 逐级 Lstat 校验 bind 源，拒绝符号链接逃逸。
-      - ${JINGZHE_HOST_DATA_DIR}:${JINGZHE_HOST_DATA_DIR}:ro
+      - ${AWAKENINGOFINSECTS_HOST_DATA_DIR}:${AWAKENINGOFINSECTS_HOST_DATA_DIR}:ro
     networks:
-      jingzhe-internal:
+      awakeningofinsects-internal:
         aliases:
           - docker-socket-proxy
     healthcheck:
-      test: ["CMD-SHELL", "curl --noproxy '*' -fsS --max-time 3 -H \"X-Jingzhe-Docker-Token: $${JINGZHE_DOCKER_PROXY_TOKEN}\" http://127.0.0.1:2375/_ping >/dev/null"]
+      test: ["CMD-SHELL", "curl --noproxy '*' -fsS --max-time 3 -H \"X-AwakeningOfInsects-Docker-Token: $${AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN}\" http://127.0.0.1:2375/_ping >/dev/null"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -59,7 +59,7 @@ services:
     pids_limit: 64
     restart: unless-stopped
 
-  # 一次性：把 Postgres 的应用账号拆成非超级用户（jingzhe 只拿这个账号的 DSN）。
+  # 一次性：把 Postgres 的应用账号拆成非超级用户（awakeningofinsects 只拿这个账号的 DSN）。
   # 超级用户口令只存在于 postgres 与本容器；控制面即使被攻破也无法 COPY ... FROM PROGRAM。
   # 幂等：每次 up 都会确保角色存在、口令一致，并把 public 下的对象属主转给应用账号。
   postgres-roles:
@@ -69,16 +69,16 @@ services:
         condition: service_healthy
     environment:
       PGHOST: postgres
-      PGUSER: ${POSTGRES_USER:-jingzhe}
+      PGUSER: ${POSTGRES_USER:-awakeningofinsects}
       PGPASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
-      PGDATABASE: ${POSTGRES_DB:-jingzhe}
-      APP_USER: ${JINGZHE_PG_APP_USER:-jingzhe_app}
-      APP_PASSWORD: ${JINGZHE_PG_APP_PASSWORD:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
+      PGDATABASE: ${POSTGRES_DB:-awakeningofinsects}
+      APP_USER: ${AWAKENINGOFINSECTS_PG_APP_USER:-awakeningofinsects_app}
+      APP_PASSWORD: ${AWAKENINGOFINSECTS_PG_APP_PASSWORD:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         if [ "$$APP_USER" = "$$PGUSER" ]; then
-          echo "JINGZHE_PG_APP_USER must differ from POSTGRES_USER" >&2; exit 1
+          echo "AWAKENINGOFINSECTS_PG_APP_USER must differ from POSTGRES_USER" >&2; exit 1
         fi
         psql -v ON_ERROR_STOP=1 -v app="$$APP_USER" -v pw="$$APP_PASSWORD" <<'SQL'
         SET lock_timeout = '60s';
@@ -94,46 +94,46 @@ services:
         SELECT format('ALTER TYPE %s OWNER TO %I', t.oid::regtype, :'app') FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace WHERE n.nspname = 'public' AND t.typtype IN ('e', 'd', 'r', 'm') \gexec
         SQL
     networks:
-      - jingzhe-internal
+      - awakeningofinsects-internal
     restart: "no"
 
-  # 一次性：把 ./data 与 ./skills 的属主迁移到 JINGZHE_RUN_AS（控制面以该非 root 身份运行）。
+  # 一次性：把 ./data 与 ./skills 的属主迁移到 AWAKENINGOFINSECTS_RUN_AS（控制面以该非 root 身份运行）。
   # GNU chown -R 默认不跟随符号链接、基于 fd 遍历，沙箱预置的符号链接无法把 chown 引到数据目录之外。
-  # 数据目录只在属主变化时整体迁移一次（.jingzhe-owner 记录），skills 很小每次都校正。
-  jingzhe-perms:
-    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
+  # 数据目录只在属主变化时整体迁移一次（.awakeningofinsects-owner 记录），skills 很小每次都校正。
+  awakeningofinsects-perms:
+    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
-        case "$$JINGZHE_RUN_AS" in
-          0|0:*|*:0|"") echo "JINGZHE_RUN_AS must be a non-root uid:gid" >&2; exit 1 ;;
+        case "$$AWAKENINGOFINSECTS_RUN_AS" in
+          0|0:*|*:0|"") echo "AWAKENINGOFINSECTS_RUN_AS must be a non-root uid:gid" >&2; exit 1 ;;
         esac
-        if [ "$$(cat /app/data/.jingzhe-owner 2>/dev/null || true)" != "$$JINGZHE_RUN_AS" ]; then
-          chown -R "$$JINGZHE_RUN_AS" /app/data
-          echo "$$JINGZHE_RUN_AS" > /app/data/.jingzhe-owner
+        if [ "$$(cat /app/data/.awakeningofinsects-owner 2>/dev/null || true)" != "$$AWAKENINGOFINSECTS_RUN_AS" ]; then
+          chown -R "$$AWAKENINGOFINSECTS_RUN_AS" /app/data
+          echo "$$AWAKENINGOFINSECTS_RUN_AS" > /app/data/.awakeningofinsects-owner
         fi
-        chown "$$JINGZHE_RUN_AS" /app/data /app/data/.jingzhe-owner
-        chown -R "$$JINGZHE_RUN_AS" /app/skills
+        chown "$$AWAKENINGOFINSECTS_RUN_AS" /app/data /app/data/.awakeningofinsects-owner
+        chown -R "$$AWAKENINGOFINSECTS_RUN_AS" /app/skills
     environment:
-      JINGZHE_RUN_AS: ${JINGZHE_RUN_AS:-1000:1000}
+      AWAKENINGOFINSECTS_RUN_AS: ${AWAKENINGOFINSECTS_RUN_AS:-1000:1000}
     volumes:
       - ./data:/app/data
       - ./skills:/app/skills
     network_mode: none
     cap_drop:
       - ALL
-    # chown -R 之后 /app/data（及既有 .jingzhe-owner）归 JINGZHE_RUN_AS，uid 0 写入 .jingzhe-owner 需要 DAC_OVERRIDE。
+    # chown -R 之后 /app/data（及既有 .awakeningofinsects-owner）归 AWAKENINGOFINSECTS_RUN_AS，uid 0 写入 .awakeningofinsects-owner 需要 DAC_OVERRIDE。
     cap_add:
       - CHOWN
       - DAC_OVERRIDE
       - DAC_READ_SEARCH
     restart: "no"
 
-  jingzhe:
-    image: ${JINGZHE_IMAGE:-jingzhe/jingzhe}:${JINGZHE_TAG:-latest}
-    # 控制面不以 root 运行（必须与 JINGZHE_SANDBOX_USER 一致，才能读写沙箱产生的工作区文件）。
-    user: ${JINGZHE_RUN_AS:-1000:1000}
+  awakeningofinsects:
+    image: ${AWAKENINGOFINSECTS_IMAGE:-awakeningofinsects/awakeningofinsects}:${AWAKENINGOFINSECTS_TAG:-latest}
+    # 控制面不以 root 运行（必须与 AWAKENINGOFINSECTS_SANDBOX_USER 一致，才能读写沙箱产生的工作区文件）。
+    user: ${AWAKENINGOFINSECTS_RUN_AS:-1000:1000}
     depends_on:
       postgres:
         condition: service_healthy
@@ -141,54 +141,54 @@ services:
         condition: service_healthy
       postgres-roles:
         condition: service_completed_successfully
-      jingzhe-perms:
+      awakeningofinsects-perms:
         condition: service_completed_successfully
     environment:
       TZ: Asia/Shanghai
-      JINGZHE_TAG: ${JINGZHE_TAG:-}
+      AWAKENINGOFINSECTS_TAG: ${AWAKENINGOFINSECTS_TAG:-}
       # 非超级用户应用账号（由 postgres-roles 创建）；超级用户口令不进入控制面容器。
-      JINGZHE_PG_DSN: postgres://${JINGZHE_PG_APP_USER:-jingzhe_app}:${JINGZHE_PG_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-jingzhe}?sslmode=disable
+      AWAKENINGOFINSECTS_PG_DSN: postgres://${AWAKENINGOFINSECTS_PG_APP_USER:-awakeningofinsects_app}:${AWAKENINGOFINSECTS_PG_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-awakeningofinsects}?sslmode=disable
       HOME: /tmp
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      JINGZHE_LLM_PROVIDER: ${JINGZHE_LLM_PROVIDER:-}
-      JINGZHE_LLM_MODEL: ${JINGZHE_LLM_MODEL:-}
-      JINGZHE_LLM_BASE_URL: ${JINGZHE_LLM_BASE_URL:-}
-      JINGZHE_LLM_PROXY: ${JINGZHE_LLM_PROXY:-}
-      JINGZHE_HTTP_USER_AGENT: ${JINGZHE_HTTP_USER_AGENT:-}
-      JINGZHE_TOOL_MEMORY_LIMIT_MB: ${JINGZHE_TOOL_MEMORY_LIMIT_MB:-}
-      JINGZHE_TOOL_TIMEOUT_S: ${JINGZHE_TOOL_TIMEOUT_S:-}
-      JINGZHE_TOOL_PIDS_LIMIT: ${JINGZHE_TOOL_PIDS_LIMIT:-}
+      AWAKENINGOFINSECTS_LLM_PROVIDER: ${AWAKENINGOFINSECTS_LLM_PROVIDER:-}
+      AWAKENINGOFINSECTS_LLM_MODEL: ${AWAKENINGOFINSECTS_LLM_MODEL:-}
+      AWAKENINGOFINSECTS_LLM_BASE_URL: ${AWAKENINGOFINSECTS_LLM_BASE_URL:-}
+      AWAKENINGOFINSECTS_LLM_PROXY: ${AWAKENINGOFINSECTS_LLM_PROXY:-}
+      AWAKENINGOFINSECTS_HTTP_USER_AGENT: ${AWAKENINGOFINSECTS_HTTP_USER_AGENT:-}
+      AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB: ${AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB:-}
+      AWAKENINGOFINSECTS_TOOL_TIMEOUT_S: ${AWAKENINGOFINSECTS_TOOL_TIMEOUT_S:-}
+      AWAKENINGOFINSECTS_TOOL_PIDS_LIMIT: ${AWAKENINGOFINSECTS_TOOL_PIDS_LIMIT:-}
       # 沙箱容器隔离配置（子 Agent 的 Bash / 文件 / 脚本 / Playwright 在独立容器内执行）
-      JINGZHE_SANDBOX_MODE: ${JINGZHE_SANDBOX_MODE:-docker}
-      JINGZHE_DOCKER_HOST: ${JINGZHE_DOCKER_HOST:-http://docker-socket-proxy:2375}
-      JINGZHE_DOCKER_PROXY_TOKEN: ${JINGZHE_DOCKER_PROXY_TOKEN:-}
+      AWAKENINGOFINSECTS_SANDBOX_MODE: ${AWAKENINGOFINSECTS_SANDBOX_MODE:-docker}
+      AWAKENINGOFINSECTS_DOCKER_HOST: ${AWAKENINGOFINSECTS_DOCKER_HOST:-http://docker-socket-proxy:2375}
+      AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN: ${AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN:-}
       # 宿主机 Docker 早于 25 时设为 1.43；留空使用默认 1.44
-      JINGZHE_DOCKER_API_VERSION: ${JINGZHE_DOCKER_API_VERSION:-}
-      JINGZHE_SANDBOX_IMAGE: ${JINGZHE_SANDBOX_IMAGE:-jingzhe/jingzhe-sandbox:latest}
-      JINGZHE_SANDBOX_NETWORK: ${JINGZHE_SANDBOX_NETWORK:-jingzhe-sandbox}
-      JINGZHE_SANDBOX_RUNTIME: ${JINGZHE_SANDBOX_RUNTIME:-}
-      JINGZHE_SANDBOX_USER: ${JINGZHE_SANDBOX_USER:-1000:1000}
-      # auto 自动探测 jingzhe-sandbox 网桥网关地址（如 http://172.30.0.1:8788），兼容 enable_icc=false
-      JINGZHE_SANDBOX_PROXY_URL: ${JINGZHE_SANDBOX_PROXY_URL:-auto}
-      JINGZHE_HOST_DATA_DIR: ${JINGZHE_HOST_DATA_DIR:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
-      JINGZHE_SANDBOX_MEMORY_MB: ${JINGZHE_SANDBOX_MEMORY_MB:-2048}
-      JINGZHE_SANDBOX_CPUS: ${JINGZHE_SANDBOX_CPUS:-2}
-      JINGZHE_SANDBOX_PIDS_LIMIT: ${JINGZHE_SANDBOX_PIDS_LIMIT:-256}
-      JINGZHE_SANDBOX_SHM_MB: ${JINGZHE_SANDBOX_SHM_MB:-512}
-      JINGZHE_SANDBOX_AUTO_STOP: ${JINGZHE_SANDBOX_AUTO_STOP:-true}
-      JINGZHE_SANDBOX_SESSION_IDLE_MIN: ${JINGZHE_SANDBOX_SESSION_IDLE_MIN:-20}
+      AWAKENINGOFINSECTS_DOCKER_API_VERSION: ${AWAKENINGOFINSECTS_DOCKER_API_VERSION:-}
+      AWAKENINGOFINSECTS_SANDBOX_IMAGE: ${AWAKENINGOFINSECTS_SANDBOX_IMAGE:-awakeningofinsects/awakeningofinsects-sandbox:latest}
+      AWAKENINGOFINSECTS_SANDBOX_NETWORK: ${AWAKENINGOFINSECTS_SANDBOX_NETWORK:-awakeningofinsects-sandbox}
+      AWAKENINGOFINSECTS_SANDBOX_RUNTIME: ${AWAKENINGOFINSECTS_SANDBOX_RUNTIME:-}
+      AWAKENINGOFINSECTS_SANDBOX_USER: ${AWAKENINGOFINSECTS_SANDBOX_USER:-1000:1000}
+      # auto 自动探测 awakeningofinsects-sandbox 网桥网关地址（如 http://172.30.0.1:8788），兼容 enable_icc=false
+      AWAKENINGOFINSECTS_SANDBOX_PROXY_URL: ${AWAKENINGOFINSECTS_SANDBOX_PROXY_URL:-auto}
+      AWAKENINGOFINSECTS_HOST_DATA_DIR: ${AWAKENINGOFINSECTS_HOST_DATA_DIR:?新版配置尚未补全，请再运行一次 ./update.sh --upgrade（会自动补全 .env）/ New config not initialized - run ./update.sh --upgrade again (it fills in .env automatically)}
+      AWAKENINGOFINSECTS_SANDBOX_MEMORY_MB: ${AWAKENINGOFINSECTS_SANDBOX_MEMORY_MB:-2048}
+      AWAKENINGOFINSECTS_SANDBOX_CPUS: ${AWAKENINGOFINSECTS_SANDBOX_CPUS:-2}
+      AWAKENINGOFINSECTS_SANDBOX_PIDS_LIMIT: ${AWAKENINGOFINSECTS_SANDBOX_PIDS_LIMIT:-256}
+      AWAKENINGOFINSECTS_SANDBOX_SHM_MB: ${AWAKENINGOFINSECTS_SANDBOX_SHM_MB:-512}
+      AWAKENINGOFINSECTS_SANDBOX_AUTO_STOP: ${AWAKENINGOFINSECTS_SANDBOX_AUTO_STOP:-true}
+      AWAKENINGOFINSECTS_SANDBOX_SESSION_IDLE_MIN: ${AWAKENINGOFINSECTS_SANDBOX_SESSION_IDLE_MIN:-20}
       # 允许沙箱内经 file-cap 授权的 nmap/nping/ping 使用 CAP_NET_RAW（普通进程 CapEff=0）；
       # 若运行不受信任的自定义镜像可设为 false 以强制开启 no-new-privileges:true
-      JINGZHE_SANDBOX_ALLOW_NET_RAW: ${JINGZHE_SANDBOX_ALLOW_NET_RAW:-true}
-      JINGZHE_PROXY_BLOCK_PRIVATE: ${JINGZHE_PROXY_BLOCK_PRIVATE:-false}
+      AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW: ${AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW:-true}
+      AWAKENINGOFINSECTS_PROXY_BLOCK_PRIVATE: ${AWAKENINGOFINSECTS_PROXY_BLOCK_PRIVATE:-false}
       # 宿主机局域网地址。这些地址上的其他端口仍可扫描；:8787 / :8788 由抓包代理拒绝，避免沙箱借代理回连管理口。
-      JINGZHE_PROXY_PROTECT_IPS: ${JINGZHE_PROXY_PROTECT_IPS:-}
-      # 全流量透明代理网关配置（#218 Phase 3：与 jingzhe-gateway 共享鉴权令牌）
-      JINGZHE_SANDBOX_TRANSPARENT: ${JINGZHE_SANDBOX_TRANSPARENT:-true}
-      JINGZHE_SANDBOX_DNS: ${JINGZHE_SANDBOX_DNS:-}
-      JINGZHE_GATEWAY_TOKEN: ${JINGZHE_GATEWAY_TOKEN:-}
+      AWAKENINGOFINSECTS_PROXY_PROTECT_IPS: ${AWAKENINGOFINSECTS_PROXY_PROTECT_IPS:-}
+      # 全流量透明代理网关配置（#218 Phase 3：与 awakeningofinsects-gateway 共享鉴权令牌）
+      AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT: ${AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT:-true}
+      AWAKENINGOFINSECTS_SANDBOX_DNS: ${AWAKENINGOFINSECTS_SANDBOX_DNS:-}
+      AWAKENINGOFINSECTS_GATEWAY_TOKEN: ${AWAKENINGOFINSECTS_GATEWAY_TOKEN:-}
     ports:
       - "8787:8787"
       - "8788:8788"
@@ -200,29 +200,29 @@ services:
       # 改 skill 无需重建镜像，容器读的就是宿主机这份。
       - ./skills:/app/skills
     networks:
-      - jingzhe-internal
-      # 直接接入 jingzhe-sandbox 二层网段以消除网桥 SNAT，让抓包代理拿到真实沙箱容器源 IP（#218）。
-      # 需配合 scripts/jingzhe-sandbox-firewall.sh 仅放行沙箱网桥到本容器 :8788，并阻断 :8787 管理口。
-      - jingzhe-sandbox
+      - awakeningofinsects-internal
+      # 直接接入 awakeningofinsects-sandbox 二层网段以消除网桥 SNAT，让抓包代理拿到真实沙箱容器源 IP（#218）。
+      # 需配合 scripts/awakeningofinsects-sandbox-firewall.sh 仅放行沙箱网桥到本容器 :8788，并阻断 :8787 管理口。
+      - awakeningofinsects-sandbox
     # 主服务已剥离重工具链，资源上限主要用于控制面进程
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: ${JINGZHE_MEMORY_LIMIT:-2g}
-    memswap_limit: ${JINGZHE_MEMORY_LIMIT:-2g}
-    pids_limit: ${JINGZHE_PIDS_LIMIT:-512}
+    mem_limit: ${AWAKENINGOFINSECTS_MEMORY_LIMIT:-2g}
+    memswap_limit: ${AWAKENINGOFINSECTS_MEMORY_LIMIT:-2g}
+    pids_limit: ${AWAKENINGOFINSECTS_PIDS_LIMIT:-512}
     restart: unless-stopped
 
-  # 独立透明代理网关（#218 Phase 3）：仅本容器持有 CAP_NET_ADMIN，接管 jingzhe-sandbox 网桥的
+  # 独立透明代理网关（#218 Phase 3）：仅本容器持有 CAP_NET_ADMIN，接管 awakeningofinsects-sandbox 网桥的
   # 全部 TCP / DNS / UDP 流量并阻断直连外网 NAT，沙箱容器继续保持非 root + CapDrop: ALL。
-  jingzhe-gateway:
-    image: ${JINGZHE_GATEWAY_IMAGE:-jingzhe/jingzhe-gateway}:${JINGZHE_TAG:-latest}
+  awakeningofinsects-gateway:
+    image: ${AWAKENINGOFINSECTS_GATEWAY_IMAGE:-awakeningofinsects/awakeningofinsects-gateway}:${AWAKENINGOFINSECTS_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile.gateway
     depends_on:
-      jingzhe:
+      awakeningofinsects:
         condition: service_started
     network_mode: host
     cap_add:
@@ -232,16 +232,16 @@ services:
       - /dev/net/tun:/dev/net/tun
     environment:
       TZ: Asia/Shanghai
-      JINGZHE_GATEWAY_CONTROL_URL: http://127.0.0.1:8787
-      JINGZHE_GATEWAY_MITM_ADDR: 127.0.0.1:8788
-      JINGZHE_GATEWAY_TOKEN: ${JINGZHE_GATEWAY_TOKEN:-}
-      JINGZHE_GATEWAY_MODE: ${JINGZHE_GATEWAY_MODE:-tun}
-      JINGZHE_SANDBOX_SUBNET: ${JINGZHE_SANDBOX_SUBNET:-172.30.0.0/16}
-      JINGZHE_SANDBOX_GATEWAY: ${JINGZHE_SANDBOX_GATEWAY:-172.30.0.1}
-      JINGZHE_GATEWAY_TCP_PORT: ${JINGZHE_GATEWAY_TCP_PORT:-15001}
-      JINGZHE_GATEWAY_UDP_PORT: ${JINGZHE_GATEWAY_UDP_PORT:-15002}
-      JINGZHE_GATEWAY_DNS_PORT: ${JINGZHE_GATEWAY_DNS_PORT:-15053}
-      JINGZHE_GATEWAY_APPLY_IPTABLES: ${JINGZHE_GATEWAY_APPLY_IPTABLES:-true}
+      AWAKENINGOFINSECTS_GATEWAY_CONTROL_URL: http://127.0.0.1:8787
+      AWAKENINGOFINSECTS_GATEWAY_MITM_ADDR: 127.0.0.1:8788
+      AWAKENINGOFINSECTS_GATEWAY_TOKEN: ${AWAKENINGOFINSECTS_GATEWAY_TOKEN:-}
+      AWAKENINGOFINSECTS_GATEWAY_MODE: ${AWAKENINGOFINSECTS_GATEWAY_MODE:-tun}
+      AWAKENINGOFINSECTS_SANDBOX_SUBNET: ${AWAKENINGOFINSECTS_SANDBOX_SUBNET:-172.30.0.0/16}
+      AWAKENINGOFINSECTS_SANDBOX_GATEWAY: ${AWAKENINGOFINSECTS_SANDBOX_GATEWAY:-172.30.0.1}
+      AWAKENINGOFINSECTS_GATEWAY_TCP_PORT: ${AWAKENINGOFINSECTS_GATEWAY_TCP_PORT:-15001}
+      AWAKENINGOFINSECTS_GATEWAY_UDP_PORT: ${AWAKENINGOFINSECTS_GATEWAY_UDP_PORT:-15002}
+      AWAKENINGOFINSECTS_GATEWAY_DNS_PORT: ${AWAKENINGOFINSECTS_GATEWAY_DNS_PORT:-15053}
+      AWAKENINGOFINSECTS_GATEWAY_APPLY_IPTABLES: ${AWAKENINGOFINSECTS_GATEWAY_APPLY_IPTABLES:-true}
     ulimits:
       nofile:
         soft: 65536
@@ -251,24 +251,24 @@ services:
     restart: unless-stopped
 
 networks:
-  jingzhe-internal:
+  awakeningofinsects-internal:
     # 固定名称（不带 compose 项目名前缀）。容器连接多个网络时，Docker 按网络名字母顺序
     # 选择默认路由与端口发布所用的网络；若部署目录名为 惊蛰，自动生成的
-    # jingzhe_jingzhe-internal 会排在 jingzhe-sandbox 之后，导致 8787/8788 被转发到沙箱网桥，
-    # 外部无法访问且本机请求被识别为沙箱来源。固定为 jingzhe-internal 保证始终排在前面。
-    name: jingzhe-internal
+    # awakeningofinsects_awakeningofinsects-internal 会排在 awakeningofinsects-sandbox 之后，导致 8787/8788 被转发到沙箱网桥，
+    # 外部无法访问且本机请求被识别为沙箱来源。固定为 awakeningofinsects-internal 保证始终排在前面。
+    name: awakeningofinsects-internal
     driver: bridge
-  jingzhe-sandbox:
-    name: ${JINGZHE_SANDBOX_NETWORK:-jingzhe-sandbox}
+  awakeningofinsects-sandbox:
+    name: ${AWAKENINGOFINSECTS_SANDBOX_NETWORK:-awakeningofinsects-sandbox}
     driver: bridge
     ipam:
       config:
-        - subnet: ${JINGZHE_SANDBOX_SUBNET:-172.30.0.0/16}
-          gateway: ${JINGZHE_SANDBOX_GATEWAY:-172.30.0.1}
+        - subnet: ${AWAKENINGOFINSECTS_SANDBOX_SUBNET:-172.30.0.0/16}
+          gateway: ${AWAKENINGOFINSECTS_SANDBOX_GATEWAY:-172.30.0.1}
     driver_opts:
       # 关闭沙箱容器间互通，防止被反制的任务容器横向攻击其他任务容器。
       # 沙箱经网桥网关访问宿主机上发布的 :8788 抓包代理。
-      # 宿主机还需执行 scripts/jingzhe-sandbox-firewall.sh，丢掉沙箱网桥到 :8787、
+      # 宿主机还需执行 scripts/awakeningofinsects-sandbox-firewall.sh，丢掉沙箱网桥到 :8787、
       # 内部网络（postgres / docker-socket-proxy）和 169.254.169.254 的直连。
       com.docker.network.bridge.enable_icc: "false"
 volumes:
