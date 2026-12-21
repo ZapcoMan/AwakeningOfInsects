@@ -101,7 +101,7 @@ func EnsureTempEnv(workDir string, extra []string) []string {
 	return out
 }
 
-// controlPlaneSecretEnv are infrastructure credentials the Jingzhe control plane
+// controlPlaneSecretEnv are infrastructure credentials the 惊蛰 control plane
 // holds but that no agent-launched child process (local Bash, local MCP stdio
 // servers, custom command tools) ever needs. Leaking them hands an agent the
 // database, the Docker API proxy or the gateway API.
