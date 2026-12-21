@@ -5,23 +5,23 @@ rem 惊蛰 守护启动脚本（Windows）
 rem
 rem 用法：
 rem   start.bat                  前台运行（Ctrl-C 停止）
-rem   start.bat -addr :9000      额外参数原样透传给 jingzhe
+rem   start.bat -addr :9000      额外参数原样透传给 awakeningofinsects
 rem
-rem 它只做一件事：把 jingzhe.exe 跑起来，进程退出后按退出码决定要不要再拉起。
+rem 它只做一件事：把 awakeningofinsects.exe 跑起来，进程退出后按退出码决定要不要再拉起。
 rem
 rem   0      用户正常停止     -> 退出循环
 rem   75     程序请求重启     -> 立刻重跑（页面点了"一键更新"或"回滚"）
 rem   其他   崩溃             -> 退避后重跑（1->2->4…最多 60 秒）
 rem
-rem 下载、SHA256 校验、换装都不在这里，全部由 jingzhe 自己在启动时完成
+rem 下载、SHA256 校验、换装都不在这里，全部由 awakeningofinsects 自己在启动时完成
 rem （selfupdate 包）。脚本保持傻瓜化，详见 start.sh 顶部的说明。
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-set "BIN=jingzhe.exe"
+set "BIN=awakeningofinsects.exe"
 if not exist "%BIN%" (
-	echo [jingzhe] 找不到可执行文件 %BIN% 1>&2
+	echo [awakeningofinsects] 找不到可执行文件 %BIN% 1>&2
 	exit /b 1
 )
 
@@ -34,18 +34,18 @@ set /a delay=1
 set "code=!ERRORLEVEL!"
 
 if "!code!"=="0" (
-	echo [jingzhe] 正常退出
+	echo [awakeningofinsects] 正常退出
 	exit /b 0
 )
 
 if "!code!"=="%RESTART_CODE%" (
-	rem 更新/回滚已就绪：重跑后 jingzhe 会在启动时完成换装。
-	echo [jingzhe] 请求重启（应用新版本）…
+	rem 更新/回滚已就绪：重跑后 awakeningofinsects 会在启动时完成换装。
+	echo [awakeningofinsects] 请求重启（应用新版本）…
 	set /a delay=1
 	goto loop
 )
 
-echo [jingzhe] 异常退出 ^(code=!code!^)，!delay!s 后重启 1>&2
+echo [awakeningofinsects] 异常退出 ^(code=!code!^)，!delay!s 后重启 1>&2
 rem timeout 在被重定向的控制台里会失败，用 ping 兜底（延时 N 秒需要 N+1 次）。
 set /a pings=!delay!+1
 ping -n !pings! 127.0.0.1 >nul 2>&1
