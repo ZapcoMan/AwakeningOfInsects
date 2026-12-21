@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 var goalAddedRe = regexp.MustCompile(`goal added: (\d+)`)
