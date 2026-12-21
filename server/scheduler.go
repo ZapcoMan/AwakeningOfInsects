@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // Scheduler drives P3 triggers: on each tick it fires due interval triggers and
