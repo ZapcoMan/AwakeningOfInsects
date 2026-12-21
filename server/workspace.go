@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
 )
 
 // Workspace file manager — browse / view / edit / download / upload / delete the
