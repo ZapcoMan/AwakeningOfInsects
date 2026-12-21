@@ -13,8 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/llmhttp"
+	"github.com/your-org/jingzhe/intercept"
+	"github.com/your-org/jingzhe/llmhttp"
 )
 
 const (
