@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/internal/httpidentity"
-	"github.com/jingzhe/jingzhe/internal/netguard"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
-	"github.com/jingzhe/jingzhe/internal/toolguard"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/netguard"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
