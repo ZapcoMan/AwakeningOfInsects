@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // A stored catalog entry that collides with a global runtime var (e.g. a legacy
