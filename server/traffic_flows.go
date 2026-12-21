@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 // GET /api/traffic/flows
