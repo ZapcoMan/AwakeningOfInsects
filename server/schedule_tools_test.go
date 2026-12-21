@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 func TestChatMentionScheduleParsing(t *testing.T) {
@@ -29,9 +29,9 @@ func TestChatMentionScheduleParsing(t *testing.T) {
 }
 
 func TestChatScheduleToolsAndServerClock(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("JINGZHE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_PG_DSN"))
 	if dsn == "" {
-		t.Skip("requires JINGZHE_PG_DSN")
+		t.Skip("requires AWAKENINGOFINSECTS_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
