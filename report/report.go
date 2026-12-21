@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // Input bundles what the report needs.
