@@ -212,3 +212,19 @@
 - `README.md` 重写：徽章（Go 1.26.10 / Next.js 16.2 / React 19.2 / PostgreSQL 16 / AGPL-3.0）、项目简介、核心特性（按当前代码的真实能力整理）、技术栈、快速开始、项目结构、测试说明、文档导航、功能模块表、配置说明、安全机制、常见问题、贡献指南、许可证与上游归属声明、交流方式。
 - 保留原有二次开发声明（基于 `RuoJi6/ARTEX.git`）、上游 `Autumn-27/ARTEX` / ChainReactors 归属与 AGPL-3.0 声明；`README_EN.md` 已同步按同一模板重写为英文版（含徽章、核心特性、技术栈、快速开始、项目结构、测试、文档导航、功能模块、配置、安全、FAQ、贡献指南、许可证与联系），并在文首说明 `docs/` 详细文档当前为简体中文；单独提交。
 - 校验：脚本检查 `README.md` 与合并后 `docs/*.md` 全部相对链接目标存在（通过）；合并后文档内图片与根目录附件链接均使用 `../`，旧文档引用已全部改指新文档。
+
+## 11. 说明文件加入新 logo（2026-12-21 12:12）
+
+将此前设计的新 logo（`web/public/logo.png`，1024×1024 透明图）加入中英文说明文件及各文档顶部：
+
+| 文件 | 位置与写法 | 提交 |
+| --- | --- | --- |
+| `README.md` | 居中头最上方：`<img src="web/public/logo.png" alt="惊蛰 Logo" width="220" />` | `5d2a055` |
+| `README_EN.md` | 居中头最上方：`<img src="web/public/logo.png" alt="AwakeningOfInsects Logo" width="220" />` | `03b7ce0` |
+| `docs/架构与功能.md` | 一级标题下居中：`<img src="../web/public/logo.png" alt="惊蛰 Logo" width="120" />` | `14ed59f` |
+| `docs/部署与配置.md` | 同上 | `7d2f668` |
+| `docs/开发与测试.md` | 同上 | `2403364` |
+| `docs/声明与参考.md` | 同上 | `0ff7d15` |
+
+- 每修改一个文件单独执行一次 `git add` + `git commit`；本 `agent.md` 更新单独提交。
+- 引用均使用仓库内相对路径（`web/public/logo.png` 与 `../web/public/logo.png`），GitHub 与本地 Markdown 预览均可直接渲染。
