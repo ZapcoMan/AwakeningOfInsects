@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // Initialize an explicitly configured fresh database before taking the same
