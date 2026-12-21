@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
