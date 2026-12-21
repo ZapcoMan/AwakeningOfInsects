@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 )
 
 const (
