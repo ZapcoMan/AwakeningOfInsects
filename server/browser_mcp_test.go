@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/jingzhe/jingzhe/db"
-	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -210,11 +210,11 @@ func TestAdaptSandboxMCPArgsAndEnv(t *testing.T) {
 	}
 
 	// 4. stripURLCredentials drops userinfo so Chromium accepts --proxy-server.
-	if got := stripURLCredentials("http://jingzhectx_sc=task:x@172.30.0.2:8788"); got != "http://172.30.0.2:8788" {
+	if got := stripURLCredentials("http://awakeningofinsectsctx_sc=task:x@172.30.0.2:8788"); got != "http://172.30.0.2:8788" {
 		t.Fatalf("stripURLCredentials = %q", got)
 	}
 
-	// 5. buildSandboxMCPEnv never lets host CA path clobber /etc/jingzhe/ca.crt.
+	// 5. buildSandboxMCPEnv never lets host CA path clobber /etc/awakeningofinsects/ca.crt.
 	caFile := filepath.Join(t.TempDir(), "mitmproxy-ca-cert.pem")
 	if err := os.WriteFile(caFile, []byte("FAKE-CA"), 0o644); err != nil {
 		t.Fatal(err)
