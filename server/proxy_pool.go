@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jingzhe/jingzhe/traffic"
+	"github.com/awakeningofinsects/awakeningofinsects/traffic"
 )
 
 const (
