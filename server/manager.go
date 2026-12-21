@@ -16,13 +16,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
-	pgdb "github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/enrich"
-	"github.com/your-org/jingzhe/guard"
-	"github.com/your-org/jingzhe/intercept"
-	"github.com/your-org/jingzhe/internal/sandbox"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/agent"
+	pgdb "github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/enrich"
+	"github.com/jingzhe/jingzhe/guard"
+	"github.com/jingzhe/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/jingzhe/jingzhe/traffic"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
