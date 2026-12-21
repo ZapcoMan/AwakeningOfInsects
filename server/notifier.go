@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/notify"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/notify"
 )
 
 // 全局设置键（存在 settings 键值表里，无需建表）。
