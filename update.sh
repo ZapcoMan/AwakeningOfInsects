@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Jingzhe 升级与回滚脚本：
+# 惊蛰 升级与回滚脚本：
 #   - 升级 Docker 部署（保留 pgdata / ./data / ./skills，兼容旧版自动校准目录权限）
 #   - 回滚到任意历史部署快照（本地固定镜像 ID，离线/覆盖 latest 也可 100% 精准回滚；健康检查失败自动回滚）
 #   - 本地 Go 编译更新（自动备份 ./jingzhe -> ./jingzhe.old 支持回滚）
@@ -352,7 +352,7 @@ case "$ACTION" in
 esac
 
 echo "=========================================="
-echo "$(msg '  Jingzhe 升级与回滚' '  Jingzhe Upgrade & Rollback')"
+echo "$(msg '  惊蛰 升级与回滚' '  惊蛰 Upgrade & Rollback')"
 echo "$(msg '  1) Docker 升级（自动创建回滚快照）' '  1) Docker upgrade (auto-creates rollback snapshot)')"
 echo "$(msg '  2) 回滚到历史部署快照' '  2) Roll back to a previous snapshot')"
 echo "$(msg '  3) 本地更新（Go 重新编译）' '  3) Local update (rebuild with Go)')"
