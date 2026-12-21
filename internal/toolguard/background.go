@@ -14,19 +14,19 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jingzhe/jingzhe/internal/sandbox"
+	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
 const (
-	backgroundArg            = "--jingzhe-internal-background-tool"
-	backgroundExe            = "_JINGZHE_BG_EXE"
-	backgroundCommand        = "_JINGZHE_BG_COMMAND"
-	backgroundTimeout        = "_JINGZHE_BG_TIMEOUT"
-	backgroundCgroup         = "_JINGZHE_BG_CGROUP"
-	backgroundSandboxScope   = "_JINGZHE_BG_SANDBOX_SCOPE"
-	backgroundSandboxOwner   = "_JINGZHE_BG_SANDBOX_OWNER"
-	backgroundSandboxWorkDir = "_JINGZHE_BG_SANDBOX_WORKDIR"
+	backgroundArg            = "--awakeningofinsects-internal-background-tool"
+	backgroundExe            = "_AWAKENINGOFINSECTS_BG_EXE"
+	backgroundCommand        = "_AWAKENINGOFINSECTS_BG_COMMAND"
+	backgroundTimeout        = "_AWAKENINGOFINSECTS_BG_TIMEOUT"
+	backgroundCgroup         = "_AWAKENINGOFINSECTS_BG_CGROUP"
+	backgroundSandboxScope   = "_AWAKENINGOFINSECTS_BG_SANDBOX_SCOPE"
+	backgroundSandboxOwner   = "_AWAKENINGOFINSECTS_BG_SANDBOX_OWNER"
+	backgroundSandboxWorkDir = "_AWAKENINGOFINSECTS_BG_SANDBOX_WORKDIR"
 	outputLimitNote          = "\n\n[output truncated at capture limit]"
 )
 
@@ -156,16 +156,16 @@ func runGuardedBashBackgroundSandbox(tc *actool.ToolContext, mgr *sandbox.Manage
 		backgroundSandboxScope+"="+string(target.Scope),
 		backgroundSandboxOwner+"="+target.OwnerID,
 		backgroundSandboxWorkDir+"="+containerWorkDir,
-		"JINGZHE_SANDBOX_MODE=docker",
-		"JINGZHE_DOCKER_HOST="+sbCfg.DockerHost,
-		"JINGZHE_DOCKER_PROXY_TOKEN="+sbCfg.DockerToken,
-		"JINGZHE_SANDBOX_IMAGE="+sbCfg.Image,
-		"JINGZHE_SANDBOX_NETWORK="+sbCfg.Network,
-		"JINGZHE_SANDBOX_RUNTIME="+sbCfg.Runtime,
-		"JINGZHE_SANDBOX_USER="+sbCfg.User,
-		"JINGZHE_SANDBOX_INSTANCE="+sbCfg.InstanceID,
-		"JINGZHE_HOST_DATA_DIR="+sbCfg.HostDataDir,
-		"_JINGZHE_BG_DATA_DIR="+sbCfg.DataDir,
+		"AWAKENINGOFINSECTS_SANDBOX_MODE=docker",
+		"AWAKENINGOFINSECTS_DOCKER_HOST="+sbCfg.DockerHost,
+		"AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN="+sbCfg.DockerToken,
+		"AWAKENINGOFINSECTS_SANDBOX_IMAGE="+sbCfg.Image,
+		"AWAKENINGOFINSECTS_SANDBOX_NETWORK="+sbCfg.Network,
+		"AWAKENINGOFINSECTS_SANDBOX_RUNTIME="+sbCfg.Runtime,
+		"AWAKENINGOFINSECTS_SANDBOX_USER="+sbCfg.User,
+		"AWAKENINGOFINSECTS_SANDBOX_INSTANCE="+sbCfg.InstanceID,
+		"AWAKENINGOFINSECTS_HOST_DATA_DIR="+sbCfg.HostDataDir,
+		"_AWAKENINGOFINSECTS_BG_DATA_DIR="+sbCfg.DataDir,
 		EnvToolMemoryLimitMB+"="+strconv.Itoa(cfg.MemoryLimitMB),
 		EnvToolPidsLimit+"="+strconv.Itoa(cfg.PidsLimit),
 	)
@@ -192,8 +192,8 @@ func runGuardedBashBackgroundSandbox(tc *actool.ToolContext, mgr *sandbox.Manage
 }
 
 func runBackgroundHelperSandbox(cfg Config, target sandbox.Target, workDir, command string, timeout time.Duration) int {
-	dataDir := os.Getenv("_JINGZHE_BG_DATA_DIR")
-	_ = os.Unsetenv("_JINGZHE_BG_DATA_DIR")
+	dataDir := os.Getenv("_AWAKENINGOFINSECTS_BG_DATA_DIR")
+	_ = os.Unsetenv("_AWAKENINGOFINSECTS_BG_DATA_DIR")
 	sbCfg := sandbox.ConfigFromEnv(dataDir, "")
 	mgr, err := sandbox.New(sbCfg)
 	if err != nil {
