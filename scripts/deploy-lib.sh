@@ -2,14 +2,14 @@
 # 惊蛰 Docker 部署、平滑升级与安全回滚公共库。
 # 由 install.sh 与 update.sh 加载，兼容 macOS Bash 3.2 与 Linux Bash 4/5。
 
-DEPLOY_STATE_DIR="${JINGZHE_DEPLOY_STATE_DIR:-.jingzhe-deploy}"
+DEPLOY_STATE_DIR="${AWAKENINGOFINSECTS_DEPLOY_STATE_DIR:-.awakeningofinsects-deploy}"
 DEPLOY_SNAP_DIR="${DEPLOY_STATE_DIR}/snapshots"
-DEPLOY_MAX_SNAPSHOTS="${JINGZHE_DEPLOY_MAX_SNAPSHOTS:-10}"
-COMPOSE_FILE="${JINGZHE_COMPOSE_FILE:-docker-compose.yml}"
-HEALTH_CHECK_URL="${JINGZHE_HEALTH_URL:-http://127.0.0.1:8787/api/health}"
-HEALTH_CHECK_TIMEOUT="${JINGZHE_HEALTH_TIMEOUT:-60}"
+DEPLOY_MAX_SNAPSHOTS="${AWAKENINGOFINSECTS_DEPLOY_MAX_SNAPSHOTS:-10}"
+COMPOSE_FILE="${AWAKENINGOFINSECTS_COMPOSE_FILE:-docker-compose.yml}"
+HEALTH_CHECK_URL="${AWAKENINGOFINSECTS_HEALTH_URL:-http://127.0.0.1:8787/api/health}"
+HEALTH_CHECK_TIMEOUT="${AWAKENINGOFINSECTS_HEALTH_TIMEOUT:-60}"
 
-# ── 按系统时区自动选择脚本语言（zh / en；支持 JINGZHE_LANG 显式覆盖）─────
+# ── 按系统时区自动选择脚本语言（zh / en；支持 AWAKENINGOFINSECTS_LANG 显式覆盖）─────
 detect_system_timezone(){
   local tz=""
   if [ -n "${TZ:-}" ]; then
@@ -31,7 +31,7 @@ detect_system_timezone(){
 
 detect_script_lang(){
   local override
-  override="$(printf '%s' "${JINGZHE_LANG:-}" | tr '[:upper:]' '[:lower:]')"
+  override="$(printf '%s' "${AWAKENINGOFINSECTS_LANG:-}" | tr '[:upper:]' '[:lower:]')"
   case "$override" in
     zh|zh_*|zh-*) printf 'zh\n'; return 0 ;;
     en|en_*|en-*) printf 'en\n'; return 0 ;;
@@ -60,10 +60,10 @@ detect_script_lang(){
   printf 'en\n'
 }
 
-JINGZHE_SCRIPT_LANG="$(detect_script_lang)"
+AWAKENINGOFINSECTS_SCRIPT_LANG="$(detect_script_lang)"
 
 msg(){
-  if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
+  if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then
     printf '%s' "$1"
   else
     printf '%s' "$2"
@@ -80,7 +80,7 @@ warn_l(){ warn "$(msg "$1" "$2")"; }
 die_l(){  die  "$(msg "$1" "$2")"; }
 ask(){
   local p="$1" d="${2:-}" a=""
-  if [ "${JINGZHE_NONINTERACTIVE:-0}" = "1" ]; then
+  if [ "${AWAKENINGOFINSECTS_NONINTERACTIVE:-0}" = "1" ]; then
     echo "$d"
     return 0
   fi
@@ -206,7 +206,7 @@ init_base_env(){
 
 is_rollback_image_ref(){
   case "${1:-}" in
-    jingzhe-rollback/*) return 0 ;;
+    awakeningofinsects-rollback/*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -218,37 +218,37 @@ is_snapshot_tag(){
   esac
 }
 
-# 从回滚固定镜像（jingzhe-rollback/*）恢复为上游镜像仓库/标签，确保回滚后再次执行
-# ./update.sh --upgrade 时不会尝试向 Docker Hub 拉取本地 jingzhe-rollback/* 标签。
+# 从回滚固定镜像（awakeningofinsects-rollback/*）恢复为上游镜像仓库/标签，确保回滚后再次执行
+# ./update.sh --upgrade 时不会尝试向 Docker Hub 拉取本地 awakeningofinsects-rollback/* 标签。
 unpin_rollback_env(){
   local file="${1:-.env}" cur up
-  cur="$(env_get JINGZHE_IMAGE "$file")"
+  cur="$(env_get AWAKENINGOFINSECTS_IMAGE "$file")"
   if is_rollback_image_ref "$cur"; then
-    up="$(env_get JINGZHE_UPSTREAM_IMAGE "$file")"
-    env_set JINGZHE_IMAGE "${up:-jingzhe/jingzhe}" "$file"
+    up="$(env_get AWAKENINGOFINSECTS_UPSTREAM_IMAGE "$file")"
+    env_set AWAKENINGOFINSECTS_IMAGE "${up:-awakeningofinsects/awakeningofinsects}" "$file"
   fi
-  cur="$(env_get JINGZHE_GATEWAY_IMAGE "$file")"
+  cur="$(env_get AWAKENINGOFINSECTS_GATEWAY_IMAGE "$file")"
   if is_rollback_image_ref "$cur"; then
-    up="$(env_get JINGZHE_UPSTREAM_GATEWAY_IMAGE "$file")"
-    env_set JINGZHE_GATEWAY_IMAGE "${up:-jingzhe/jingzhe-gateway}" "$file"
+    up="$(env_get AWAKENINGOFINSECTS_UPSTREAM_GATEWAY_IMAGE "$file")"
+    env_set AWAKENINGOFINSECTS_GATEWAY_IMAGE "${up:-awakeningofinsects/awakeningofinsects-gateway}" "$file"
   fi
-  cur="$(env_get JINGZHE_SANDBOX_IMAGE "$file")"
+  cur="$(env_get AWAKENINGOFINSECTS_SANDBOX_IMAGE "$file")"
   if is_rollback_image_ref "$cur"; then
-    up="$(env_get JINGZHE_UPSTREAM_SANDBOX_IMAGE "$file")"
-    env_set JINGZHE_SANDBOX_IMAGE "${up:-jingzhe/jingzhe-sandbox:latest}" "$file"
+    up="$(env_get AWAKENINGOFINSECTS_UPSTREAM_SANDBOX_IMAGE "$file")"
+    env_set AWAKENINGOFINSECTS_SANDBOX_IMAGE "${up:-awakeningofinsects/awakeningofinsects-sandbox:latest}" "$file"
   fi
-  cur="$(env_get JINGZHE_TAG "$file")"
+  cur="$(env_get AWAKENINGOFINSECTS_TAG "$file")"
   if is_snapshot_tag "$cur"; then
-    up="$(env_get JINGZHE_UPSTREAM_TAG "$file")"
-    env_set JINGZHE_TAG "${up:-latest}" "$file"
+    up="$(env_get AWAKENINGOFINSECTS_UPSTREAM_TAG "$file")"
+    env_set AWAKENINGOFINSECTS_TAG "${up:-latest}" "$file"
   fi
 }
 
 # ── 沙箱网段自动选择 ─────────────────────────────────────────────────────
 # 默认 172.30.0.0/16；若与本机网卡、路由或已有 Docker 网络重叠，自动改用第一个空闲的备选网段。
 # 备选网段避开 Docker 默认地址池（172.17-172.31 / 192.168.0.0/16）与 100.64.0.0/10（CGNAT/Tailscale）。
-JINGZHE_DEFAULT_SANDBOX_SUBNET="172.30.0.0/16"
-JINGZHE_SANDBOX_SUBNET_CANDIDATES="${JINGZHE_SANDBOX_SUBNET_CANDIDATES:-172.30.0.0/16 10.230.0.0/16 10.231.0.0/16 10.232.0.0/16 10.233.0.0/16 10.234.0.0/16 10.235.0.0/16 10.236.0.0/16 10.237.0.0/16 10.238.0.0/16 10.239.0.0/16}"
+AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET="172.30.0.0/16"
+AWAKENINGOFINSECTS_SANDBOX_SUBNET_CANDIDATES="${AWAKENINGOFINSECTS_SANDBOX_SUBNET_CANDIDATES:-172.30.0.0/16 10.230.0.0/16 10.231.0.0/16 10.232.0.0/16 10.233.0.0/16 10.234.0.0/16 10.235.0.0/16 10.236.0.0/16 10.237.0.0/16 10.238.0.0/16 10.239.0.0/16}"
 
 ipv4_to_int(){
   local o o1 o2 o3 o4 extra
@@ -317,14 +317,14 @@ list_host_used_cidrs(){
 
 ensure_sandbox_subnet(){
   local file="${1:-.env}" net cur_sub cur_gw existing e sub gw used cand u conflict picked=""
-  net="$(env_get JINGZHE_SANDBOX_NETWORK "$file")"; [ -n "$net" ] || net="jingzhe-sandbox"
+  net="$(env_get AWAKENINGOFINSECTS_SANDBOX_NETWORK "$file")"; [ -n "$net" ] || net="awakeningofinsects-sandbox"
 
   # 1. 用户已手动指定：尊重用户配置，只补齐缺失的网关地址。
-  cur_sub="$(env_get JINGZHE_SANDBOX_SUBNET "$file")"
+  cur_sub="$(env_get AWAKENINGOFINSECTS_SANDBOX_SUBNET "$file")"
   if [ -n "$cur_sub" ]; then
-    cur_gw="$(env_get JINGZHE_SANDBOX_GATEWAY "$file")"
+    cur_gw="$(env_get AWAKENINGOFINSECTS_SANDBOX_GATEWAY "$file")"
     if [ -z "$cur_gw" ] && gw="$(cidr_first_host "$cur_sub")"; then
-      env_set JINGZHE_SANDBOX_GATEWAY "$gw" "$file"
+      env_set AWAKENINGOFINSECTS_SANDBOX_GATEWAY "$gw" "$file"
     fi
     return 0
   fi
@@ -337,9 +337,9 @@ ensure_sandbox_subnet(){
     case "$sub" in *:*|"") continue ;; esac
     cidr_range "$sub" >/dev/null 2>&1 || continue
     [ -n "$gw" ] || gw="$(cidr_first_host "$sub")"
-    if [ "$sub" != "$JINGZHE_DEFAULT_SANDBOX_SUBNET" ] || [ "$gw" != "$(cidr_first_host "$JINGZHE_DEFAULT_SANDBOX_SUBNET")" ]; then
-      env_set JINGZHE_SANDBOX_SUBNET "$sub" "$file"
-      env_set JINGZHE_SANDBOX_GATEWAY "$gw" "$file"
+    if [ "$sub" != "$AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET" ] || [ "$gw" != "$(cidr_first_host "$AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET")" ]; then
+      env_set AWAKENINGOFINSECTS_SANDBOX_SUBNET "$sub" "$file"
+      env_set AWAKENINGOFINSECTS_SANDBOX_GATEWAY "$gw" "$file"
       ok_l "沿用已有沙箱网络 ${net} 的网段 ${sub}（网关 ${gw}）" "Reusing existing sandbox network ${net} subnet ${sub} (gateway ${gw})"
     fi
     return 0
@@ -347,7 +347,7 @@ ensure_sandbox_subnet(){
 
   # 3. 全新创建：从备选网段中挑第一个与本机网络不冲突的。
   used="$(list_host_used_cidrs "$net")"
-  for cand in $JINGZHE_SANDBOX_SUBNET_CANDIDATES; do
+  for cand in $AWAKENINGOFINSECTS_SANDBOX_SUBNET_CANDIDATES; do
     conflict=0
     for u in $used; do
       if cidr_overlaps "$cand" "$u"; then conflict=1; break; fi
@@ -355,16 +355,16 @@ ensure_sandbox_subnet(){
     if [ "$conflict" -eq 0 ]; then picked="$cand"; break; fi
   done
   if [ -z "$picked" ]; then
-    warn_l "所有备选沙箱网段都与本机网络冲突，将使用默认 ${JINGZHE_DEFAULT_SANDBOX_SUBNET}；如启动失败，请在 .env 设置 JINGZHE_SANDBOX_SUBNET / JINGZHE_SANDBOX_GATEWAY" \
-           "All candidate sandbox subnets overlap host networks; falling back to ${JINGZHE_DEFAULT_SANDBOX_SUBNET}. If startup fails, set JINGZHE_SANDBOX_SUBNET / JINGZHE_SANDBOX_GATEWAY in .env"
+    warn_l "所有备选沙箱网段都与本机网络冲突，将使用默认 ${AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET}；如启动失败，请在 .env 设置 AWAKENINGOFINSECTS_SANDBOX_SUBNET / AWAKENINGOFINSECTS_SANDBOX_GATEWAY" \
+           "All candidate sandbox subnets overlap host networks; falling back to ${AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET}. If startup fails, set AWAKENINGOFINSECTS_SANDBOX_SUBNET / AWAKENINGOFINSECTS_SANDBOX_GATEWAY in .env"
     return 0
   fi
-  if [ "$picked" != "$JINGZHE_DEFAULT_SANDBOX_SUBNET" ]; then
+  if [ "$picked" != "$AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET" ]; then
     gw="$(cidr_first_host "$picked")"
-    env_set JINGZHE_SANDBOX_SUBNET "$picked" "$file"
-    env_set JINGZHE_SANDBOX_GATEWAY "$gw" "$file"
-    warn_l "默认沙箱网段 ${JINGZHE_DEFAULT_SANDBOX_SUBNET} 与本机已有网络冲突，已自动改用 ${picked}（网关 ${gw}）" \
-           "Default sandbox subnet ${JINGZHE_DEFAULT_SANDBOX_SUBNET} overlaps an existing host network; switched to ${picked} (gateway ${gw})"
+    env_set AWAKENINGOFINSECTS_SANDBOX_SUBNET "$picked" "$file"
+    env_set AWAKENINGOFINSECTS_SANDBOX_GATEWAY "$gw" "$file"
+    warn_l "默认沙箱网段 ${AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET} 与本机已有网络冲突，已自动改用 ${picked}（网关 ${gw}）" \
+           "Default sandbox subnet ${AWAKENINGOFINSECTS_DEFAULT_SANDBOX_SUBNET} overlaps an existing host network; switched to ${picked} (gateway ${gw})"
   fi
 }
 
@@ -389,50 +389,50 @@ prepare_env_for_docker(){
   local tag="${1:-}" file="${2:-.env}"
   init_base_env "$file"
   unpin_rollback_env "$file"
-  env_ensure JINGZHE_IMAGE "jingzhe/jingzhe" "$file"
-  env_ensure JINGZHE_GATEWAY_IMAGE "jingzhe/jingzhe-gateway" "$file"
-  env_ensure JINGZHE_SANDBOX_IMAGE "jingzhe/jingzhe-sandbox:latest" "$file"
-  env_set JINGZHE_SANDBOX_MODE "docker" "$file"
-  env_ensure JINGZHE_SANDBOX_TRANSPARENT "true" "$file"
-  env_ensure JINGZHE_SANDBOX_ALLOW_NET_RAW "true" "$file"
+  env_ensure AWAKENINGOFINSECTS_IMAGE "awakeningofinsects/awakeningofinsects" "$file"
+  env_ensure AWAKENINGOFINSECTS_GATEWAY_IMAGE "awakeningofinsects/awakeningofinsects-gateway" "$file"
+  env_ensure AWAKENINGOFINSECTS_SANDBOX_IMAGE "awakeningofinsects/awakeningofinsects-sandbox:latest" "$file"
+  env_set AWAKENINGOFINSECTS_SANDBOX_MODE "docker" "$file"
+  env_ensure AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT "true" "$file"
+  env_ensure AWAKENINGOFINSECTS_SANDBOX_ALLOW_NET_RAW "true" "$file"
   ensure_sandbox_subnet "$file"
 
-  # Docker 按网络名字母顺序选择默认网络与端口发布目标；沙箱网络名必须排在 jingzhe-internal 之后。
+  # Docker 按网络名字母顺序选择默认网络与端口发布目标；沙箱网络名必须排在 awakeningofinsects-internal 之后。
   local sbx_net_name
-  sbx_net_name="$(env_get JINGZHE_SANDBOX_NETWORK "$file")"
-  if [ -n "$sbx_net_name" ] && [ "$(printf '%s\njingzhe-internal\n' "$sbx_net_name" | LC_ALL=C sort | head -n 1)" = "$sbx_net_name" ]; then
-    warn_l "JINGZHE_SANDBOX_NETWORK=${sbx_net_name} 按字母顺序排在 jingzhe-internal 之前，会导致 8787 端口被转发到沙箱网络、外部无法访问；请改用排在其后的名称（如默认的 jingzhe-sandbox）" \
-           "JINGZHE_SANDBOX_NETWORK=${sbx_net_name} sorts before jingzhe-internal, which makes Docker publish :8787 via the sandbox network (unreachable from outside); use a name that sorts after it (e.g. the default jingzhe-sandbox)"
+  sbx_net_name="$(env_get AWAKENINGOFINSECTS_SANDBOX_NETWORK "$file")"
+  if [ -n "$sbx_net_name" ] && [ "$(printf '%s\nawakeningofinsects-internal\n' "$sbx_net_name" | LC_ALL=C sort | head -n 1)" = "$sbx_net_name" ]; then
+    warn_l "AWAKENINGOFINSECTS_SANDBOX_NETWORK=${sbx_net_name} 按字母顺序排在 awakeningofinsects-internal 之前，会导致 8787 端口被转发到沙箱网络、外部无法访问；请改用排在其后的名称（如默认的 awakeningofinsects-sandbox）" \
+           "AWAKENINGOFINSECTS_SANDBOX_NETWORK=${sbx_net_name} sorts before awakeningofinsects-internal, which makes Docker publish :8787 via the sandbox network (unreachable from outside); use a name that sorts after it (e.g. the default awakeningofinsects-sandbox)"
   fi
 
   local cur_data abs_data
-  cur_data="$(env_get JINGZHE_HOST_DATA_DIR "$file")"
+  cur_data="$(env_get AWAKENINGOFINSECTS_HOST_DATA_DIR "$file")"
   abs_data="$(pwd)/data"
   if [ -z "$cur_data" ] || [ "$cur_data" = "/path/to/惊蛰/data" ]; then
-    env_set JINGZHE_HOST_DATA_DIR "$abs_data" "$file"
-    ok_l "已设置 JINGZHE_HOST_DATA_DIR=${abs_data}" "Set JINGZHE_HOST_DATA_DIR=${abs_data}"
+    env_set AWAKENINGOFINSECTS_HOST_DATA_DIR "$abs_data" "$file"
+    ok_l "已设置 AWAKENINGOFINSECTS_HOST_DATA_DIR=${abs_data}" "Set AWAKENINGOFINSECTS_HOST_DATA_DIR=${abs_data}"
   fi
 
   local cur_tok
-  cur_tok="$(env_get JINGZHE_GATEWAY_TOKEN "$file")"
+  cur_tok="$(env_get AWAKENINGOFINSECTS_GATEWAY_TOKEN "$file")"
   if [ -z "$cur_tok" ]; then
-    env_set JINGZHE_GATEWAY_TOKEN "$(rand 32)" "$file"
-    ok_l "已自动生成 JINGZHE_GATEWAY_TOKEN" "Auto-generated JINGZHE_GATEWAY_TOKEN"
+    env_set AWAKENINGOFINSECTS_GATEWAY_TOKEN "$(rand 32)" "$file"
+    ok_l "已自动生成 AWAKENINGOFINSECTS_GATEWAY_TOKEN" "Auto-generated AWAKENINGOFINSECTS_GATEWAY_TOKEN"
   fi
 
   local cur_docker_tok
-  cur_docker_tok="$(env_get JINGZHE_DOCKER_PROXY_TOKEN "$file")"
+  cur_docker_tok="$(env_get AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN "$file")"
   if [ -z "$cur_docker_tok" ]; then
-    env_set JINGZHE_DOCKER_PROXY_TOKEN "$(rand 32)" "$file"
-    ok_l "已自动生成 JINGZHE_DOCKER_PROXY_TOKEN" "Auto-generated JINGZHE_DOCKER_PROXY_TOKEN"
+    env_set AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN "$(rand 32)" "$file"
+    ok_l "已自动生成 AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN" "Auto-generated AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN"
   fi
 
   # 控制面使用的非超级用户 Postgres 账号口令（由 compose 的 postgres-roles 创建/同步）。
   local cur_pg_app_pw
-  cur_pg_app_pw="$(env_get JINGZHE_PG_APP_PASSWORD "$file")"
+  cur_pg_app_pw="$(env_get AWAKENINGOFINSECTS_PG_APP_PASSWORD "$file")"
   if [ -z "$cur_pg_app_pw" ]; then
-    env_set JINGZHE_PG_APP_PASSWORD "$(rand 32)" "$file"
-    ok_l "已自动生成 JINGZHE_PG_APP_PASSWORD" "Auto-generated JINGZHE_PG_APP_PASSWORD"
+    env_set AWAKENINGOFINSECTS_PG_APP_PASSWORD "$(rand 32)" "$file"
+    ok_l "已自动生成 AWAKENINGOFINSECTS_PG_APP_PASSWORD" "Auto-generated AWAKENINGOFINSECTS_PG_APP_PASSWORD"
   fi
 
   local compose_uses_builtin_proxy=0
@@ -446,20 +446,20 @@ prepare_env_for_docker(){
       warn_l "所选标签 ${norm} 早于 v0.3.36，镜像不含内置 docker-proxy 子命令，可能导致沙箱代理容器无法启动。" \
              "Requested tag ${norm} predates v0.3.36 (lacks built-in docker-proxy subcommand); docker-socket-proxy may fail to start."
     fi
-    env_set JINGZHE_TAG "$norm" "$file"
-    ok_l "已将 JINGZHE_TAG 设为 ${norm}" "Set JINGZHE_TAG=${norm}"
+    env_set AWAKENINGOFINSECTS_TAG "$norm" "$file"
+    ok_l "已将 AWAKENINGOFINSECTS_TAG 设为 ${norm}" "Set AWAKENINGOFINSECTS_TAG=${norm}"
   else
     local cur_tag
-    cur_tag="$(env_get JINGZHE_TAG "$file")"
+    cur_tag="$(env_get AWAKENINGOFINSECTS_TAG "$file")"
     case "$cur_tag" in
       ""|standalone|*-standalone)
-        env_set JINGZHE_TAG "$(normalize_tag "$cur_tag")" "$file"
+        env_set AWAKENINGOFINSECTS_TAG "$(normalize_tag "$cur_tag")" "$file"
         ;;
       *)
         if [ "$compose_uses_builtin_proxy" -eq 1 ] && tag_predates_builtin_docker_proxy "$cur_tag"; then
-          env_set JINGZHE_TAG "latest" "$file"
-          warn_l "检测到 .env 仍固定旧版本标签 ${cur_tag}（不含内置认证 docker-proxy），已自动切换 JINGZHE_TAG=latest 以完成沙箱代理升级。" \
-                 "Detected stale pinned JINGZHE_TAG=${cur_tag} in .env (lacks built-in hardened docker-proxy); automatically switched JINGZHE_TAG=latest."
+          env_set AWAKENINGOFINSECTS_TAG "latest" "$file"
+          warn_l "检测到 .env 仍固定旧版本标签 ${cur_tag}（不含内置认证 docker-proxy），已自动切换 AWAKENINGOFINSECTS_TAG=latest 以完成沙箱代理升级。" \
+                 "Detected stale pinned AWAKENINGOFINSECTS_TAG=${cur_tag} in .env (lacks built-in hardened docker-proxy); automatically switched AWAKENINGOFINSECTS_TAG=latest."
         fi
         ;;
     esac
@@ -495,16 +495,16 @@ preflight_docker(){
   local os_name
   os_name="$(uname -s)"
   if [ "$os_name" != "Linux" ]; then
-    warn_l "检测到当前宿主机为 ${os_name}（非 Linux）。透明网关（jingzhe-gateway）需要 Linux 宿主机网络栈与 /dev/net/tun。" \
-           "Detected host OS ${os_name} (non-Linux). The transparent gateway (jingzhe-gateway) requires Linux host networking and /dev/net/tun."
-    if [ "${JINGZHE_NONINTERACTIVE:-0}" != "1" ]; then
+    warn_l "检测到当前宿主机为 ${os_name}（非 Linux）。透明网关（awakeningofinsects-gateway）需要 Linux 宿主机网络栈与 /dev/net/tun。" \
+           "Detected host OS ${os_name} (non-Linux). The transparent gateway (awakeningofinsects-gateway) requires Linux host networking and /dev/net/tun."
+    if [ "${AWAKENINGOFINSECTS_NONINTERACTIVE:-0}" != "1" ]; then
       is_yes "$(ask_l '仍继续部署? (y/n)' 'Continue deployment anyway? (y/n)' n)" || die_l "已取消部署" "Deployment cancelled"
     fi
     return 0
   fi
   if [ ! -e /dev/net/tun ]; then
-    warn_l "宿主机未发现 /dev/net/tun：jingzhe-gateway 启动时可能无法开启 TUN 模式（请确认内核加载 tun 模块）。" \
-           "/dev/net/tun not found on host: jingzhe-gateway may not enable TUN mode (ensure the tun kernel module is loaded)."
+    warn_l "宿主机未发现 /dev/net/tun：awakeningofinsects-gateway 启动时可能无法开启 TUN 模式（请确认内核加载 tun 模块）。" \
+           "/dev/net/tun not found on host: awakeningofinsects-gateway may not enable TUN mode (ensure the tun kernel module is loaded)."
   fi
 }
 
@@ -517,23 +517,23 @@ validate_sandbox_compose(){
           "Compose file not found: ${file}. Sync the latest docker-compose.yml first."
   fi
   if ! grep -Eq '^[[:space:]]*docker-socket-proxy:[[:space:]]*$' "$file" \
-    || ! grep -Eq '^[[:space:]]*jingzhe-gateway:[[:space:]]*$' "$file" \
-    || ! grep -Eq 'JINGZHE_SANDBOX_MODE' "$file"; then
-    warn_l "检测到当前 ${file} 为旧版单容器编排（缺少 docker-socket-proxy / jingzhe-gateway / JINGZHE_SANDBOX_MODE），继续执行会导致升级后仍停留在本地模式。" \
-           "Detected legacy single-container ${file} (missing docker-socket-proxy / jingzhe-gateway / JINGZHE_SANDBOX_MODE); continuing would leave 惊蛰 in local mode."
+    || ! grep -Eq '^[[:space:]]*awakeningofinsects-gateway:[[:space:]]*$' "$file" \
+    || ! grep -Eq 'AWAKENINGOFINSECTS_SANDBOX_MODE' "$file"; then
+    warn_l "检测到当前 ${file} 为旧版单容器编排（缺少 docker-socket-proxy / awakeningofinsects-gateway / AWAKENINGOFINSECTS_SANDBOX_MODE），继续执行会导致升级后仍停留在本地模式。" \
+           "Detected legacy single-container ${file} (missing docker-socket-proxy / awakeningofinsects-gateway / AWAKENINGOFINSECTS_SANDBOX_MODE); continuing would leave 惊蛰 in local mode."
     warn_l "请先更新 ${file} 再重试（git 部署请先执行 git pull --ff-only；非 git 部署可执行）：" \
            "Update ${file} first and retry (run 'git pull --ff-only' for git clones, or for non-git deployments run):"
-    printf '  cp %s %s.bak && curl -fsSL https://raw.githubusercontent.com/jingzhe/jingzhe/%s/docker-compose.yml -o %s\n' \
+    printf '  cp %s %s.bak && curl -fsSL https://raw.githubusercontent.com/awakeningofinsects/awakeningofinsects/%s/docker-compose.yml -o %s\n' \
       "$file" "$file" "$tag_hint" "$file" >&2
     die_l "已中止升级，避免误用旧版编排文件。" "Aborted to prevent running with an outdated compose file."
   fi
   if grep -Eq 'tecnativa/docker-socket-proxy' "$file" \
-    || ! grep -Eq 'JINGZHE_DOCKER_PROXY_TOKEN' "$file"; then
+    || ! grep -Eq 'AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN' "$file"; then
     warn_l "检测到当前 ${file} 仍使用旧版无认证 docker-socket-proxy 配置，请先同步最新 ${file} 后再升级。" \
            "Detected outdated ${file} using unauthenticated docker-socket-proxy; sync the latest ${file} before upgrading."
     warn_l "请先更新 ${file} 再重试（git 部署请先执行 git pull --ff-only；非 git 部署可执行）：" \
            "Update ${file} first and retry (run 'git pull --ff-only' for git clones, or for non-git deployments run):"
-    printf '  cp %s %s.bak && curl -fsSL https://raw.githubusercontent.com/jingzhe/jingzhe/%s/docker-compose.yml -o %s\n' \
+    printf '  cp %s %s.bak && curl -fsSL https://raw.githubusercontent.com/awakeningofinsects/awakeningofinsects/%s/docker-compose.yml -o %s\n' \
       "$file" "$file" "$tag_hint" "$file" >&2
     die_l "已中止升级，避免沿用不安全的 Docker 代理配置。" "Aborted to avoid running with an unhardened Docker proxy configuration."
   fi
@@ -541,12 +541,12 @@ validate_sandbox_compose(){
     /^  docker-socket-proxy:[[:space:]]*$/ { in_dsp=1; next }
     in_dsp && (/^  [a-zA-Z0-9_-]+:[[:space:]]*$/ || /^[a-zA-Z0-9_-]+:[[:space:]]*$/) { in_dsp=0 }
     in_dsp && /^[[:space:]]+ports:[[:space:]]*$/ { bad=1 }
-    in_dsp && /^[[:space:]]*-[[:space:]]*jingzhe-sandbox[[:space:]]*$/ { bad=1 }
-    in_dsp && /^[[:space:]]+jingzhe-sandbox:[[:space:]]*$/ { bad=1 }
+    in_dsp && /^[[:space:]]*-[[:space:]]*awakeningofinsects-sandbox[[:space:]]*$/ { bad=1 }
+    in_dsp && /^[[:space:]]+awakeningofinsects-sandbox:[[:space:]]*$/ { bad=1 }
     END { exit(bad ? 0 : 1) }
   ' "$file"; then
-    die_l "安全校验失败：${file} 中 docker-socket-proxy 不得公布宿主机端口（ports）或加入 jingzhe-sandbox 网络。" \
-          "Security check failed: docker-socket-proxy in ${file} must not publish host ports or join jingzhe-sandbox."
+    die_l "安全校验失败：${file} 中 docker-socket-proxy 不得公布宿主机端口（ports）或加入 awakeningofinsects-sandbox 网络。" \
+          "Security check failed: docker-socket-proxy in ${file} must not publish host ports or join awakeningofinsects-sandbox."
   fi
 }
 
@@ -554,7 +554,7 @@ validate_sandbox_compose(){
 stop_sandbox_runtime(){
   local sbx_cids=""
   if command -v docker >/dev/null 2>&1; then
-    sbx_cids="$(docker ps -q --filter "label=jingzhe.sandbox.managed=true" 2>/dev/null || true)"
+    sbx_cids="$(docker ps -q --filter "label=awakeningofinsects.sandbox.managed=true" 2>/dev/null || true)"
     if [ -n "$sbx_cids" ]; then
       info_l "停止运行中的沙箱任务/会话容器…" "Stopping running sandbox task/session containers..."
       # shellcheck disable=SC2086
@@ -562,45 +562,45 @@ stop_sandbox_runtime(){
     fi
     if [ -f "$COMPOSE_FILE" ]; then
       local gw_cid
-      gw_cid="$(find_service_cid jingzhe-gateway "$COMPOSE_FILE")"
+      gw_cid="$(find_service_cid awakeningofinsects-gateway "$COMPOSE_FILE")"
       if [ -n "$gw_cid" ]; then
-        info_l "优雅停止透明代理网关 jingzhe-gateway（自动清理 TUN 与 iptables 规则）…" \
-               "Gracefully stopping transparent gateway jingzhe-gateway (cleaning up TUN & iptables rules)..."
-        docker compose -f "$COMPOSE_FILE" stop -t 15 jingzhe-gateway >/dev/null 2>&1 || true
+        info_l "优雅停止透明代理网关 awakeningofinsects-gateway（自动清理 TUN 与 iptables 规则）…" \
+               "Gracefully stopping transparent gateway awakeningofinsects-gateway (cleaning up TUN & iptables rules)..."
+        docker compose -f "$COMPOSE_FILE" stop -t 15 awakeningofinsects-gateway >/dev/null 2>&1 || true
       fi
     fi
   fi
 
   # 兜底清理可能残留的宿主机路由/iptables 规则（如网关曾被强制 kill）。
-  if [ -x scripts/jingzhe-sandbox-firewall.sh ]; then
+  if [ -x scripts/awakeningofinsects-sandbox-firewall.sh ]; then
     if [ "$(id -u)" -eq 0 ]; then
-      ./scripts/jingzhe-sandbox-firewall.sh --cleanup >/dev/null 2>&1 || true
+      ./scripts/awakeningofinsects-sandbox-firewall.sh --cleanup >/dev/null 2>&1 || true
     elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-      sudo ./scripts/jingzhe-sandbox-firewall.sh --cleanup >/dev/null 2>&1 || true
-    elif command -v ip >/dev/null 2>&1 && ip link show jingzhe-tun0 >/dev/null 2>&1; then
-      warn_l "检测到宿主机残留 jingzhe-tun0 / 策略路由，如需清理请执行：sudo ./scripts/jingzhe-sandbox-firewall.sh --cleanup" \
-             "Residual jingzhe-tun0 / policy routing detected on host; to clean up run: sudo ./scripts/jingzhe-sandbox-firewall.sh --cleanup"
+      sudo ./scripts/awakeningofinsects-sandbox-firewall.sh --cleanup >/dev/null 2>&1 || true
+    elif command -v ip >/dev/null 2>&1 && ip link show awakeningofinsects-tun0 >/dev/null 2>&1; then
+      warn_l "检测到宿主机残留 awakeningofinsects-tun0 / 策略路由，如需清理请执行：sudo ./scripts/awakeningofinsects-sandbox-firewall.sh --cleanup" \
+             "Residual awakeningofinsects-tun0 / policy routing detected on host; to clean up run: sudo ./scripts/awakeningofinsects-sandbox-firewall.sh --cleanup"
     fi
   fi
 }
 
-# 应用宿主机沙箱防火墙规则：阻断 jingzhe-sandbox 到 jingzhe-internal（含 docker-socket-proxy:2375）、
+# 应用宿主机沙箱防火墙规则：阻断 awakeningofinsects-sandbox 到 awakeningofinsects-internal（含 docker-socket-proxy:2375）、
 # :8787 管理口和云元数据地址的直连。安装、升级、回滚后均自动调用。
 apply_sandbox_firewall(){
   local file="${1:-.env}"
-  [ "${JINGZHE_SKIP_FIREWALL:-0}" = "1" ] && return 0
+  [ "${AWAKENINGOFINSECTS_SKIP_FIREWALL:-0}" = "1" ] && return 0
   [ "$(uname -s)" = "Linux" ] || return 0
-  [ -f scripts/jingzhe-sandbox-firewall.sh ] || return 0
+  [ -f scripts/awakeningofinsects-sandbox-firewall.sh ] || return 0
   command -v docker >/dev/null 2>&1 || return 0
 
   local sbx_net sbx_sub sbx_trans
-  sbx_net="$(env_get JINGZHE_SANDBOX_NETWORK "$file")"; [ -n "$sbx_net" ] || sbx_net="jingzhe-sandbox"
-  sbx_sub="$(env_get JINGZHE_SANDBOX_SUBNET "$file")"
-  sbx_trans="$(env_get JINGZHE_SANDBOX_TRANSPARENT "$file")"; [ -n "$sbx_trans" ] || sbx_trans="true"
+  sbx_net="$(env_get AWAKENINGOFINSECTS_SANDBOX_NETWORK "$file")"; [ -n "$sbx_net" ] || sbx_net="awakeningofinsects-sandbox"
+  sbx_sub="$(env_get AWAKENINGOFINSECTS_SANDBOX_SUBNET "$file")"
+  sbx_trans="$(env_get AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT "$file")"; [ -n "$sbx_trans" ] || sbx_trans="true"
 
-  local fw_cmd=(env "JINGZHE_SANDBOX_NETWORK=${sbx_net}" "JINGZHE_SANDBOX_TRANSPARENT=${sbx_trans}")
-  [ -n "$sbx_sub" ] && fw_cmd+=("JINGZHE_SANDBOX_SUBNET=${sbx_sub}")
-  fw_cmd+=(sh ./scripts/jingzhe-sandbox-firewall.sh)
+  local fw_cmd=(env "AWAKENINGOFINSECTS_SANDBOX_NETWORK=${sbx_net}" "AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT=${sbx_trans}")
+  [ -n "$sbx_sub" ] && fw_cmd+=("AWAKENINGOFINSECTS_SANDBOX_SUBNET=${sbx_sub}")
+  fw_cmd+=(sh ./scripts/awakeningofinsects-sandbox-firewall.sh)
 
   info_l "应用沙箱到内部网络的宿主机防火墙隔离规则…" "Applying host firewall isolation rules between sandbox and internal networks..."
   if [ "$(id -u)" -eq 0 ]; then
@@ -613,25 +613,25 @@ apply_sandbox_firewall(){
       ok_l "沙箱防火墙隔离规则已应用" "Sandbox firewall isolation rules applied"
       return 0
     fi
-  elif command -v sudo >/dev/null 2>&1 && [ "${JINGZHE_NONINTERACTIVE:-0}" != "1" ] && [ -t 0 ]; then
+  elif command -v sudo >/dev/null 2>&1 && [ "${AWAKENINGOFINSECTS_NONINTERACTIVE:-0}" != "1" ] && [ -t 0 ]; then
     if sudo "${fw_cmd[@]}"; then
       ok_l "沙箱防火墙隔离规则已应用" "Sandbox firewall isolation rules applied"
       return 0
     fi
   else
-    warn_l "当前非 root 且无免密 sudo，无法自动写入宿主机防火墙；请手动执行：sudo JINGZHE_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/jingzhe-sandbox-firewall.sh" \
-           "Not root and passwordless sudo unavailable; apply host firewall manually: sudo JINGZHE_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/jingzhe-sandbox-firewall.sh"
+    warn_l "当前非 root 且无免密 sudo，无法自动写入宿主机防火墙；请手动执行：sudo AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/awakeningofinsects-sandbox-firewall.sh" \
+           "Not root and passwordless sudo unavailable; apply host firewall manually: sudo AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/awakeningofinsects-sandbox-firewall.sh"
     return 0
   fi
-  warn_l "应用沙箱防火墙规则失败，请手动执行：sudo JINGZHE_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/jingzhe-sandbox-firewall.sh" \
-         "Failed to apply sandbox firewall rules; run manually: sudo JINGZHE_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/jingzhe-sandbox-firewall.sh"
+  warn_l "应用沙箱防火墙规则失败，请手动执行：sudo AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/awakeningofinsects-sandbox-firewall.sh" \
+         "Failed to apply sandbox firewall rules; run manually: sudo AWAKENINGOFINSECTS_SANDBOX_TRANSPARENT=${sbx_trans} ./scripts/awakeningofinsects-sandbox-firewall.sh"
 }
 
 # ── 服务健康检查 ─────────────────────────────────────────────────────────
 wait_for_health(){
   local compose_file="$1" timeout_s="${2:-$HEALTH_CHECK_TIMEOUT}" url="${3:-$HEALTH_CHECK_URL}"
   local start_ts now_ts elapsed=0 cid="" state=""
-  if [ "${JINGZHE_SKIP_HEALTH:-0}" = "1" ]; then
+  if [ "${AWAKENINGOFINSECTS_SKIP_HEALTH:-0}" = "1" ]; then
     return 0
   fi
   start_ts="$(date +%s)"
@@ -655,11 +655,11 @@ wait_for_health(){
           ;;
       esac
     fi
-    cid="$(find_service_cid jingzhe "$compose_file")"
+    cid="$(find_service_cid awakeningofinsects "$compose_file")"
     if [ -n "$cid" ]; then
       state="$(docker inspect --format '{{.State.Status}}' "$cid" 2>/dev/null || true)"
       if [ "$state" = "exited" ] || [ "$state" = "dead" ]; then
-        warn_l "jingzhe 容器异常退出（state=${state}）" "jingzhe container exited unexpectedly (state=${state})"
+        warn_l "awakeningofinsects 容器异常退出（state=${state}）" "awakeningofinsects container exited unexpectedly (state=${state})"
         return 1
       fi
     fi
@@ -692,7 +692,7 @@ prune_old_snapshots(){
     count=$((count + 1))
     if [ "$count" -gt "$max" ]; then
       snap_id="$(basename "$dir")"
-      docker rmi "jingzhe-rollback/jingzhe:${snap_id}" "jingzhe-rollback/gateway:${snap_id}" "jingzhe-rollback/sandbox:${snap_id}" >/dev/null 2>&1 || true
+      docker rmi "awakeningofinsects-rollback/awakeningofinsects:${snap_id}" "awakeningofinsects-rollback/gateway:${snap_id}" "awakeningofinsects-rollback/sandbox:${snap_id}" >/dev/null 2>&1 || true
       rm -rf "$dir"
     fi
   done
@@ -702,8 +702,8 @@ prune_old_snapshots(){
 # 仅向 stdout 输出 snapshot ID，便于调用方捕获。
 create_deploy_snapshot(){
   local reason="${1:-upgrade}" skip_db="${2:-0}"
-  local ts snap_id snap_dir jingzhe_cid gw_cid pg_cid
-  local jingzhe_ref="" jingzhe_id="" jingzhe_rb=""
+  local ts snap_id snap_dir awakeningofinsects_cid gw_cid pg_cid
+  local awakeningofinsects_ref="" awakeningofinsects_id="" awakeningofinsects_rb=""
   local gw_ref="" gw_id="" gw_rb=""
   local sbx_ref="" sbx_id="" sbx_rb=""
   local has_pg_dump="0"
@@ -719,7 +719,7 @@ create_deploy_snapshot(){
   local snap_compose_src="$COMPOSE_FILE"
   # 非 git 升级命令会先备份旧 compose 到 docker-compose.yml.bak 再下载新版 compose；
   # 若当前运行的 docker-socket-proxy 仍是旧版 tecnativa 镜像，但工作区 compose 已切到
-  # 内置 docker-proxy，快照必须保留 .bak 中的旧 compose，否则回滚到旧版 jingzhe 镜像会因无
+  # 内置 docker-proxy，快照必须保留 .bak 中的旧 compose，否则回滚到旧版 awakeningofinsects 镜像会因无
   # docker-proxy 子命令而启动崩溃。
   if [ -f "${COMPOSE_FILE}.bak" ] && [ -f "$COMPOSE_FILE" ] && command -v docker >/dev/null 2>&1; then
     local dsp_cid="" dsp_img=""
@@ -735,38 +735,38 @@ create_deploy_snapshot(){
   fi
   [ -f "$snap_compose_src" ] && cp "$snap_compose_src" "${snap_dir}/docker-compose.yml"
   if command -v docker >/dev/null 2>&1; then
-    jingzhe_cid="$(find_service_cid jingzhe)"
-    if [ -n "$jingzhe_cid" ]; then
-      jingzhe_ref="$(docker inspect --format '{{.Config.Image}}' "$jingzhe_cid" 2>/dev/null || true)"
-      jingzhe_id="$(docker inspect --format '{{.Image}}' "$jingzhe_cid" 2>/dev/null || true)"
-      if snapshot_tag_image "$jingzhe_id" "jingzhe-rollback/jingzhe:${snap_id}"; then
-        jingzhe_rb="jingzhe-rollback/jingzhe:${snap_id}"
+    awakeningofinsects_cid="$(find_service_cid awakeningofinsects)"
+    if [ -n "$awakeningofinsects_cid" ]; then
+      awakeningofinsects_ref="$(docker inspect --format '{{.Config.Image}}' "$awakeningofinsects_cid" 2>/dev/null || true)"
+      awakeningofinsects_id="$(docker inspect --format '{{.Image}}' "$awakeningofinsects_cid" 2>/dev/null || true)"
+      if snapshot_tag_image "$awakeningofinsects_id" "awakeningofinsects-rollback/awakeningofinsects:${snap_id}"; then
+        awakeningofinsects_rb="awakeningofinsects-rollback/awakeningofinsects:${snap_id}"
       fi
     fi
 
-    gw_cid="$(find_service_cid jingzhe-gateway "$COMPOSE_FILE")"
+    gw_cid="$(find_service_cid awakeningofinsects-gateway "$COMPOSE_FILE")"
     if [ -n "$gw_cid" ]; then
       gw_ref="$(docker inspect --format '{{.Config.Image}}' "$gw_cid" 2>/dev/null || true)"
       gw_id="$(docker inspect --format '{{.Image}}' "$gw_cid" 2>/dev/null || true)"
-      if snapshot_tag_image "$gw_id" "jingzhe-rollback/gateway:${snap_id}"; then
-        gw_rb="jingzhe-rollback/gateway:${snap_id}"
+      if snapshot_tag_image "$gw_id" "awakeningofinsects-rollback/gateway:${snap_id}"; then
+        gw_rb="awakeningofinsects-rollback/gateway:${snap_id}"
       fi
     fi
 
-    sbx_ref="$(env_get JINGZHE_SANDBOX_IMAGE .env)"
-    [ -n "$sbx_ref" ] || sbx_ref="jingzhe/jingzhe-sandbox:latest"
+    sbx_ref="$(env_get AWAKENINGOFINSECTS_SANDBOX_IMAGE .env)"
+    [ -n "$sbx_ref" ] || sbx_ref="awakeningofinsects/awakeningofinsects-sandbox:latest"
     if docker image inspect "$sbx_ref" >/dev/null 2>&1; then
       sbx_id="$(docker image inspect --format '{{.Id}}' "$sbx_ref" 2>/dev/null || true)"
-      if snapshot_tag_image "$sbx_id" "jingzhe-rollback/sandbox:${snap_id}"; then
-        sbx_rb="jingzhe-rollback/sandbox:${snap_id}"
+      if snapshot_tag_image "$sbx_id" "awakeningofinsects-rollback/sandbox:${snap_id}"; then
+        sbx_rb="awakeningofinsects-rollback/sandbox:${snap_id}"
       fi
     fi
     if [ "$skip_db" != "1" ]; then
       pg_cid="$(find_service_cid postgres)"
       if [ -n "$pg_cid" ] && [ "$(docker inspect --format '{{.State.Running}}' "$pg_cid" 2>/dev/null || true)" = "true" ]; then
         local pg_user pg_db
-        pg_user="$(env_get POSTGRES_USER .env)"; [ -n "$pg_user" ] || pg_user="jingzhe"
-        pg_db="$(env_get POSTGRES_DB .env)"; [ -n "$pg_db" ] || pg_db="jingzhe"
+        pg_user="$(env_get POSTGRES_USER .env)"; [ -n "$pg_user" ] || pg_user="awakeningofinsects"
+        pg_db="$(env_get POSTGRES_DB .env)"; [ -n "$pg_db" ] || pg_db="awakeningofinsects"
         if docker exec "$pg_cid" pg_dump --no-owner --no-privileges -U "$pg_user" -d "$pg_db" 2>/dev/null | gzip > "${snap_dir}/postgres.sql.gz"; then
           if [ -s "${snap_dir}/postgres.sql.gz" ]; then
             has_pg_dump="1"
@@ -784,9 +784,9 @@ create_deploy_snapshot(){
 SNAP_ID=${snap_id}
 SNAP_TIME=${ts}
 SNAP_REASON=${reason}
-JINGZHE_IMAGE_REF=${jingzhe_ref}
-JINGZHE_IMAGE_ID=${jingzhe_id}
-JINGZHE_ROLLBACK_TAG=${jingzhe_rb}
+AWAKENINGOFINSECTS_IMAGE_REF=${awakeningofinsects_ref}
+AWAKENINGOFINSECTS_IMAGE_ID=${awakeningofinsects_id}
+AWAKENINGOFINSECTS_ROLLBACK_TAG=${awakeningofinsects_rb}
 GATEWAY_IMAGE_REF=${gw_ref}
 GATEWAY_IMAGE_ID=${gw_id}
 GATEWAY_ROLLBACK_TAG=${gw_rb}
@@ -810,10 +810,10 @@ list_deploy_snapshots(){
     [ -f "${dir}/meta.env" ] || continue
     found=1
     snap_id="$(env_get SNAP_ID "${dir}/meta.env")"
-    img="$(env_get JINGZHE_IMAGE_REF "${dir}/meta.env")"
+    img="$(env_get AWAKENINGOFINSECTS_IMAGE_REF "${dir}/meta.env")"
     pg="$(env_get HAS_PG_DUMP "${dir}/meta.env")"
     reason="$(env_get SNAP_REASON "${dir}/meta.env")"
-    if [ "$JINGZHE_SCRIPT_LANG" = "zh" ]; then
+    if [ "$AWAKENINGOFINSECTS_SCRIPT_LANG" = "zh" ]; then
       printf '  - %s  [镜像: %s]  [DB备份: %s]  [来源: %s]\n' \
         "$snap_id" "${img:-unknown}" "$([ "$pg" = "1" ] && echo "有" || echo "无")" "${reason:-?}"
     else
@@ -829,9 +829,9 @@ list_deploy_snapshots(){
 # 将快照中的本地回滚镜像还原到对应目标标签，确保即便 :latest 已被覆盖或离线也能 100% 精准回滚。
 restore_snapshot_images(){
   local meta="$1"
-  local jingzhe_rb jingzhe_ref gw_rb gw_ref sbx_rb sbx_ref
-  jingzhe_rb="$(env_get JINGZHE_ROLLBACK_TAG "$meta")"
-  jingzhe_ref="$(env_get JINGZHE_IMAGE_REF "$meta")"
+  local awakeningofinsects_rb awakeningofinsects_ref gw_rb gw_ref sbx_rb sbx_ref
+  awakeningofinsects_rb="$(env_get AWAKENINGOFINSECTS_ROLLBACK_TAG "$meta")"
+  awakeningofinsects_ref="$(env_get AWAKENINGOFINSECTS_IMAGE_REF "$meta")"
   gw_rb="$(env_get GATEWAY_ROLLBACK_TAG "$meta")"
   gw_ref="$(env_get GATEWAY_IMAGE_REF "$meta")"
   sbx_rb="$(env_get SANDBOX_ROLLBACK_TAG "$meta")"
@@ -839,55 +839,55 @@ restore_snapshot_images(){
 
   # 先保存非回滚上游仓库与标签，确保回滚后再次执行 ./update.sh --upgrade 能正确切回上游镜像。
   local orig_img orig_tag orig_gw orig_sbx
-  orig_img="$(env_get JINGZHE_IMAGE .env)"
-  orig_tag="$(env_get JINGZHE_TAG .env)"
-  orig_gw="$(env_get JINGZHE_GATEWAY_IMAGE .env)"
-  orig_sbx="$(env_get JINGZHE_SANDBOX_IMAGE .env)"
+  orig_img="$(env_get AWAKENINGOFINSECTS_IMAGE .env)"
+  orig_tag="$(env_get AWAKENINGOFINSECTS_TAG .env)"
+  orig_gw="$(env_get AWAKENINGOFINSECTS_GATEWAY_IMAGE .env)"
+  orig_sbx="$(env_get AWAKENINGOFINSECTS_SANDBOX_IMAGE .env)"
   if [ -n "$orig_img" ] && ! is_rollback_image_ref "$orig_img"; then
-    env_set JINGZHE_UPSTREAM_IMAGE "$orig_img" .env
+    env_set AWAKENINGOFINSECTS_UPSTREAM_IMAGE "$orig_img" .env
   fi
   if [ -n "$orig_tag" ] && ! is_snapshot_tag "$orig_tag"; then
-    env_set JINGZHE_UPSTREAM_TAG "$orig_tag" .env
+    env_set AWAKENINGOFINSECTS_UPSTREAM_TAG "$orig_tag" .env
   fi
   if [ -n "$orig_gw" ] && ! is_rollback_image_ref "$orig_gw"; then
-    env_set JINGZHE_UPSTREAM_GATEWAY_IMAGE "$orig_gw" .env
+    env_set AWAKENINGOFINSECTS_UPSTREAM_GATEWAY_IMAGE "$orig_gw" .env
   fi
   if [ -n "$orig_sbx" ] && ! is_rollback_image_ref "$orig_sbx"; then
-    env_set JINGZHE_UPSTREAM_SANDBOX_IMAGE "$orig_sbx" .env
+    env_set AWAKENINGOFINSECTS_UPSTREAM_SANDBOX_IMAGE "$orig_sbx" .env
   fi
 
-  if [ -n "$jingzhe_rb" ] && docker image inspect "$jingzhe_rb" >/dev/null 2>&1; then
-    if [ -n "$jingzhe_ref" ] && ! is_rollback_image_ref "$jingzhe_ref"; then
-      docker tag "$jingzhe_rb" "$jingzhe_ref" >/dev/null 2>&1 || true
+  if [ -n "$awakeningofinsects_rb" ] && docker image inspect "$awakeningofinsects_rb" >/dev/null 2>&1; then
+    if [ -n "$awakeningofinsects_ref" ] && ! is_rollback_image_ref "$awakeningofinsects_ref"; then
+      docker tag "$awakeningofinsects_rb" "$awakeningofinsects_ref" >/dev/null 2>&1 || true
     fi
-    env_set JINGZHE_IMAGE "${jingzhe_rb%:*}" .env
-    env_set JINGZHE_TAG "${jingzhe_rb##*:}" .env
-    ok_l "已绑定本地精确回滚镜像：${jingzhe_rb}（原镜像：${jingzhe_ref:-unknown}）" \
-         "Pinned local rollback image: ${jingzhe_rb} (original: ${jingzhe_ref:-unknown})"
-  elif [ -n "$jingzhe_ref" ]; then
-    local repo="${jingzhe_ref%:*}" tag="${jingzhe_ref##*:}"
-    if [ "$repo" != "$jingzhe_ref" ] && [ -n "$tag" ]; then
-      env_set JINGZHE_IMAGE "$repo" .env
-      env_set JINGZHE_TAG "$tag" .env
+    env_set AWAKENINGOFINSECTS_IMAGE "${awakeningofinsects_rb%:*}" .env
+    env_set AWAKENINGOFINSECTS_TAG "${awakeningofinsects_rb##*:}" .env
+    ok_l "已绑定本地精确回滚镜像：${awakeningofinsects_rb}（原镜像：${awakeningofinsects_ref:-unknown}）" \
+         "Pinned local rollback image: ${awakeningofinsects_rb} (original: ${awakeningofinsects_ref:-unknown})"
+  elif [ -n "$awakeningofinsects_ref" ]; then
+    local repo="${awakeningofinsects_ref%:*}" tag="${awakeningofinsects_ref##*:}"
+    if [ "$repo" != "$awakeningofinsects_ref" ] && [ -n "$tag" ]; then
+      env_set AWAKENINGOFINSECTS_IMAGE "$repo" .env
+      env_set AWAKENINGOFINSECTS_TAG "$tag" .env
     fi
   fi
 
   local cur_tag
-  cur_tag="$(env_get JINGZHE_TAG .env)"
+  cur_tag="$(env_get AWAKENINGOFINSECTS_TAG .env)"
   if [ -n "$gw_rb" ] && docker image inspect "$gw_rb" >/dev/null 2>&1; then
     if [ -n "$gw_ref" ] && ! is_rollback_image_ref "$gw_ref"; then
       docker tag "$gw_rb" "$gw_ref" >/dev/null 2>&1 || true
     fi
-    env_set JINGZHE_GATEWAY_IMAGE "${gw_rb%:*}" .env
-    # jingzhe-rollback/jingzhe 与 jingzhe-rollback/gateway 共享同一个 :<snap_id> 标签，互不冲突。
+    env_set AWAKENINGOFINSECTS_GATEWAY_IMAGE "${gw_rb%:*}" .env
+    # awakeningofinsects-rollback/awakeningofinsects 与 awakeningofinsects-rollback/gateway 共享同一个 :<snap_id> 标签，互不冲突。
     if [ -n "$cur_tag" ] && [ "$cur_tag" != "${gw_rb##*:}" ]; then
       docker tag "$gw_rb" "${gw_rb%:*}:${cur_tag}" >/dev/null 2>&1 || true
     fi
   elif is_snapshot_tag "$cur_tag"; then
     # 快照里没有网关镜像（例如从无网关的旧版本升级失败）：依次尝试本机已有的
     # 当前目标版本、latest、以及任意一个本地网关镜像，避免 compose 去拉取/构建不存在的快照标签。
-    local gw_repo="${orig_gw:-jingzhe/jingzhe-gateway}" fallback_gw="" cand
-    is_rollback_image_ref "$gw_repo" && gw_repo="jingzhe/jingzhe-gateway"
+    local gw_repo="${orig_gw:-awakeningofinsects/awakeningofinsects-gateway}" fallback_gw="" cand
+    is_rollback_image_ref "$gw_repo" && gw_repo="awakeningofinsects/awakeningofinsects-gateway"
     for cand in \
       "$( [ -n "$orig_tag" ] && ! is_snapshot_tag "$orig_tag" && printf '%s:%s' "$gw_repo" "$orig_tag" )" \
       "${gw_repo}:latest" \
@@ -896,13 +896,13 @@ restore_snapshot_images(){
       if docker image inspect "$cand" >/dev/null 2>&1; then fallback_gw="$cand"; break; fi
     done
     if [ -n "$fallback_gw" ]; then
-      docker tag "$fallback_gw" "jingzhe-rollback/gateway:${cur_tag}" >/dev/null 2>&1 || true
-      env_set JINGZHE_GATEWAY_IMAGE "jingzhe-rollback/gateway" .env
+      docker tag "$fallback_gw" "awakeningofinsects-rollback/gateway:${cur_tag}" >/dev/null 2>&1 || true
+      env_set AWAKENINGOFINSECTS_GATEWAY_IMAGE "awakeningofinsects-rollback/gateway" .env
       ok_l "快照中无网关镜像，回滚时改用本机已有的 ${fallback_gw}" \
            "Snapshot has no gateway image; using local ${fallback_gw} for rollback"
     else
-      warn_l "快照中无网关镜像，且本机找不到可用的 jingzhe-gateway 镜像，网关可能无法启动" \
-             "Snapshot has no gateway image and no local jingzhe-gateway image was found; the gateway may fail to start"
+      warn_l "快照中无网关镜像，且本机找不到可用的 awakeningofinsects-gateway 镜像，网关可能无法启动" \
+             "Snapshot has no gateway image and no local awakeningofinsects-gateway image was found; the gateway may fail to start"
     fi
   fi
 
@@ -910,7 +910,7 @@ restore_snapshot_images(){
     if [ -n "$sbx_ref" ] && ! is_rollback_image_ref "$sbx_ref"; then
       docker tag "$sbx_rb" "$sbx_ref" >/dev/null 2>&1 || true
     fi
-    env_set JINGZHE_SANDBOX_IMAGE "$sbx_rb" .env
+    env_set AWAKENINGOFINSECTS_SANDBOX_IMAGE "$sbx_rb" .env
   fi
 }
 
@@ -920,11 +920,11 @@ restore_postgres_dump(){
   local pg_cid pg_user pg_db
   pg_cid="$(find_service_cid postgres "$compose_file")"
   [ -n "$pg_cid" ] || die_l "未找到运行中的 postgres 容器，无法恢复数据库备份" "No running postgres container found; cannot restore database backup"
-  pg_user="$(env_get POSTGRES_USER .env)"; [ -n "$pg_user" ] || pg_user="jingzhe"
-  pg_db="$(env_get POSTGRES_DB .env)"; [ -n "$pg_db" ] || pg_db="jingzhe"
+  pg_user="$(env_get POSTGRES_USER .env)"; [ -n "$pg_user" ] || pg_user="awakeningofinsects"
+  pg_db="$(env_get POSTGRES_DB .env)"; [ -n "$pg_db" ] || pg_db="awakeningofinsects"
 
-  info_l "停止 jingzhe 并恢复 PostgreSQL 快照（${dump_gz}）…" "Stopping jingzhe and restoring PostgreSQL snapshot (${dump_gz})..."
-  docker compose -f "$compose_file" stop jingzhe >/dev/null 2>&1 || true
+  info_l "停止 awakeningofinsects 并恢复 PostgreSQL 快照（${dump_gz}）…" "Stopping awakeningofinsects and restoring PostgreSQL snapshot (${dump_gz})..."
+  docker compose -f "$compose_file" stop awakeningofinsects >/dev/null 2>&1 || true
   docker exec "$pg_cid" psql -U "$pg_user" -d postgres -v ON_ERROR_STOP=1 \
     -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='${pg_db}' AND pid <> pg_backend_pid();" >/dev/null 2>&1 || true
   docker exec "$pg_cid" psql -U "$pg_user" -d "$pg_db" -v ON_ERROR_STOP=1 \
@@ -960,12 +960,12 @@ rollback_to_snapshot(){
     cp "${snap_dir}/docker-compose.yml" "$COMPOSE_FILE"
   fi
 
-  env_set JINGZHE_SANDBOX_MODE "docker" .env
-  if [ -f "$COMPOSE_FILE" ] && grep -Eq 'JINGZHE_DOCKER_PROXY_TOKEN' "$COMPOSE_FILE"; then
-    env_ensure JINGZHE_DOCKER_PROXY_TOKEN "$(rand 32)" .env
+  env_set AWAKENINGOFINSECTS_SANDBOX_MODE "docker" .env
+  if [ -f "$COMPOSE_FILE" ] && grep -Eq 'AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN' "$COMPOSE_FILE"; then
+    env_ensure AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN "$(rand 32)" .env
   fi
-  if [ -f "$COMPOSE_FILE" ] && grep -Eq 'JINGZHE_PG_APP_PASSWORD' "$COMPOSE_FILE"; then
-    env_ensure JINGZHE_PG_APP_PASSWORD "$(rand 32)" .env
+  if [ -f "$COMPOSE_FILE" ] && grep -Eq 'AWAKENINGOFINSECTS_PG_APP_PASSWORD' "$COMPOSE_FILE"; then
+    env_ensure AWAKENINGOFINSECTS_PG_APP_PASSWORD "$(rand 32)" .env
   fi
   restore_snapshot_images "$meta"
 
@@ -982,8 +982,8 @@ rollback_to_snapshot(){
     apply_sandbox_firewall .env
     ok_l "回滚完成 → http://localhost:8787" "Rollback complete -> http://localhost:8787"
   else
-    die_l "回滚后健康检查未通过，请执行 docker compose -f ${COMPOSE_FILE} logs --tail=80 jingzhe 排查" \
-          "Health check failed after rollback; check logs: docker compose -f ${COMPOSE_FILE} logs --tail=80 jingzhe"
+    die_l "回滚后健康检查未通过，请执行 docker compose -f ${COMPOSE_FILE} logs --tail=80 awakeningofinsects 排查" \
+          "Health check failed after rollback; check logs: docker compose -f ${COMPOSE_FILE} logs --tail=80 awakeningofinsects"
   fi
 }
 
@@ -1008,14 +1008,14 @@ docker_target_platform(){
 # 列出本次部署涉及的全部镜像（compose 服务镜像 + 沙箱镜像），保持顺序去重。
 resolve_deploy_images(){
   local compose_file="${1:-$COMPOSE_FILE}" env_file="${2:-.env}"
-  local imgs="" sbx_img pg_img jingzhe_img gw_img jingzhe_tag
+  local imgs="" sbx_img pg_img awakeningofinsects_img gw_img awakeningofinsects_tag
   if [ -f "$compose_file" ] && command -v docker >/dev/null 2>&1; then
     imgs="$(docker compose -f "$compose_file" config --images 2>/dev/null | sed '/^[[:space:]]*$/d' || true)"
   fi
   if [ -z "$imgs" ]; then
-    jingzhe_img="$(env_get JINGZHE_IMAGE "$env_file")"; [ -n "$jingzhe_img" ] || jingzhe_img="jingzhe/jingzhe"
-    gw_img="$(env_get JINGZHE_GATEWAY_IMAGE "$env_file")"; [ -n "$gw_img" ] || gw_img="jingzhe/jingzhe-gateway"
-    jingzhe_tag="$(env_get JINGZHE_TAG "$env_file")"; [ -n "$jingzhe_tag" ] || jingzhe_tag="latest"
+    awakeningofinsects_img="$(env_get AWAKENINGOFINSECTS_IMAGE "$env_file")"; [ -n "$awakeningofinsects_img" ] || awakeningofinsects_img="awakeningofinsects/awakeningofinsects"
+    gw_img="$(env_get AWAKENINGOFINSECTS_GATEWAY_IMAGE "$env_file")"; [ -n "$gw_img" ] || gw_img="awakeningofinsects/awakeningofinsects-gateway"
+    awakeningofinsects_tag="$(env_get AWAKENINGOFINSECTS_TAG "$env_file")"; [ -n "$awakeningofinsects_tag" ] || awakeningofinsects_tag="latest"
     pg_img=""
     if [ -f "$compose_file" ]; then
       pg_img="$(awk '
@@ -1031,10 +1031,10 @@ resolve_deploy_images(){
       ' "$compose_file" 2>/dev/null || true)"
     fi
     [ -n "$pg_img" ] || pg_img="postgres:16-alpine"
-    imgs="$(printf '%s\n%s:%s\n%s:%s\n' "$pg_img" "$jingzhe_img" "$jingzhe_tag" "$gw_img" "$jingzhe_tag")"
+    imgs="$(printf '%s\n%s:%s\n%s:%s\n' "$pg_img" "$awakeningofinsects_img" "$awakeningofinsects_tag" "$gw_img" "$awakeningofinsects_tag")"
   fi
-  sbx_img="$(env_get JINGZHE_SANDBOX_IMAGE "$env_file")"
-  [ -n "$sbx_img" ] || sbx_img="jingzhe/jingzhe-sandbox:latest"
+  sbx_img="$(env_get AWAKENINGOFINSECTS_SANDBOX_IMAGE "$env_file")"
+  [ -n "$sbx_img" ] || sbx_img="awakeningofinsects/awakeningofinsects-sandbox:latest"
   printf '%s\n%s\n' "$imgs" "$sbx_img" | awk 'NF && !seen[$0]++'
 }
 
@@ -1176,8 +1176,8 @@ pull_image_if_changed(){
 
 pull_docker_images(){
   local images img
-  if [ "${JINGZHE_SKIP_PULL:-0}" = "1" ]; then
-    info_l "已跳过镜像拉取（JINGZHE_SKIP_PULL=1）" "Skipped image pull (JINGZHE_SKIP_PULL=1)"
+  if [ "${AWAKENINGOFINSECTS_SKIP_PULL:-0}" = "1" ]; then
+    info_l "已跳过镜像拉取（AWAKENINGOFINSECTS_SKIP_PULL=1）" "Skipped image pull (AWAKENINGOFINSECTS_SKIP_PULL=1)"
     return 0
   fi
   images="$(resolve_deploy_images "$COMPOSE_FILE" .env)"
@@ -1189,25 +1189,25 @@ $images
 EOF
 }
 
-# 检查内部网络（jingzhe-internal）与核心服务容器网络挂载是否一致：
-#   - 任意核心服务（postgres / docker-socket-proxy / jingzhe）仍挂在旧版 *_jingzhe-internal 或 *-jingzhe-internal 网络
-#   - 任意核心服务缺少固定名称 jingzhe-internal 网络
-#   - docker-socket-proxy 未运行或在 jingzhe-internal 上缺少 docker-socket-proxy DNS 别名
+# 检查内部网络（awakeningofinsects-internal）与核心服务容器网络挂载是否一致：
+#   - 任意核心服务（postgres / docker-socket-proxy / awakeningofinsects）仍挂在旧版 *_awakeningofinsects-internal 或 *-awakeningofinsects-internal 网络
+#   - 任意核心服务缺少固定名称 awakeningofinsects-internal 网络
+#   - docker-socket-proxy 未运行或在 awakeningofinsects-internal 上缺少 docker-socket-proxy DNS 别名
 # 任一条件命中时返回 0，提示 compose 使用 --force-recreate 重建容器（数据卷保持不变）。
 needs_internal_network_recreate(){
   local file="${1:-$COMPOSE_FILE}" svc cid nets status aliases
   command -v docker >/dev/null 2>&1 || return 1
-  grep -Eq '^[[:space:]]*name:[[:space:]]*jingzhe-internal[[:space:]]*$' "$file" 2>/dev/null || return 1
-  for svc in postgres docker-socket-proxy jingzhe; do
+  grep -Eq '^[[:space:]]*name:[[:space:]]*awakeningofinsects-internal[[:space:]]*$' "$file" 2>/dev/null || return 1
+  for svc in postgres docker-socket-proxy awakeningofinsects; do
     cid="$(find_service_cid "$svc" "$file")"
     [ -n "$cid" ] || continue
     nets="$(docker inspect --format '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}} {{end}}' "$cid" 2>/dev/null || true)"
     [ -n "$nets" ] || continue
     case " $nets " in
-      *"_jingzhe-internal "*|*"-jingzhe-internal "*) return 0 ;;
+      *"_awakeningofinsects-internal "*|*"-awakeningofinsects-internal "*) return 0 ;;
     esac
     case " $nets " in
-      *" jingzhe-internal "*) ;;
+      *" awakeningofinsects-internal "*) ;;
       *) return 0 ;;
     esac
     if [ "$svc" = "docker-socket-proxy" ]; then
@@ -1215,7 +1215,7 @@ needs_internal_network_recreate(){
       if [ -n "$status" ] && [ "$status" != "running" ]; then
         return 0
       fi
-      aliases="$(docker inspect --format '{{with index .NetworkSettings.Networks "jingzhe-internal"}}{{range .Aliases}}{{.}} {{end}}{{end}}' "$cid" 2>/dev/null || true)"
+      aliases="$(docker inspect --format '{{with index .NetworkSettings.Networks "awakeningofinsects-internal"}}{{range .Aliases}}{{.}} {{end}}{{end}}' "$cid" 2>/dev/null || true)"
       if [ -n "$aliases" ]; then
         case " $aliases " in
           *" docker-socket-proxy "*) ;;
@@ -1227,17 +1227,17 @@ needs_internal_network_recreate(){
   return 1
 }
 
-# 校验 jingzhe 容器在 jingzhe-internal 上能够解析并鉴权访问 docker-socket-proxy:2375。
+# 校验 awakeningofinsects 容器在 awakeningofinsects-internal 上能够解析并鉴权访问 docker-socket-proxy:2375。
 verify_sandbox_proxy_network(){
-  local file="${1:-$COMPOSE_FILE}" jingzhe_cid dsp_cid dsp_status dsp_nets jingzhe_nets tok code
-  [ "${JINGZHE_SKIP_HEALTH:-0}" = "1" ] && return 0
+  local file="${1:-$COMPOSE_FILE}" awakeningofinsects_cid dsp_cid dsp_status dsp_nets awakeningofinsects_nets tok code
+  [ "${AWAKENINGOFINSECTS_SKIP_HEALTH:-0}" = "1" ] && return 0
   command -v docker >/dev/null 2>&1 || return 0
   grep -Eq '^[[:space:]]*docker-socket-proxy:[[:space:]]*$' "$file" 2>/dev/null || return 0
 
-  jingzhe_cid="$(find_service_cid jingzhe "$file")"
+  awakeningofinsects_cid="$(find_service_cid awakeningofinsects "$file")"
   dsp_cid="$(find_service_cid docker-socket-proxy "$file")"
-  if [ -z "$jingzhe_cid" ] || [ -z "$dsp_cid" ]; then
-    warn_l "未找到运行中的 jingzhe 或 docker-socket-proxy 容器" "Missing running jingzhe or docker-socket-proxy container"
+  if [ -z "$awakeningofinsects_cid" ] || [ -z "$dsp_cid" ]; then
+    warn_l "未找到运行中的 awakeningofinsects 或 docker-socket-proxy 容器" "Missing running awakeningofinsects or docker-socket-proxy container"
     return 1
   fi
   dsp_status="$(docker inspect --format '{{.State.Status}}' "$dsp_cid" 2>/dev/null || true)"
@@ -1245,38 +1245,38 @@ verify_sandbox_proxy_network(){
     warn_l "docker-socket-proxy 容器未运行（state=${dsp_status}）" "docker-socket-proxy container is not running (state=${dsp_status})"
     return 1
   fi
-  if grep -Eq '^[[:space:]]*name:[[:space:]]*jingzhe-internal[[:space:]]*$' "$file" 2>/dev/null; then
+  if grep -Eq '^[[:space:]]*name:[[:space:]]*awakeningofinsects-internal[[:space:]]*$' "$file" 2>/dev/null; then
     dsp_nets="$(docker inspect --format '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}} {{end}}' "$dsp_cid" 2>/dev/null || true)"
-    jingzhe_nets="$(docker inspect --format '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}} {{end}}' "$jingzhe_cid" 2>/dev/null || true)"
+    awakeningofinsects_nets="$(docker inspect --format '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}} {{end}}' "$awakeningofinsects_cid" 2>/dev/null || true)"
     if [ -n "$dsp_nets" ]; then
       case " $dsp_nets " in
-        *" jingzhe-internal "*) ;;
+        *" awakeningofinsects-internal "*) ;;
         *)
-          warn_l "docker-socket-proxy 未接入 jingzhe-internal 网络（当前：${dsp_nets}）" "docker-socket-proxy is not attached to jingzhe-internal (current: ${dsp_nets})"
+          warn_l "docker-socket-proxy 未接入 awakeningofinsects-internal 网络（当前：${dsp_nets}）" "docker-socket-proxy is not attached to awakeningofinsects-internal (current: ${dsp_nets})"
           return 1
           ;;
       esac
     fi
-    if [ -n "$jingzhe_nets" ]; then
-      case " $jingzhe_nets " in
-        *" jingzhe-internal "*) ;;
+    if [ -n "$awakeningofinsects_nets" ]; then
+      case " $awakeningofinsects_nets " in
+        *" awakeningofinsects-internal "*) ;;
         *)
-          warn_l "jingzhe 未接入 jingzhe-internal 网络（当前：${jingzhe_nets}）" "jingzhe is not attached to jingzhe-internal (current: ${jingzhe_nets})"
+          warn_l "awakeningofinsects 未接入 awakeningofinsects-internal 网络（当前：${awakeningofinsects_nets}）" "awakeningofinsects is not attached to awakeningofinsects-internal (current: ${awakeningofinsects_nets})"
           return 1
           ;;
       esac
     fi
   fi
 
-  tok="$(env_get JINGZHE_DOCKER_PROXY_TOKEN .env)"
+  tok="$(env_get AWAKENINGOFINSECTS_DOCKER_PROXY_TOKEN .env)"
   local curl_args=(--noproxy '*' -sS --max-time 3 -o /dev/null -w '%{http_code}')
   if [ -n "$tok" ]; then
-    curl_args+=(-H "X-Jingzhe-Docker-Token: ${tok}")
+    curl_args+=(-H "X-AwakeningOfInsects-Docker-Token: ${tok}")
   fi
-  code="$(docker exec "$jingzhe_cid" curl "${curl_args[@]}" http://docker-socket-proxy:2375/_ping 2>/dev/null || true)"
+  code="$(docker exec "$awakeningofinsects_cid" curl "${curl_args[@]}" http://docker-socket-proxy:2375/_ping 2>/dev/null || true)"
   if [ "$code" != "200" ]; then
-    warn_l "jingzhe 无法解析或连接 docker-socket-proxy:2375（HTTP ${code:-000}）" \
-           "jingzhe cannot resolve or reach docker-socket-proxy:2375 (HTTP ${code:-000})"
+    warn_l "awakeningofinsects 无法解析或连接 docker-socket-proxy:2375（HTTP ${code:-000}）" \
+           "awakeningofinsects cannot resolve or reach docker-socket-proxy:2375 (HTTP ${code:-000})"
     return 1
   fi
   ok_l "沙箱代理网络与 DNS 连通性校验通过（docker-socket-proxy:2375）" \
@@ -1284,11 +1284,11 @@ verify_sandbox_proxy_network(){
   return 0
 }
 
-# 清理迁移后不再挂载任何容器的旧版 <project>_jingzhe-internal 孤儿网络。
+# 清理迁移后不再挂载任何容器的旧版 <project>_awakeningofinsects-internal 孤儿网络。
 cleanup_legacy_internal_networks(){
   local net cnt
   command -v docker >/dev/null 2>&1 || return 0
-  for net in $(docker network ls --format '{{.Name}}' 2>/dev/null | awk '$0 != "jingzhe-internal" && $0 ~ /[_-]jingzhe-internal$/ {print}'); do
+  for net in $(docker network ls --format '{{.Name}}' 2>/dev/null | awk '$0 != "awakeningofinsects-internal" && $0 ~ /[_-]awakeningofinsects-internal$/ {print}'); do
     cnt="$(docker network inspect -f '{{len .Containers}}' "$net" 2>/dev/null || echo 1)"
     if [ "$cnt" = "0" ]; then
       docker network rm "$net" >/dev/null 2>&1 || true
@@ -1302,8 +1302,8 @@ deploy_with_rollback(){
   pull_docker_images
   local up_args=(-d --remove-orphans)
   if needs_internal_network_recreate "$COMPOSE_FILE"; then
-    info_l "检测到内部网络或 docker-socket-proxy 挂载需要迁移到固定网络 jingzhe-internal，重建服务容器以重新挂载网络（数据卷保持不变）…" \
-           "Detected internal network / docker-socket-proxy attachment drift; recreating service containers onto fixed jingzhe-internal (data volumes preserved)..."
+    info_l "检测到内部网络或 docker-socket-proxy 挂载需要迁移到固定网络 awakeningofinsects-internal，重建服务容器以重新挂载网络（数据卷保持不变）…" \
+           "Detected internal network / docker-socket-proxy attachment drift; recreating service containers onto fixed awakeningofinsects-internal (data volumes preserved)..."
     up_args+=(--force-recreate)
   fi
   info_l "启动服务（${COMPOSE_FILE}）…" "Starting services (${COMPOSE_FILE})..."
@@ -1311,9 +1311,9 @@ deploy_with_rollback(){
   if ! docker compose -f "$COMPOSE_FILE" up "${up_args[@]}" || ! wait_for_health "$COMPOSE_FILE"; then
     ok_deploy=0
   elif ! verify_sandbox_proxy_network "$COMPOSE_FILE"; then
-    warn_l "检测到沙箱代理网络解析异常，尝试强制重建 docker-socket-proxy 与 jingzhe 修复…" \
-           "Detected sandbox proxy DNS/network mismatch; recreating docker-socket-proxy and jingzhe to repair..."
-    if ! docker compose -f "$COMPOSE_FILE" up -d --remove-orphans --force-recreate docker-socket-proxy jingzhe \
+    warn_l "检测到沙箱代理网络解析异常，尝试强制重建 docker-socket-proxy 与 awakeningofinsects 修复…" \
+           "Detected sandbox proxy DNS/network mismatch; recreating docker-socket-proxy and awakeningofinsects to repair..."
+    if ! docker compose -f "$COMPOSE_FILE" up -d --remove-orphans --force-recreate docker-socket-proxy awakeningofinsects \
       || ! wait_for_health "$COMPOSE_FILE" \
       || ! verify_sandbox_proxy_network "$COMPOSE_FILE"; then
       ok_deploy=0
@@ -1325,8 +1325,8 @@ deploy_with_rollback(){
       rollback_to_snapshot "$snap_id" 0
       die_l "已自动回滚到 ${snap_id}，请排查失败原因后重试" "Automatically rolled back to ${snap_id}; investigate the failure and retry"
     fi
-    die_l "启动失败，请查看日志：docker compose -f ${COMPOSE_FILE} logs --tail=80 jingzhe" \
-          "Startup failed; check logs: docker compose -f ${COMPOSE_FILE} logs --tail=80 jingzhe"
+    die_l "启动失败，请查看日志：docker compose -f ${COMPOSE_FILE} logs --tail=80 awakeningofinsects" \
+          "Startup failed; check logs: docker compose -f ${COMPOSE_FILE} logs --tail=80 awakeningofinsects"
   fi
   cleanup_legacy_internal_networks
   apply_sandbox_firewall .env
