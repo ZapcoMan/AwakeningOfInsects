@@ -154,7 +154,7 @@ export function downloadFilename(contentDisposition: string, fallback: string): 
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("jingzhe_token");
+  return localStorage.getItem("awakeningofinsects_token");
 }
 
 let basicAuthReloading = false;
@@ -167,7 +167,7 @@ export async function apiFetch(input: string, init?: RequestInit): Promise<Respo
   if (basicAuthReloading) throw new Error("访问验证已过期，正在重新验证");
   const response = await fetch(input, init);
   if (basicAuthReloading) throw new Error("访问验证已过期，正在重新验证");
-  if (response.status === 401 && response.headers.get("X-Jingzhe-Auth") === "basic") {
+  if (response.status === 401 && response.headers.get("X-AwakeningOfInsects-Auth") === "basic") {
     basicAuthReloading = true;
     window.location.reload();
     throw new Error("访问验证已过期，正在重新验证");
@@ -277,8 +277,8 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
       // Keep the status-based fallback for empty or non-JSON error responses.
     }
     if (r.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("jingzhe_token");
-      document.cookie = "jingzhe_token=; path=/; max-age=0";
+      localStorage.removeItem("awakeningofinsects_token");
+      document.cookie = "awakeningofinsects_token=; path=/; max-age=0";
       window.location.href = "/login";
     }
     throw new ApiError(message, code, params);
@@ -459,7 +459,7 @@ export const api = {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!response.ok) {
-      const code = response.headers.get("X-Jingzhe-Error-Code") ?? (response.status === 409 ? "backup_busy" : undefined);
+      const code = response.headers.get("X-AwakeningOfInsects-Error-Code") ?? (response.status === 409 ? "backup_busy" : undefined);
       throw new ApiError(`HEAD /system/backup/export: ${response.status}`, code);
     }
     const a = document.createElement("a");
