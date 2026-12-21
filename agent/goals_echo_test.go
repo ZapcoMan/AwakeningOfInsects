@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jingzhe/jingzhe/db"
+	"github.com/awakeningofinsects/awakeningofinsects/db"
 )
 
 // The goals agent is told not to echo the operator objective and does it anyway:
