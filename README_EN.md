@@ -42,7 +42,7 @@ The system operates in a closed loop: goal → intent → tool execution → fac
 - 🕸️ **Traffic recording and transparent gateway**: MITM recording proxy (`go-mitmproxy`) + SQLite FTS5 full-text index; `awakeningofinsects-gateway` takes over sandbox TCP/UDP/DNS traffic via TUN + gVisor netstack, with built-in SSRF guard and traffic attribution
 - 📦 **Docker sandbox isolation**: non-root sandbox containers, `docker-socket-proxy` filtering of dangerous Docker APIs, cgroup v2 / process-tree resource guards, and cross-platform implementations for Linux / macOS / Windows
 - 🧾 **Finding merge, reports, and retesting**: Reporter automatically merges findings that share the same root cause, generates unified reports, supports historical re-organization, manual retests, status write-back, evidence, and archive packages
-- 🔐 **Security and access control**: JWT login with bcrypt passwords, optional standalone HTTP Basic Auth, MCP server tokens / source allowlist / call audit, SSRF protections, and HTTP User-Agent randomization
+- 🔐 **Security and access control**: JWT login with bcrypt passwords, **TOTP two-factor authentication (with one-time recovery codes)**, login rate limiting/lockout and sign-in audit, optional standalone HTTP Basic Auth, MCP server tokens / source allowlist / call audit, SSRF protections, and HTTP User-Agent randomization
 - 🔄 **Online self-update and rollback**: downloads GitHub Releases, verifies `SHA256SUMS`, smoke-tests, stages and swaps binaries; automatic rollback on failed startup; `update.sh` provides image-level snapshots and rollback
 - 💾 **One-click backup and migration**: packages database + data directory + skills into `.tar.zst`; restore runs a transactional replacement with forward-compatible version checks
 - 🔌 **Open integrations**: exposes `/mcp` as an MCP server, includes an MCP client and built-in skills (`api-recon` / `playwright-cli` / `scopesentry`), supports DingTalk / Feishu / WeCom / Telegram / Email / Webhook notifications, and syncs assets from ScopeSentry
@@ -201,7 +201,7 @@ cd web && npm run test:i18n           # frontend Node tests
 | 🤖 Model integration | `llmpool/`, `llmrec/`, `llmhttp/`, `mcphttp/` | Multi-profile circuit-breaker pool, request recording, MCP client |
 | 🔔 Notifications & integrations | `notify/`, `server/notify*.go`, `skills/` | Multi-channel notifications with SSRF connection filtering, skills, ScopeSentry sync |
 | 🔄 Self-update & backup | `selfupdate/`, `server/system_backup.go`, `update.sh` | Release verification and update, failure rollback, `.tar.zst` backup/restore |
-| 🔐 Auth & access control | `server/auth.go`, `server/basic_auth.go`, `server/mcp_server*.go` | JWT + bcrypt, HTTP Basic Auth, MCP tokens / allowlist / audit |
+| 🔐 Auth & access control | `server/auth.go`, `server/auth_2fa.go`, `server/basic_auth.go`, `server/mcp_server*.go` | JWT + bcrypt, TOTP 2FA & recovery codes, login rate limiting/lockout, sign-in audit, HTTP Basic Auth, MCP tokens / allowlist / audit |
 | 🖥️ Web console | `web/src/app/`, `web/src/components/`, `web/src/lib/` | 32 pages: dashboard, tasks, assets, findings, traffic, repeater, schedules, chat, system settings, etc. |
 
 ---
@@ -235,6 +235,8 @@ Full details: [部署与配置](docs/部署与配置.md) (Chinese).
 ## 🔐 Security
 
 - **JWT authentication**: login issues a JWT; the key file lives outside the workspace with restricted permissions. Passwords use **bcrypt** (8–72 bytes).
+- **Two-factor authentication (TOTP)**: bind an authenticator app (QR code or manual secret) under System Settings → Security; once enabled, sign-in requires the password plus a 6-digit code. Ships 10 one-time recovery codes (shown once, stored only as SHA-256 hashes) that can be regenerated; disabling requires the password plus a code.
+- **Login lockout & audit log**: 5 consecutive failures from one source within 15 minutes lock it out for 15 minutes (HTTP 429 with retry time), reset on success; sign-ins, 2FA actions and password changes are written to `auth_audit_log` (newest 5,000 kept) and shown under System Settings → Security → Sign-in audit.
 - **Optional HTTP Basic Auth**: adds an independent credential layer in front of the app; passwords stored as bcrypt hashes, HttpOnly verification cookie valid for 12 hours.
 - **MCP server security**: `/mcp` only accepts access tokens (not Basic Auth); supports source allowlist and trusted proxies, scopes, per-token company/task limits, hourly quotas, revocation, and call auditing.
 - **SSRF protection**: blocks loopback, cloud metadata, link-local addresses by default; notification delivery checks at connection time; WebFetch/proxy egress uses unified validation.
