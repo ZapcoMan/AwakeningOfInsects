@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/traffic"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/traffic"
 )
 
 func evidenceFixture(t *testing.T) (*Store, db.RecordFindingInput, string) {
