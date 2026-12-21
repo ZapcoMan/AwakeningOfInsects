@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
