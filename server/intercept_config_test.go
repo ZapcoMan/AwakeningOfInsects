@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/your-org/jingzhe/db"
-	"github.com/your-org/jingzhe/intercept"
+	"github.com/jingzhe/jingzhe/db"
+	"github.com/jingzhe/jingzhe/intercept"
 	"modernc.org/sqlite"
 )
 
