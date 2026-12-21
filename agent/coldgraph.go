@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
 )
 
 // cgNode is the minimal node view the cold-graph algorithms need.
