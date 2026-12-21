@@ -228,3 +228,48 @@
 
 - 每修改一个文件单独执行一次 `git add` + `git commit`；本 `agent.md` 更新单独提交。
 - 引用均使用仓库内相对路径（`web/public/logo.png` 与 `../web/public/logo.png`），GitHub 与本地 Markdown 预览均可直接渲染。
+
+## 12. 功能升级：管理员两步验证、登录失败限速锁定与登录审计（2026-12-21 17:45–18:30）
+
+用户选择「认证安全：2FA + 登录防暴破」方向并要求**每修改/新增一个文件单独提交一次**。实现为无第三方 Go 依赖的 TOTP（RFC 6238）+ 内存限速器 + 数据库审计 + 前端登录/设置页改造。
+
+### 后端
+
+| 文件 | 变更 |
+| --- | --- |
+| `server/totp.go` | 新增：TOTP 密钥生成（base32，20 字节随机）、RFC 4226/6238 动态码（HMAC-SHA1，6 位 / 30 秒，±1 步窗口）、`otpauth://` URI、10 个一次性恢复码（`XXXXX-XXXXX`，去掉易混字符）生成、SHA-256 摘要存储、常量时间校验与消耗 |
+| `server/auth_ratelimit.go` | 新增：固定窗口登录限速器（同来源 15 分钟连续 5 次失败锁定 15 分钟）与客户端 IP 提取（默认 TCP 对端；仅回环/私有网段来源信任 `X-Forwarded-For` 最左合法 IP） |
+| `server/auth_2fa.go` | 新增：两步验证挑战令牌（audience `awakeningofinsects-2fa-challenge`，5 分钟，禁止作为会话令牌）、接口 `GET /api/auth/2fa/status`、`POST /api/auth/2fa/setup` / `enable` / `disable` / `recovery-codes`、`POST /api/auth/login/2fa`、`GET /api/auth/audit`，以及审计写入 helper（失败只记日志不影响主流程） |
+| `server/auth.go` | 登录接入限速锁定、审计、2FA 分支；`verifyJWT` 拒绝带 audience 的挑战令牌；初始化/修改密码记录审计 |
+| `server/server.go` | `Server` 增加 `authLimitOnce` / `authLimit` 字段；注册 7 条 `/api/auth/*` 路由（仍由 `requireAuth` 豁免前缀、handler 内自校验 JWT） |
+| `db/schema.sql` | 新增 `auth_audit_log` 表及 `(created_at DESC)` / `(event, id DESC)` 索引（启动幂等迁移） |
+| `db/auth_audit.go` | 新增：`InsertAuthAudit`（插入后按保留上限 5000 条裁剪）与 `ListAuthAudit` |
+| `server/totp_test.go`、`server/auth_ratelimit_test.go`、`server/auth_2fa_test.go` | 新增测试：RFC 向量与时钟偏移窗口、恢复码一次性、限速锁定/窗口过期/重置、客户端 IP 解析、挑战令牌与正式会话令牌互斥、429 响应格式 |
+
+两步验证密钥 / 启用标记 / 恢复码摘要存于 `settings`（`auth.totp_secret`、`auth.totp_pending_secret`、`auth.totp_enabled`、`auth.totp_recovery_codes`），接口绝不回显密钥或摘要。
+
+### 前端
+
+| 文件 | 变更 |
+| --- | --- |
+| `web/src/lib/api.ts` | 新增 `TwoFAStatus` / `TwoFASetup` / `AuthAuditItem` 类型与 `login2FA`、`twoFAStatus`、`twoFASetup`、`twoFAEnable`、`twoFADisable`、`twoFARegenerateRecoveryCodes`、`authAudit`；登录接口 401 不再触发整页跳回 `/login` |
+| `web/src/app/(auth)/login/page.tsx` | 密码登录返回 `totp_required` 时进入两步验证步骤：6 位动态码输入（仅数字、自动聚焦）、切换恢复码、返回重新输入密码、`invalid_challenge` 自动回退密码步骤；错误通过 `localizedError` 显示限速剩余分钟 |
+| `web/src/app/(main)/system/settings/_components/two-factor-card.tsx` | 新增：状态徽章、`qrcode.react` 二维码与手动密钥、动态码确认启用、一次性恢复码展示/复制、重新生成/关闭确认弹窗（需密码 + 动态码/恢复码） |
+| `web/src/app/(main)/system/settings/_components/auth-audit-card.tsx` | 新增：最近 50 条登录审计表格（时间、事件、结果、来源 IP、详情），事件与详情中英文映射，带刷新 |
+| `web/src/app/(main)/system/settings/page.tsx` | 安全分类注册 `twoFactor` 与 `authAudit` 两张卡片 |
+| `web/src/lib/mock/handler.ts` | 演示模式补充 2FA 与审计接口桩 |
+| `web/package.json`、`web/package-lock.json` | 新增 `qrcode.react@^4.2.0`（分别单独提交） |
+| `web/src/i18n/messages.ts`、`error-messages.ts`、`settings-messages.ts` | 新增登录两步验证、错误码、设置页两步验证与登录审计中英文文案（错误码后续复用 `error.<code>` 映射） |
+
+### 文档
+
+- `README.md` / `README_EN.md`：安全与访问控制特性、功能模块表、安全机制章节补充两步验证、恢复码、登录限速锁定与登录审计。
+- `docs/部署与配置.md`：新增「管理员两步验证与登录保护」章节（绑定步骤、恢复码、关闭/重生成、锁定规则、代理头信任边界、审计保留、数据库键与找回方式）。
+- `CHANGELOG.md`：`[Unreleased]` 下新增功能条目。
+
+### 验证与提交
+
+- 全部文件逐文件单独 `git add` + `git commit`（`33be044..fd71406` 共 28 个功能提交；本 `agent.md` 更新单独提交），无合并提交。
+- `go build ./...` 通过；`go test ./server -run 'TestTwoFA|TestWriteLoginLocked|TestIsNumericCode|TestAuth|TestValidatePassword|TestLoginRateLimiter|TestLoginClientIP|TestTOTP|TestHOTP|TestVerifyTOTP|TestRecoveryCodes' -count=1` 通过（依赖 PostgreSQL 的既有测试在无库环境按原逻辑跳过）。
+- 前端 `npx tsc --noEmit` 通过；`npm run check` 对新增卡片无错误；`npm run test:i18n` 42/45 通过，3 个失败均为既有问题（`update-card` 英文文案内嵌中文品牌名「惊蛰」、`change-password-dialog.tsx` JSX 字面量「惊蛰」、`intelligence` 预览测试期望 `Record 1` 与实际空列表不一致），本次改动文件未涉及这些断言。
+- 未改 `docs/架构与功能.md`（其定位为架构与业务模块总览）；登录限速为进程内存状态，多副本部署需会话粘滞或后续改为数据库/Redis 计数。
