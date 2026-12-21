@@ -3,7 +3,7 @@ package server
 import (
 	"sync"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // Broadcaster is a per-task in-process pub/sub for live activity events. The
