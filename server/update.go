@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jingzhe/jingzhe/selfupdate"
+	"github.com/awakeningofinsects/awakeningofinsects/selfupdate"
 )
 
 // 页面一键更新的 HTTP 面。真正的下载/校验/换装逻辑全在 selfupdate 包里，
@@ -126,7 +126,7 @@ type updateProgress struct {
 // updateHub 持有一次升级的进度并广播给 SSE 订阅者。
 //
 // running 同时充当互斥：升级期间再次 POST /api/update/apply 直接 409，
-// 避免两个 goroutine 同时往同一个 jingzhe.new 写。
+// 避免两个 goroutine 同时往同一个 awakeningofinsects.new 写。
 type updateHub struct {
 	mu      sync.Mutex
 	running bool
@@ -205,7 +205,7 @@ func (h *updateHub) subscribe() (<-chan updateProgress, func()) {
 	}
 }
 
-// detectDeployDir 从 JINGZHE_HOST_DATA_DIR（标准部署为 <deploy_dir>/data）推导宿主机部署目录。
+// detectDeployDir 从 AWAKENINGOFINSECTS_HOST_DATA_DIR（标准部署为 <deploy_dir>/data）推导宿主机部署目录。
 // 仅在路径为绝对路径、非示例占位值且末级目录名为 data 时返回其父目录，避免误报。
 func detectDeployDir(hostDataDir string) string {
 	raw := strings.TrimSpace(hostDataDir)
@@ -247,8 +247,8 @@ func (s *Server) updateCheck(w http.ResponseWriter, r *http.Request) {
 		"rolled_back": boot.RolledBack,
 	}
 	if mode == "docker" {
-		out["deploy_tag"] = strings.TrimSpace(os.Getenv("JINGZHE_TAG"))
-		if dir := detectDeployDir(os.Getenv("JINGZHE_HOST_DATA_DIR")); dir != "" {
+		out["deploy_tag"] = strings.TrimSpace(os.Getenv("AWAKENINGOFINSECTS_TAG"))
+		if dir := detectDeployDir(os.Getenv("AWAKENINGOFINSECTS_HOST_DATA_DIR")); dir != "" {
 			out["deploy_dir"] = dir
 		}
 	}
@@ -350,7 +350,7 @@ func (s *Server) updateApply(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 202, map[string]any{"ok": true, "target": rel.TagName})
 }
 
-// updateRollback 主动退回上一版本（换装前备份的 jingzhe.old）。
+// updateRollback 主动退回上一版本（换装前备份的 awakeningofinsects.old）。
 func (s *Server) updateRollback(w http.ResponseWriter, r *http.Request) {
 	if _, running := updHub.snapshot(); running {
 		writeErr(w, 409, "更新正在进行中，无法回滚")
