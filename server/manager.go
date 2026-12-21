@@ -16,13 +16,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/agent"
-	pgdb "github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/enrich"
-	"github.com/awakeningofinsects/awakeningofinsects/guard"
-	"github.com/awakeningofinsects/awakeningofinsects/intercept"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
-	"github.com/awakeningofinsects/awakeningofinsects/traffic"
+	"github.com/ZapcoMan/AwakeningOfInsects/agent"
+	pgdb "github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/enrich"
+	"github.com/ZapcoMan/AwakeningOfInsects/guard"
+	"github.com/ZapcoMan/AwakeningOfInsects/intercept"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/traffic"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
