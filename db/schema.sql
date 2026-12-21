@@ -1729,3 +1729,20 @@ CREATE TABLE IF NOT EXISTS mcp_audit_log (
     duration_ms BIGINT NOT NULL DEFAULT 0,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- =====================================================================
+-- 管理员登录审计
+--   记录登录成功/失败、两步验证结果与账号操作事件；只追加，旧记录按保留上限裁剪。
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS auth_audit_log (
+    id         BIGSERIAL PRIMARY KEY,
+    event      TEXT NOT NULL,
+    username   TEXT NOT NULL DEFAULT '',
+    remote_ip  TEXT NOT NULL DEFAULT '',
+    user_agent TEXT NOT NULL DEFAULT '',
+    success    BOOLEAN NOT NULL,
+    detail     TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_auth_audit_log_created_at ON auth_audit_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_auth_audit_log_event ON auth_audit_log(event, id DESC);
