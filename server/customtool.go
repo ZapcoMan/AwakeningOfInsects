@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awakeningofinsects/awakeningofinsects/db"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/httpidentity"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/netguard"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
-	"github.com/awakeningofinsects/awakeningofinsects/internal/toolguard"
+	"github.com/ZapcoMan/AwakeningOfInsects/db"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/httpidentity"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/netguard"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/toolguard"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
