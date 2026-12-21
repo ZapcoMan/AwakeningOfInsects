@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/agent"
+	"github.com/jingzhe/jingzhe/agent"
 )
 
 const (
