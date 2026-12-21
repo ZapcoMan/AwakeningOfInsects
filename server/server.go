@@ -55,6 +55,10 @@ type Server struct {
 	jwtKey    []byte // HS256 signing key loaded from / generated into dataDir/jwt.key
 	basicAuth basicAuthGate
 
+	// authLimitOnce/authLimit 惰性初始化登录失败限速器；零值 Server（测试）也能安全使用。
+	authLimitOnce sync.Once
+	authLimit     *loginRateLimiter
+
 	// mcpStoreOverride replaces the PostgreSQL-backed MCP server store in tests.
 	mcpStoreOverride mcpStore
 	// mcpCreateMu serializes MCP task creation so a token's quota check and the
