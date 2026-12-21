@@ -177,7 +177,7 @@ func parseDockerHostFromEnv() string {
 
 // detectInternalServiceTargets resolves internal compose service hostnames
 // (docker-socket-proxy, postgres, jingzhe) to concrete IPs and discovers the
-// local internal bridge subnet(s) containing them so both Jingzhe's proxy and
+// local internal bridge subnet(s) containing them so both 惊蛰's proxy and
 // host-network jingzhe-gateway block the entire internal network CIDR.
 func detectInternalServiceTargets(hosts []string, sandboxSubnets []*net.IPNet, infraIPs []net.IP) ([]string, []*net.IPNet) {
 	var ifAddrs []*net.IPNet
@@ -300,7 +300,7 @@ func resolveInternalServiceTargets(
 func (s *Server) blockSandboxAdminAccess(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if mgr := sandbox.Default(); mgr != nil && mgr.IsSandboxSourceIP(r.RemoteAddr) {
-			http.Error(w, "forbidden: sandbox container cannot access Jingzhe management API", http.StatusForbidden)
+			http.Error(w, "forbidden: sandbox container cannot access 惊蛰 management API", http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r)
