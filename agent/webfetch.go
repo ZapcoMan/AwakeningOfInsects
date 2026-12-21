@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"github.com/awakeningofinsects/awakeningofinsects/internal/webfetch"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/webfetch"
 	"github.com/Autumn-27/norma/agentcore"
 	actool "github.com/Autumn-27/norma/tool"
 )
