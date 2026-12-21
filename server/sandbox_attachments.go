@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/awakeningofinsects/awakeningofinsects/internal/sandbox"
+	"github.com/ZapcoMan/AwakeningOfInsects/internal/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
