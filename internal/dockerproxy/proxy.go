@@ -82,7 +82,7 @@ type Config struct {
 }
 
 // Proxy is an authenticating, policy-enforcing Docker Engine HTTP proxy that
-// exposes ONLY the minimal operations Jingzhe needs to manage isolated sandbox
+// exposes ONLY the minimal operations 惊蛰 needs to manage isolated sandbox
 // containers and blocks all host-escape primitives.
 type Proxy struct {
 	cfg        Config
@@ -725,11 +725,11 @@ func (p *Proxy) handleContainerScoped(w http.ResponseWriter, r *http.Request, ve
 				copyUpstreamResponse(w, status, hdr, data)
 				return
 			}
-			writeDockerErr(w, http.StatusForbidden, "forbidden: container is not an Jingzhe sandbox")
+			writeDockerErr(w, http.StatusForbidden, "forbidden: container is not an 惊蛰 sandbox")
 			return
 		}
 		if status == http.StatusOK && !isManagedContainerJSON(data) {
-			writeDockerErr(w, http.StatusForbidden, "forbidden: container is not an Jingzhe sandbox")
+			writeDockerErr(w, http.StatusForbidden, "forbidden: container is not an 惊蛰 sandbox")
 			return
 		}
 		copyUpstreamResponse(w, status, hdr, data)
@@ -792,10 +792,10 @@ func (p *Proxy) verifyManagedContainer(ctx context.Context, verPrefix, id string
 		if passNotFound && strings.HasPrefix(id, containerNamePrefix) {
 			return false, http.StatusNotFound, "no such container"
 		}
-		return false, http.StatusForbidden, "forbidden: container is not an Jingzhe sandbox"
+		return false, http.StatusForbidden, "forbidden: container is not an 惊蛰 sandbox"
 	}
 	if status != http.StatusOK || !isManagedContainerJSON(data) {
-		return false, http.StatusForbidden, "forbidden: container is not an Jingzhe sandbox"
+		return false, http.StatusForbidden, "forbidden: container is not an 惊蛰 sandbox"
 	}
 	return true, http.StatusOK, ""
 }
