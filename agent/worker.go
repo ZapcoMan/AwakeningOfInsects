@@ -200,7 +200,7 @@ func wgetRCPathFor(caCert string) string {
 	if _, err := os.Stat(path); err == nil {
 		return path
 	}
-	body := "# written by Jingzhe: trust the recording proxy CA" + "\n" + "ca_certificate = " + caCert + "\n" + "check_certificate = on" + "\n"
+	body := "# written by 惊蛰: trust the recording proxy CA" + "\n" + "ca_certificate = " + caCert + "\n" + "check_certificate = on" + "\n"
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		return ""
 	}
