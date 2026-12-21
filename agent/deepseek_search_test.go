@@ -21,15 +21,15 @@ func TestDeepSeekSearchToolUsesConfiguredKeyAndQuery(t *testing.T) {
 			t.Errorf("authorization = %q", got)
 		}
 		body, _ := io.ReadAll(r.Body)
-		if string(body) != `{"count":3,"query":"Jingzhe"}` {
+		if string(body) != `{"count":3,"query":"惊蛰"}` {
 			t.Errorf("request body = %s", body)
 		}
-		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"results":[{"title":"Jingzhe","url":"https://example.test"}]}`)), Header: make(http.Header)}, nil
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(`{"results":[{"title":"惊蛰","url":"https://example.test"}]}`)), Header: make(http.Header)}, nil
 	})}
 	tool := deepSeekTool("deepseek_search", "", "search", "test-key", client, map[string]any{
 		"query": map[string]any{"type": "string"}, "count": map[string]any{"type": "integer"},
 	}, "query")
-	result, err := tool.Call(context.Background(), []byte(`{"query":"Jingzhe","count":3}`), nil)
+	result, err := tool.Call(context.Background(), []byte(`{"query":"惊蛰","count":3}`), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
