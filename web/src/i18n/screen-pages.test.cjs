@@ -377,7 +377,7 @@ test("ContainerRoutesTab localizes effective egress without mixed Chinese/Englis
       {
         scope: "session",
         owner_id: "conv-6",
-        container_name: "jingzhe-sbx-session-conv-6",
+        container_name: "awakeningofinsects-sbx-session-conv-6",
         state: "running",
         ip: "172.30.0.3",
         mode: "inherit",
@@ -386,7 +386,7 @@ test("ContainerRoutesTab localizes effective egress without mixed Chinese/Englis
       {
         scope: "task",
         owner_id: "42",
-        container_name: "jingzhe-sbx-task-42",
+        container_name: "awakeningofinsects-sbx-task-42",
         state: "inactive",
         mode: "inherit",
         effective_proxy: "direct (全局)",
