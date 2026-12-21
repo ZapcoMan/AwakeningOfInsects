@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/your-org/jingzhe/db"
+	"github.com/jingzhe/jingzhe/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.
