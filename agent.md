@@ -1,17 +1,17 @@
-# AGENT.md — 惊蛰（Jingzhe）项目交接与变更记录
+# AGENT.md — 惊蛰（AwakeningOfInsects）项目交接与变更记录
 
-> 本文档面向后续接手 / 协助本项目的 Agent，记录 2026-12-21 这一轮「二次开发归属声明 → 整体更名惊蛰 → 替换 logo → 根目录重命名」的全部修改、尝试与当前状态。更细的日常记录见 `.workbuddy/memory/2026-12-21.md` 与 `.workbuddy/memory/MEMORY.md`。
+> 本文档面向后续接手 / 协助本项目的 Agent，记录 2026-12-21 这一轮「二次开发归属声明 → 整体更名惊蛰 → 替换 logo → 根目录重命名 → 代码短名对齐 `awakeningofinsects`」的全部修改、尝试与当前状态。更细的日常记录见 `.workbuddy/memory/2026-12-21.md` 与 `.workbuddy/memory/MEMORY.md`。
 
 ## 1. 项目身份
 
 | 项 | 值 |
 | --- | --- |
 | 展示名 | **惊蛰**（惊蛰无声，于无声处听惊雷） |
-| 英文短名 | `Jingzhe`（展示）/ `jingzhe`（代码、命令、路径、环境变量） |
+| 英文名 | `AwakeningOfInsects`（目录名、Camel 标识）/ `awakeningofinsects`（Go 模块、命令、镜像、路径、环境变量） |
 | 上游来源 | 基于 <https://github.com/RuoJi6/ARTEX.git> 二次开发；上游 `RuoJi6/ARTEX` 源自 `Autumn-27/ARTEX`（ChainReactors 维护） |
 | 许可 | **AGPL-3.0**（见 `LICENSE`）。不得删除 `LICENSE` 及上游归属；对网络提供服务须提供修改后的完整对应源码；修改记录见 `NOTICE.md` |
 | 当前根目录 | `E:\Goland\GolandProjects\AwakeningOfInsects`（2026-12-21 10:00 由 `ARTEX` 改名完成，见 §4；旧路径 `ARTEX` 仅剩空目录待删） |
-| Git | 已删除上游历史，独立仓库；本机 `main/master` 共 692 个提交，均自 2026-12-21 起 |
+| Git | 已删除上游历史，独立仓库；本机 `main/master` 共 1039 个提交，均自 2026-12-21 起 |
 
 ### 必须保留、不得再改的上游归属
 
@@ -22,7 +22,7 @@
 - `README.md`：「二次开发声明」与「开源协议」章节中的上游链接
 - `README_EN.md`：对应的英文声明
 
-全仓库此刻仅这些文件仍出现 `ARTEX` 字样（作为上游名称引用），属于预期状态。
+除本文件中的历史记录外，全仓库此刻仅这些文件仍出现 `ARTEX` 字样（作为上游名称引用），属于预期状态。
 
 ## 2. 已完成的修改（按时间顺序）
 
@@ -34,27 +34,28 @@
 | `README.md` | 标题下加「二次开发声明」；「开源协议」章节重写：基于 `RuoJi6/ARTEX.git` 二次开发、已移除上游历史、保留原始版权与 AGPL-3.0；移除上游商业邮箱（不代表 ChainReactors 背书） |
 | `README_EN.md` | 同步英文 Derived-work notice 与 License 章节 |
 
-### 2.2 整体更名（ARTEX → 惊蛰 / jingzhe）
+### 2.2 整体更名（ARTEX → 惊蛰 / awakeningofinsects）
 
-先新增参数化脚本 `scripts/rename-project.mjs`（默认 dry-run，保护归属行）并在临时副本上验证；定名「惊蛰」后执行，随后删除该一次性脚本。
+先新增参数化脚本 `scripts/rename-project.mjs`（默认 dry-run，保护归属行）并在临时副本上验证；定名「惊蛰」后执行，随后删除该一次性脚本。中间曾使用短名 `jingzhe`；2026-12-21 10:38–10:43 按用户要求把代码短名全部对齐为 `awakeningofinsects`（342 个文件逐文件提交 + 3 个路径 `git mv`，见 §2.4、§7）。
 
-| 层面 | 旧 | 新 |
+| 层面 | 旧 | 最终值 |
 | --- | --- | --- |
-| 展示名（界面、登录页、浏览器标题/描述、版权、提示词、报错与日志、文档） | `ARTEX` / `Artex` / `Jingzhe` | **惊蛰** |
-| 默认登录用户名（前后端、JWT `sub`、登录页预填） | `Jingzhe` | **惊蛰** |
-| Go 模块路径（全部 import） | `github.com/Autumn-27/artex`（及占位 `github.com/your-org/jingzhe`） | `github.com/jingzhe/jingzhe` |
-| 仓库 / 镜像 / 自更新仓库 | `Autumn-27/artex` / `ruoji6/artex*` / `your-org/jingzhe` | `jingzhe/jingzhe`、`jingzhe/jingzhe-gateway`、`jingzhe/jingzhe-sandbox`；`selfupdate` 的 `Repo = "jingzhe/jingzhe"` |
-| 环境变量前缀 | `ARTEX_` | `JINGZHE_` |
-| Cookie / 本地存储键 / 路径 | `artex_*` | `jingzhe_*` |
-| 可执行名与目录 | `cmd/artex`、`cmd/artex-gateway`、`scripts/artex-sandbox-firewall.sh` | `cmd/jingzhe`、`cmd/jingzhe-gateway`、`scripts/jingzhe-sandbox-firewall.sh` |
-| 技术请求头（保留 ASCII） | `X-Artex-*` 等 | `X-Jingzhe-Auth`、`X-Jingzhe-Error-Code`、`X-Jingzhe-Gateway-Token`、`X-Jingzhe-Docker-Token` 等 |
-| GitHub Actions 变量 | `ARTEX_DOCKER_IMAGE` | `JINGZHE_DOCKER_IMAGE`（需在仓库 Settings 重新配置） |
+| 展示名（界面、登录页、浏览器标题/描述、版权、提示词、报错与日志、文档） | `ARTEX` / `Artex` | **惊蛰** |
+| 默认登录用户名（前后端、JWT `sub`、登录页预填） | `Jingzhe`（更早为 `artex`） | **惊蛰** |
+| Go 模块路径（全部 import） | `github.com/Autumn-27/artex`（中间占位 `github.com/your-org/jingzhe`） | `github.com/awakeningofinsects/awakeningofinsects` |
+| 仓库 / 镜像 / 自更新仓库 | `Autumn-27/artex` / `ruoji6/artex*` | `awakeningofinsects/awakeningofinsects`、`awakeningofinsects/awakeningofinsects-gateway`、`awakeningofinsects/awakeningofinsects-sandbox`；`selfupdate` 的 `Repo = "awakeningofinsects/awakeningofinsects"` |
+| 环境变量前缀 | `ARTEX_` | `AWAKENINGOFINSECTS_` |
+| Cookie / 本地存储键 / 路径 | `artex_*` | `awakeningofinsects_*` |
+| 可执行名与目录 | `cmd/artex`、`cmd/artex-gateway`、`scripts/artex-sandbox-firewall.sh` | `cmd/awakeningofinsects`、`cmd/awakeningofinsects-gateway`、`scripts/awakeningofinsects-sandbox-firewall.sh` |
+| 技术请求头（保留 ASCII） | `X-Artex-*` 等 | `X-AwakeningOfInsects-Auth`、`X-AwakeningOfInsects-Error-Code`、`X-AwakeningOfInsects-Gateway-Token`、`X-AwakeningOfInsects-Docker-Token` 等（Go 规范化后线上实际为 `X-Awakeningofinsects-*`，HTTP 头大小写不敏感） |
+| GitHub Actions 变量 | `ARTEX_DOCKER_IMAGE` | `AWAKENINGOFINSECTS_DOCKER_IMAGE`（需在仓库 Settings 重新配置） |
 
 说明：
 
-- 占位符 `your-org` 已全部替换为 `jingzhe`（0 处残留）。
+- 占位符 `your-org` 已全部替换（0 处残留）；全仓库除本文件历史记录外无 `jingzhe` / `Jingzhe` / `JINGZHE` 残留（`grep -ri jingzhe` 仅命中 `agent.md`）。
 - `scripts/rename-project.mjs` 已 `git rm` 删除（脚本内含旧项目名，迁移已完成）。
 - 前端 `app-config.ts`：`name: "惊蛰"`、`title: "惊蛰 — 自主渗透测试控制台"`、`description` 加「惊蛰无声，于无声处听惊雷」、`copyright: © <year>, 惊蛰.`。
+- 技术常量也随短名对齐：Docker 标签 `awakeningofinsects.managed`、容器前缀 `awakeningofinsects-sbx-`、沙箱网络 `awakeningofinsects-sandbox`、内部服务名 `awakeningofinsects-internal`、Basic Auth cookie `awakeningofinsects_basic_auth`、TUN 设备 `awakeningofinsects-tun0`。**已部署旧版本升级时需注意**：旧 `jingzhe_*` 登录 cookie、旧 `X-Jingzhe-*` 请求头、旧 `JINGZHE_*` 环境变量和旧容器/网络标签不再被识别（需重新登录、重配 env、重建沙箱容器）。
 
 ### 2.3 新 Logo
 
@@ -67,14 +68,15 @@
 | `web/src/app/icon.png` | 512×512 应用图标 |
 | `web/src/app/favicon.ico` | 16/32/48/64/256 多尺寸 ICO |
 
-### 2.4 提交统计（共 692 个提交）
+### 2.4 提交统计（共 1040 个提交）
 
 | 提交信息前缀 | 数量 | 说明 |
 | --- | --- | --- |
-| `refactor(rename)` | 363 | 批量更名：353 个内容修改 + 10 个 `cmd/` 与脚本改名，**每文件单独一次提交** |
-| `refactor(brand)` | 318 | 82 个显示名改「惊蛰」 + 236 个 `your-org` 改 `jingzhe`，每文件一次提交 |
+| `refactor(rename)` | 366 | 初轮批量更名 363（353 个内容修改 + 10 个 `cmd/` 与脚本改名）+ 二次短名对齐 3 个路径改名；**每文件单独一次提交** |
+| `refactor(brand)` | 660 | 初轮 318（82 个显示名改「惊蛰」+ 236 个 `your-org` 改 `jingzhe`）+ 二次短名对齐 342 个文件，每文件一次提交 |
 | `feat(logo)` | 4 | 4 个 logo 文件各一次提交 |
 | `fix(brand)` | 1 | `app-config.ts` 版权行去重 |
+| `docs(agent)` | 3 | `agent.md` 建立与两次更新 |
 | `docs(project)` | 1 | `NOTICE.md` |
 | `docs(readme)` / `docs(readme-en)` | 各 1 | 两份 README |
 | `feat(scripts)` | 1 | 更名脚本（已删除） |
@@ -85,28 +87,31 @@
 
 ### 2.5 验证结果
 
-- `go build ./...`：通过。
-- `go test ./guard ./intercept ./traffic ./internal/netguard`：
+- `go build ./...`：通过（短名对齐后再次通过）。
+- `go test ./server -run 'BasicAuth|Gateway|MCP|Backup' -count=1`：仅 `TestStdioMCPClientUsesWorkingDirectoryAndCapturesStderr` 失败（`fork/exec fake-mcp.sh: %1 is not a valid Win32 application`，Windows 无法直接执行 shell 脚本，既有环境问题）；其余 BasicAuth / Gateway / Backup / 其他 MCP 用例通过。
+- `go test ./internal/dockerproxy -count=1`：`TestProxyBlocksDangerousContainerCreatePayloads`、`TestProxyLegitimateLifecycleAndHijackedExec` 失败（`valid spec should succeed: got 403`）。已在短名对齐前的提交 `1867b25` 用独立 worktree 复跑，**同样失败**，属既有问题，与更名无关。
+- 初轮 `go test ./guard ./intercept ./traffic ./internal/netguard`：
   - `traffic` 中 SSRF / 黑名单相关测试通过；
   - `intercept` 有 2 个路径映射用例失败（Windows 路径分隔符既有问题，与更名无关）；
   - `traffic` 的 netstack RST 相关用例在当前环境不稳定（重跑仍偶发失败）；
   - `internal/toolguard/kill_tree_test.go` 使用 `syscall.Kill`，在 Windows 下 `go vet` / 测试编译失败（既有问题）。
 - 前端 `web/node_modules` 未安装，未执行 `next build` / 前端测试；`screenshots/` 中旧品牌截图未更新。
+- 残留检查：`grep -ri jingzhe`（排除 `.git`、`.workbuddy`、`node_modules`、`*.miora`）只命中本文件的历史记录；`go.mod` 为 `module github.com/awakeningofinsects/awakeningofinsects`。
 
 ## 3. 当前工作区状态
 
-- 工作区 692 个提交均在 HEAD，`git status` 仅 2 个**未跟踪**文件（不是本轮改动产生的，未处理）：
+- 工作区 1040 个提交均在 HEAD，`git status` 仅 2 个**未跟踪**文件（不是本轮改动产生的，未处理）：
   - `web/public/logo.miora`
   - `扫描当前项目.miora`
-- 待处理占位：仓库 / 镜像路径 `jingzhe/jingzhe` 是暂定值；若用户真实 GitHub 组织/仓库名不同，需要再全局替换并逐文件提交。
-- 若曾部署过旧版本：默认登录用户名已由 `Jingzhe` 变为 `惊蛰`，旧用户名不再可用，可用 `reset-password.sh` 重置。
-- 根目录仍未改名，详见下节。
+- 代码短名已全部对齐为 `awakeningofinsects`/`AwakeningOfInsects`，工作区无遗留旧名（除本文件历史记录）。
+- 若曾部署过旧版本：默认登录用户名已由 `Jingzhe` 变为 `惊蛰`；cookie/请求头/env 前缀已从 `jingzhe_*`/`X-Jingzhe-*`/`JINGZHE_*` 变为 `awakeningofinsects_*`/`X-AwakeningOfInsects-*`/`AWAKENINGOFINSECTS_*`，旧部署需重新登录并更新环境变量（可用 `reset-password.sh` 重置密码）。
+- 根目录已改名为 `AwakeningOfInsects`，详见下节。
 
 ## 4. 根目录重命名 `ARTEX` → `AwakeningOfInsects`：结果与全部尝试
 
 **最终结果：2026-12-21 10:00 用户已在外部把目录成功改名为 `E:\Goland\GolandProjects\AwakeningOfInsects`**（惊蛰的英文全称，并非此前草拟的 `Jingzhe`）。改名后核验：`go build ./...` 通过、git 正常（693 个提交）、工作区仅 2 个未跟踪 `.miora` 文件。旧路径 `E:\Goland\GolandProjects\ARTEX` 被工作区恢复创建为空目录，可直接删除。
 
-**遗留不一致**：代码内短名仍为 `jingzhe`（Go 模块 `github.com/jingzhe/jingzhe`、命令 `jingzhe` / `jingzhe-gateway`、环境变量 `JINGZHE_`、镜像与自更新仓库 `jingzhe/*`，342 个文件），与目录名 `AwakeningOfInsects` 不同。是否将代码短名同步改为 `awakeningofinsects`（或缩写）待用户决定。
+**遗留不一致（已解决）**：代码短名曾为 `jingzhe`，与目录名 `AwakeningOfInsects` 不同；用户选择方案 2 后已于 2026-12-21 10:38–10:43 全部对齐为 `awakeningofinsects`，见 §7。
 
 以下为改名完成前本轮的尝试记录（供参考）：
 
@@ -149,10 +154,24 @@
 ## 6. 后续待办清单
 
 - [x] 根目录 `ARTEX` → `AwakeningOfInsects`（§4，2026-12-21 10:00 已完成）
-- [ ] 决定代码内短名是否从 `jingzhe` 同步改为 `awakeningofinsects`（模块路径、命令、环境变量前缀、镜像/仓库路径），若改则逐文件提交
+- [x] 代码内短名从 `jingzhe` 对齐为 `awakeningofinsects`（§7，2026-12-21 10:43 已完成）
 - [ ] 删除遗留的空目录 `E:\Goland\GolandProjects\ARTEX`
-- [ ] 确认 GitHub 组织/仓库名是否为 `jingzhe/jingzhe`，不是则全局替换（逐文件提交）
-- [ ] GitHub Actions 仓库变量配置 `JINGZHE_DOCKER_IMAGE`
+- [ ] 若真实 GitHub 组织/仓库名不是 `awakeningofinsects/awakeningofinsects`，全局替换（逐文件提交）
+- [ ] GitHub Actions 仓库变量配置 `AWAKENINGOFINSECTS_DOCKER_IMAGE`
 - [ ] 安装 `web/node_modules` 后跑 `next build`，更新 `screenshots/` 中的界面截图
-- [ ] 修复既有测试问题：`internal/toolguard/kill_tree_test.go` 加 `//go:build unix`；`intercept` 2 个 Windows 路径用例；`traffic` netstack RST 偶发失败
-- [ ] 已部署环境需注意默认登录用户名变更为「惊蛰」
+- [ ] 修复既有测试问题：`internal/toolguard/kill_tree_test.go` 加 `//go:build unix`；`intercept` 2 个 Windows 路径用例；`traffic` netstack RST 偶发失败；`server/browser_mcp_test.go` 的 `.sh` 在 Windows 无法执行；`internal/dockerproxy` 的 `valid spec should succeed: got 403`（均在短名对齐前的提交上可复现）
+- [ ] 已部署环境需注意默认登录用户名变更为「惊蛰」，且所有 `JINGZHE_*`/`X-Jingzhe-*`/`jingzhe_*` 标识已改为 `AWAKENINGOFINSECTS_*`/`X-AwakeningOfInsects-*`/`awakeningofinsects_*`
+
+## 7. 短名二次对齐：`jingzhe` → `awakeningofinsects`（2026-12-21 10:38–10:43）
+
+用户确认「选 2，全部对齐成 awakeningofinsects」后执行：
+
+- 大小写映射：`jingzhe` → `awakeningofinsects`、`Jingzhe` → `AwakeningOfInsects`、`JINGZHE` → `AWAKENINGOFINSECTS`（全仓库无其它大小写变体）。
+- 路径改名（`git mv`，各 1 个提交）：
+  - `cmd/jingzhe` → `cmd/awakeningofinsects`
+  - `cmd/jingzhe-gateway` → `cmd/awakeningofinsects-gateway`
+  - `scripts/jingzhe-sandbox-firewall.sh` → `scripts/awakeningofinsects-sandbox-firewall.sh`
+- 内容替换：342 个文件（`git grep -Il -i jingzhe`，排除 `agent.md`）共 3058 处，每个文件 `git add` + `git commit` 一次（`refactor(brand): <path> 项目短名对齐为 awakeningofinsects`）；`agent.md` 手工更新。「界面展示名 `惊蛰`」不受影响。
+- 文档同步被替换：`NOTICE.md` 修改记录、`README.md`、`README_EN.md`、`CHANGELOG.md`、`HTTP_USER_AGENT.md` 等中的模块/命令/镜像/环境变量/请求头。上游归属链接（`RuoJi6/ARTEX`、`Autumn-27/ARTEX`）未改动。
+- 对齐后核验：`go build ./...` 通过；`go test ./server -run 'BasicAuth|Gateway|MCP|Backup'` 除 Windows `.sh` 既有失败外通过；`internal/dockerproxy` 的 2 个失败在旧提交 `1867b25` 上同样复现（既有问题）；全仓库除本文件历史记录外无 `jingzhe` 残留。
+- 注意：HTTP 头源码字面为 `X-AwakeningOfInsects-*`，Go 规范化后线上实际传输为 `X-Awakeningofinsects-*`（HTTP 头大小写不敏感，`.Get`/`.Set`/前端 `headers.get` 均按不敏感匹配）；Basic Auth cookie 变为 `awakeningofinsects_basic_auth`，旧 cookie 需重新登录。
