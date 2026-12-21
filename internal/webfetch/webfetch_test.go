@@ -79,7 +79,7 @@ func TestIdentityAcrossRoutes(t *testing.T) {
 					}
 					req := r.Clone(r.Context())
 					req.RequestURI = ""
-					// A forwarding proxy must preserve absence, like Jingzhe's sink.
+					// A forwarding proxy must preserve absence, like 惊蛰's sink.
 					if _, present := req.Header["User-Agent"]; !present {
 						req.Header.Set("User-Agent", "")
 					}
