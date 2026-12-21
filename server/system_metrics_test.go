@@ -8,9 +8,9 @@ import (
 )
 
 func TestSystemMetricsReturnsContainerAndDiskValues(t *testing.T) {
-	t.Setenv("JINGZHE_TOOL_MEMORY_LIMIT_MB", "96")
-	t.Setenv("JINGZHE_TOOL_TIMEOUT_S", "72")
-	t.Setenv("JINGZHE_TOOL_PIDS_LIMIT", "48")
+	t.Setenv("AWAKENINGOFINSECTS_TOOL_MEMORY_LIMIT_MB", "96")
+	t.Setenv("AWAKENINGOFINSECTS_TOOL_TIMEOUT_S", "72")
+	t.Setenv("AWAKENINGOFINSECTS_TOOL_PIDS_LIMIT", "48")
 	s := &Server{dataDir: t.TempDir()}
 	r := httptest.NewRequest("GET", "/api/system/metrics", nil)
 	w := httptest.NewRecorder()
